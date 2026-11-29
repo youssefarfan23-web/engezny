@@ -15,7 +15,7 @@ import { recommend, EXAMPLES, type Rec } from './recommend';
 import { FxLayer, FxToast } from './fx';
 import { Sortable } from './sortable';
 import { prepare as prepSearch, scoreTool, searchList } from './search';
-import { EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage, StacksPage, StackPage, ICON_STK, stacksList } from './ext';
+import { EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage, StacksPage, StackPage, ICON_STK, stacksList, FreeLine } from './ext';
 import { tr, setCurrentLang, getCurrentLang, detectLang, isLang, dirOf, LANGS, CAT_DESC_EN, examplesFor, type Lang } from './i18n';
 
 const isAr = () => getCurrentLang() === 'ar';
@@ -235,6 +235,7 @@ const Card = memo(function Card({ t, fav, onFav, showCat = true, handle, classNa
             {t.top && <span className="eg-badge is-top">{tr('b_top')}</span>}
             <span className="eg-open" aria-hidden="true">{tr('open')} <Arrow /></span>
         </div>
+        <FreeLine id={t.id} />
         {hasAlts(t) && <div className="x-alt-row"><AltBtn t={t} /></div>}
         {extra}
     </li>;

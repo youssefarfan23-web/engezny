@@ -119,3 +119,19 @@ export function StackPage({ id, onBack, render }: { id: string; onBack: () => vo
             </li>)}</ol></>}
     </section>;
 }
+
+/** What is actually free: a line per tool, only where it was checked against the tool's own official page (or marked unconfirmed). Overlay entries win over the built-in ones. */
+export type FreeL = { s: 'free' | 'limited' | 'paid' | 'unk'; ar: string; en: string; url: string; d: string };
+export function freeOf(id: number): FreeL | null {
+    const ov = (content && (content as any).freel) || {}; const sd = (SEED as any).freel || {};
+    const e = Object.prototype.hasOwnProperty.call(ov, String(id)) ? ov[String(id)] : sd[String(id)];
+    if (!e || typeof e !== 'object' || !['free', 'limited', 'paid', 'unk'].includes(e.s)) return null;
+    const url = /^https:\/\//.test(String(e.url || '')) ? String(e.url) : '';
+    if (!url && e.s !== 'unk') return { s: 'unk', ar: '', en: '', url: '', d: '' }; // no official page, no claim
+    return { s: e.s, ar: String(e.ar || ''), en: String(e.en || e.ar || ''), url: /^https:\/\//.test(String(e.url || '')) ? String(e.url) : '', d: String(e.d || '') };
+}
+export function FreeLine({ id }: { id: number }) {
+    const f = freeOf(id); if (!f) return null;
+    const txt = curLang() === 'ar' ? (f.ar || f.en) : (f.en || f.ar);
+    return <div className={'x-fl x-fl-' + f.s}><b>{tr('x_fl_' + f.s)}</b>{f.s !== 'unk' && txt ? <span> {txt}</span> : null}{f.url && <> <a href={f.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{f.d && <small> {tr('x_fl_on', { d: f.d })}</small>}</div>;
+}

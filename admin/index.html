@@ -169,14 +169,14 @@ $('#bell').onclick=()=>{const n=notes();showPop(n.length?`<h4>الإشعارات
 async function loadDash(){const r=await api('/api/admin/dashboard');if(r&&r.ok){S.dash=r;bellUpdate()}}
 function logout(expired){S.sess=null;try{sessionStorage.removeItem('eg.admin')}catch{}S.msg=expired?{e:1,t:ERR.unauthorized}:null;render()}
 
-const TABS=['dash','tools','cats','profs','texts','log','settings','hf','design','home','banners','prompt','media','users','pages','egg','comments','stacks'];
+const TABS=['dash','tools','cats','profs','texts','log','settings','hf','design','home','banners','prompt','media','users','pages','egg','comments','stacks','freel'];
 function hashSync(){if(!S.sess)return;const h='#/'+S.tab+(S.tab==='cats'&&S.cv?'/'+encodeURIComponent(S.cv):'');if(location.hash!==h){try{history.pushState(null,'',h)}catch(e){location.hash=h}}}
 function hashRead(){const p=(location.hash||'').replace(/^#\/?/,'').split('/');if(TABS.includes(p[0])){S.tab=p[0];S.cv=p[0]==='cats'&&p[1]?decodeURIComponent(p[1]):null;return true}return false}
 window.addEventListener('popstate',()=>{if(S.sess&&hashRead()&&!(S.tdirty&&!confirm('فيه تعديلات في النصوص ما اتحفظتش. تسيبها؟')))render()});
 function render(){const app=$('#app');hashSync();$('#hdr').hidden=!S.sess;S.tdirty=false;hidePop();
   if(!S.sess){app.innerHTML=`<div class="card login"><h2 style="margin-top:0">تسجيل الدخول</h2><p class="hint">ادخل بنفس حسابك على إنجزني. الحساب المسموح له بس هو اللي يقدر يدخل.</p>${S.msg?`<div class="msg ${S.msg.e?'e':'o'}">${esc(S.msg.t)}</div>`:''}<form id="lf"><label class="f" for="u">اسم المستخدم</label><input id="u" type="text" autocomplete="username" autocapitalize="none" required><label class="f" for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" required><div style="margin-top:16px"><button class="btn pri" style="width:100%" id="lb">دخول</button></div></form></div>`;
     $('#lf').onsubmit=login;return}
-  const G=[['main','الرئيسية',[['dash','لوحة المعلومات',0,'dash']]],['content','المحتوى',[['tools','الأدوات والخدمات',0,'tools'],['cats','التصنيفات',0,'cats'],['profs','التخصصات',0,'profs'],['texts','النصوص والصور',0,'texts'],['stacks','ستاكات جاهزة',0,'tools']]],['site','الموقع',[['pages','صفحات الموقع',0,'pages'],['home','الصفحة الرئيسية',0,'home'],['design','التصميم والهوية',0,'design'],['hf','الهيدر والفوتر',0,'hf'],['banners','البنرات والإعلانات',0,'banners'],['prompt','أداة برومبت',0,'prompt'],['egg','الإيستر إيج',0,'prompt'],['comments','إدارة التعليقات',0,'cm'],['settings','الإعدادات العامة وSEO',0,'settings']]],['sys','النظام',[['users','المستخدمين والصلاحيات',0,'users'],['media','مكتبة الوسائط',0,'media'],['log','سجل الأنشطة',0,'log']]]];
+  const G=[['main','الرئيسية',[['dash','لوحة المعلومات',0,'dash']]],['content','المحتوى',[['tools','الأدوات والخدمات',0,'tools'],['cats','التصنيفات',0,'cats'],['profs','التخصصات',0,'profs'],['texts','النصوص والصور',0,'texts'],['stacks','ستاكات جاهزة',0,'tools'],['freel','إيه المجاني فعلًا',0,'tools']]],['site','الموقع',[['pages','صفحات الموقع',0,'pages'],['home','الصفحة الرئيسية',0,'home'],['design','التصميم والهوية',0,'design'],['hf','الهيدر والفوتر',0,'hf'],['banners','البنرات والإعلانات',0,'banners'],['prompt','أداة برومبت',0,'prompt'],['egg','الإيستر إيج',0,'prompt'],['comments','إدارة التعليقات',0,'cm'],['settings','الإعدادات العامة وSEO',0,'settings']]],['sys','النظام',[['users','المستخدمين والصلاحيات',0,'users'],['media','مكتبة الوسائط',0,'media'],['log','سجل الأنشطة',0,'log']]]];
   S.G=G;
   const nav=G.map(([g,gl,it])=>`<button class="gh${S.gc[g]?' c':''}" data-g="${g}" aria-expanded="${!S.gc[g]}"><span>${gl}</span>${ic('chev')}</button>${S.gc[g]?'':it.map(([k,l,st,i])=>`<button data-t="${k}" data-tip="${l}" ${S.tab===k?'aria-current="page"':''} ${st?'disabled':''}>${ic(i)}<span class="lbl">${l}</span>${k==='comments'&&S.cpend?`<span class="badge n" style="margin-inline-start:auto">${S.cpend}</span>`:''}${st?`<span class="soon">مرحلة ${st}</span>`:''}</button>`).join('')}`).join('');
   const logo=(S.ov.content&&S.ov.content.logo)||'favicon.svg';
@@ -187,7 +187,7 @@ function render(){const app=$('#app');hashSync();$('#hdr').hidden=!S.sess;S.tdir
   app.querySelectorAll('.side [data-tip]').forEach(b=>{b.onmouseenter=()=>{if(S.mini&&innerWidth>820)showTip(b)};b.onmouseleave=()=>$('#tip').style.display='none';b.onfocus=b.onmouseenter;b.onblur=b.onmouseleave});
   bellUpdate();
   if(S.loading)return;
-  ({dash:vDash,tools:vTools,cats:vCats,profs:vProfs,texts:vTexts,log:vLog,settings:vSettings,hf:vHF,design:vDesign,home:vHome,banners:vBanner,prompt:vPrompt,media:vMedia,users:vUsers,pages:vPages,egg:vEgg,comments:vComments,stacks:vStacks})[S.tab]();
+  ({dash:vDash,tools:vTools,cats:vCats,profs:vProfs,texts:vTexts,log:vLog,settings:vSettings,hf:vHF,design:vDesign,home:vHome,banners:vBanner,prompt:vPrompt,media:vMedia,users:vUsers,pages:vPages,egg:vEgg,comments:vComments,stacks:vStacks,freel:vFreel})[S.tab]();
   if(S.tab==='texts')$('#pane').addEventListener('input',()=>{S.tdirty=true})}
 $('#menu').onclick=()=>{S.menu=!S.menu;const n=document.querySelector('.side');if(n)n.classList.toggle('open',S.menu)};
 const AL={comment:'تعليق',create:'إضافة',edit:'تعديل',hide:'إخفاء',show:'إظهار',restore:'رجوع للأصل',delete:'حذف',content:'تعديل نص/صورة'};
@@ -665,6 +665,28 @@ async function vStacks(){
     $('#st_rs').onclick=async()=>{if(!confirm('ترجّع القايمة الأصلية؟ (تقدر تتراجع من سجل الأنشطة)'))return;const r=await api('/api/admin/content/stacks','DELETE');if(!r.ok){toast(em(r.error),null,true);return}await loadAll();toast('رجعت للأصل.');vStacks()};
   };
   draw()}
+
+// ---- "What is actually free" labels (content key "freel": toolId -> {s,ar,en,url,d}); only for tools checked on their official page
+async function vFreel(){
+  const cur=(S.ov.content&&S.ov.content.freel)||{};const SEED=(window.EXT_SEED&&window.EXT_SEED.freel)||{};
+  const map={...SEED,...cur};const nm=(id)=>{const x=mergedTools().find(y=>y.id===+id);return x?x.name:'#'+id};
+  const LB={free:'مجاني فعلًا',limited:'مجاني بحدود',paid:'مدفوع',unk:'السعر مش مؤكد'};
+  const today=new Date().toISOString().slice(0,10);
+  const draw=(sel)=>{
+    $('#pane').innerHTML=`<div class="card"><p class="hint">سطر "المجاني فعلًا" بيظهر على كارت الأداة. اكتبه بس بعد ما تتأكد من صفحة الأداة الرسمية وحط رابطها. لو مش متأكد اختار "السعر مش مؤكد". (${Object.keys(map).length} أداة معلّمة)</p><div id="fm"></div>
+    <input type="search" id="fq" placeholder="دوّر على أداة" dir="auto"><div id="fr"></div>
+    ${sel?`<div class="card" style="margin:10px 0"><h3>${esc(nm(sel))}</h3><label class="f">الحالة</label><select id="f_s">${Object.entries(LB).map(([k,v])=>`<option value="${k}" ${((map[sel]||{}).s||'unk')===k?'selected':''}>${v}</option>`).join('')}</select>
+    <label class="f">سطر عربي (اللي بيتحسب مجاني وإيه الحدود)</label><input type="text" id="f_ar" maxlength="200" dir="auto" value="${esc((map[sel]||{}).ar||'')}"><label class="f">English line</label><input type="text" id="f_en" maxlength="200" dir="ltr" value="${esc((map[sel]||{}).en||'')}">
+    <label class="f">رابط الصفحة الرسمية (https)</label><input type="url" id="f_u" dir="ltr" maxlength="300" value="${esc((map[sel]||{}).url||'')}">
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="f_ok">تطبيق</button>${map[sel]?'<button class="btn bad" id="f_rm">شيل التعليم</button>':''}</div></div>`:''}
+    <h3>الأدوات المعلّمة</h3><div>${Object.keys(map).map(id=>`<div class="item" style="cursor:pointer" data-o="${id}"><b>${esc(nm(id))}</b> <span class="hint">${LB[map[id].s]||''} ${esc(map[id].d||'')}</span></div>`).join('')||'<p class="hint">لسه مفيش.</p>'}</div>
+    <div class="sticky row" style="margin-top:14px"><button class="btn pri" id="fl_sv">حفظ</button></div></div>`;
+    $('#pane').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>draw(+b.dataset.o));
+    $('#fq').oninput=()=>{const q=$('#fq').value.trim();if(!q){$('#fr').innerHTML='';return}const r=sfilter(mergedTools().filter(x=>!x._hidden),q,x=>x.name,x=>x.desc||'',x=>x.kw||'').slice(0,6);$('#fr').innerHTML=r.map(x=>`<button type="button" class="btn" data-pk="${x.id}" style="margin:2px">${esc(x.name)}</button>`).join('')||'<span class="hint">مفيش نتيجة.</span>';$('#fr').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>draw(+b.dataset.pk))};
+    if(sel){$('#f_ok').onclick=()=>{const u=$('#f_u').value.trim();if(u&&!/^https:\/\//.test(u)){toast('الرابط لازم يبدأ بـ https',null,true);return}if($('#f_s').value!=='unk'&&!u){toast('من غير رابط الصفحة الرسمية سيبها "السعر مش مؤكد".',null,true);return}map[sel]={s:$('#f_s').value,ar:$('#f_ar').value.trim(),en:$('#f_en').value.trim(),url:u,d:today};draw(0);$('#fm').innerHTML='<div class="msg">لسه ما اتحفظش. دوس "حفظ".</div>'};
+      if($('#f_rm'))$('#f_rm').onclick=()=>{delete map[sel];draw(0);$('#fm').innerHTML='<div class="msg">لسه ما اتحفظش. دوس "حفظ".</div>'}}
+    $('#fl_sv').onclick=async()=>{const r=await api('/api/admin/content/freel','PUT',{value:map});if(!r.ok){$('#fm').innerHTML='<div class="msg e">'+esc(r.error==='bad_value'?'راجع الحقول: رابط https وسطر أقل من 200 حرف وبدون < >.':em(r.error))+'</div>';return}await loadAll();toast('اتحفظ.');vFreel()}};
+  draw(0)}
 // ---- Media library (free D1, images only, compressed in the browser)
 const fmtKB=(n)=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 async function shrinkImg(file){ // WebP, max 1600px, aim for <= 300 KB, hard cap 500 KB

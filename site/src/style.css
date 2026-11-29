@@ -975,3 +975,7 @@ html[data-theme="night"] .x-row button, .eg-app[data-theme="night"] .x-row butto
 .x-step-h { display: flex; align-items: center; gap: 10px; } .x-step-h h2 { margin: 0; font-size: 17px; }
 .x-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pri); color: #fff; font-weight: 800; flex: none; }
 html[data-theme="night"] .x-stk, .eg-app[data-theme="night"] .x-stk { background: rgba(30,30,52,.8); color: #eceaff; }
+
+.x-fl { margin: 4px 0 2px; padding: 7px 10px; border-radius: 12px; font-size: 12.5px; line-height: 1.5; background: rgba(120,120,160,.12); }
+.x-fl b { font-weight: 800; } .x-fl a { color: var(--pri); font-weight: 700; } .x-fl small { opacity: .7; }
+.x-fl-free { background: rgba(40,170,90,.14); } .x-fl-limited { background: rgba(240,170,40,.18); } .x-fl-paid { background: rgba(220,70,70,.12); }
