@@ -135,3 +135,53 @@ export function FreeLine({ id }: { id: number }) {
     const txt = curLang() === 'ar' ? (f.ar || f.en) : (f.en || f.ar);
     return <div className={'x-fl x-fl-' + f.s}><b>{tr('x_fl_' + f.s)}</b>{f.s !== 'unk' && txt ? <span> {txt}</span> : null}{f.url && <> <a href={f.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{f.d && <small> {tr('x_fl_on', { d: f.d })}</small>}</div>;
 }
+
+/** Shareable favorites: only the tool ids go to the server (no account, no IP stored). */
+const apiBase = (): string => (typeof window !== 'undefined' && (window as any).ENGEZNY_CONFIG?.CONTENT_URL) || '';
+export const shareUrl = (code: string): string => location.origin + location.pathname + '#/f/' + code;
+export async function createShare(ids: number[]): Promise<{ ok: true; code: string } | { ok: false; error: string }> {
+    try {
+        const r = await fetch(apiBase() + '/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) });
+        const j = await r.json().catch(() => null);
+        if (r.ok && j && j.ok && typeof j.code === 'string') return { ok: true, code: j.code };
+        return { ok: false, error: j && j.error === 'rate_limited' ? 'rate' : 'fail' };
+    } catch { return { ok: false, error: 'net' }; }
+}
+export function ShareBtn({ ids }: { ids: number[] }) {
+    const [st, setSt] = React.useState<'idle' | 'busy' | 'done' | 'rate' | 'fail'>('idle'); const [link, setLink] = React.useState('');
+    const go = async () => {
+        if (!ids.length || st === 'busy') return; setSt('busy');
+        const r = await createShare(ids);
+        if (!r.ok) { setSt(r.error === 'rate' ? 'rate' : 'fail'); return; }
+        const u = shareUrl(r.code); setLink(u); setSt('done');
+        try { if ((navigator as any).share) { await (navigator as any).share({ title: tr('x_sh_title'), url: u }); return; } } catch { /* user closed the sheet: keep the link visible */ }
+        try { await navigator.clipboard.writeText(u); } catch { /* the link stays visible to copy by hand */ }
+    };
+    return <>
+        <button type="button" className="fv-pill x-share" onClick={go} disabled={st === 'busy'}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v14" /></svg>{tr(st === 'busy' ? 'x_sh_busy' : 'x_sh_btn')}</button>
+        {st === 'done' && <p className="x-sh-note" role="status">{tr('x_sh_done')} <input readOnly dir="ltr" value={link} onFocus={(e) => e.currentTarget.select()} aria-label={tr('x_sh_link')} /></p>}
+        {st === 'rate' && <p className="x-sh-note is-err" role="status">{tr('x_sh_rate')}</p>}
+        {st === 'fail' && <p className="x-sh-note is-err" role="status">{tr('x_sh_fail')}</p>}
+    </>;
+}
+export function SharedFavPage({ code, onBack, onAdd, render, have }: { code: string; onBack: () => void; onAdd: (ids: number[]) => void; render: (list: Tool[]) => React.ReactNode; have: number[] }) {
+    const [st, setSt] = React.useState<'load' | 'ok' | 'gone' | 'net'>('load'); const [ids, setIds] = React.useState<number[]>([]); const [added, setAdded] = React.useState(0);
+    React.useEffect(() => {
+        let dead = false;
+        fetch(apiBase() + '/api/share/' + encodeURIComponent(code), { cache: 'no-store' }).then(async (r) => { const j = await r.json().catch(() => null); if (dead) return; if (r.ok && j && j.ok && Array.isArray(j.ids)) { setIds(j.ids.map(Number).filter((n: number) => tools.some((t) => t.id === n))); setSt('ok'); } else setSt(r.status === 404 ? 'gone' : 'net'); }).catch(() => !dead && setSt('net'));
+        return () => { dead = true; };
+    }, [code]);
+    const list = ids.map((n) => tools.find((t) => t.id === n)!).filter(Boolean); const fresh = list.filter((t) => !have.includes(t.id));
+    return <section className="eg-page">
+        <button type="button" className="eg-back" onClick={onBack}>{tr('back_home')}</button>
+        <div className="eg-block-head"><h1>{tr('x_sh_page')} {st === 'ok' && <span className="eg-count">{list.length}</span>}</h1></div>
+        {st === 'load' && <p className="x-sub">{tr('x_sh_loading')}</p>}
+        {st === 'gone' && <p className="x-empty">{tr('x_sh_gone')}</p>}
+        {st === 'net' && <p className="x-empty">{tr('x_sh_fail')}</p>}
+        {st === 'ok' && <>
+            <p className="x-sub">{tr('x_sh_sub')}</p>
+            {list.length > 0 && <div className="x-sh-add"><button type="button" className="eg-btn" disabled={fresh.length === 0 || added > 0} onClick={() => { onAdd(fresh.map((t) => t.id)); setAdded(fresh.length); }}>{added > 0 ? tr('x_sh_added', { n: added }) : fresh.length === 0 ? tr('x_sh_have') : tr('x_sh_add', { n: fresh.length })}</button></div>}
+            {list.length ? render(list) : <p className="x-empty">{tr('x_sh_gone')}</p>}
+        </>}
+    </section>;
+}

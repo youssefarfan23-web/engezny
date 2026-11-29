@@ -15,7 +15,7 @@ import { recommend, EXAMPLES, type Rec } from './recommend';
 import { FxLayer, FxToast } from './fx';
 import { Sortable } from './sortable';
 import { prepare as prepSearch, scoreTool, searchList } from './search';
-import { EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage, StacksPage, StackPage, ICON_STK, stacksList, FreeLine } from './ext';
+import { EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage, StacksPage, StackPage, ICON_STK, stacksList, FreeLine, ShareBtn, SharedFavPage } from './ext';
 import { tr, setCurrentLang, getCurrentLang, detectLang, isLang, dirOf, LANGS, CAT_DESC_EN, examplesFor, type Lang } from './i18n';
 
 const isAr = () => getCurrentLang() === 'ar';
@@ -32,14 +32,15 @@ let sIdx: ReturnType<typeof prepSearch> | null = null;
 const sx = () => (sIdx && sIdx.size === tools.length ? sIdx : (sIdx = prepSearch(tools, catTextOf)));
 const searchText = (t: Tool) => norm([t.name, t.desc, ...t.cats.flatMap((c) => [catById[c].ar, catById[c].en]), t.kw].join(' '));
 
-type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'stacks' } | { page: 'stack'; id: string } | { page: 'alt'; id: number } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
-const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'stacks' ? '#/stacks' : v.page === 'stack' ? '#/stack/' + encodeURIComponent(v.id) : v.page === 'alt' ? '#/alt/' + v.id : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
+type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'stacks' } | { page: 'sfav'; code: string } | { page: 'stack'; id: string } | { page: 'alt'; id: number } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
+const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'stacks' ? '#/stacks' : v.page === 'sfav' ? '#/f/' + v.code : v.page === 'stack' ? '#/stack/' + encodeURIComponent(v.id) : v.page === 'alt' ? '#/alt/' + v.id : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
 const hashToView = (h: string): View => {
     const p = (h || '').replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
     switch (p[0]) {
         case 'profs': case 'foryou': case 'cats': case 'favs': case 'prompt': return { page: p[0] } as View;
         case 'new': return { page: 'newest' };
         case 'stacks': return { page: 'stacks' };
+        case 'f': return /^[a-z0-9]{8}$/.test(p[1] || '') ? { page: 'sfav', code: p[1] } : { page: 'home' };
         case 'stack': return p[1] ? { page: 'stack', id: decodeURIComponent(p[1]) } : { page: 'stacks' };
         case 'alt': return Number(p[1]) > 0 ? { page: 'alt', id: Number(p[1]) } : { page: 'home' };
         case 'p': return p[1] ? { page: 'cpage', id: p[1] } : { page: 'home' };
@@ -443,6 +444,7 @@ function FavsPage({ sections, onCommit, onFav, undo, onUndo, note, go }: { secti
                 <label className="eg-search is-small"><SearchIcon /><input type="search" value={fq} onChange={(e) => setFq(e.target.value)} placeholder={tr('fav_search_ph')} aria-label={tr('fav_search_aria')} /></label>
                 <div className="fv-actions">
                     <Controls price={price} setPrice={setPrice} sort="rel" setSort={() => {}} hideSort />
+                    <ShareBtn ids={[...favSet]} />
                     <button type="button" className={'fv-pill' + (edit ? ' is-on' : '')} aria-pressed={edit} onClick={() => setEdit(!edit)}><Grip />{edit ? tr('done') : tr('edit')}</button>
                     <button type="button" className="fv-pill" onClick={() => setClosed(allClosed ? [] : shown.map((s) => s.cat))}><Chev dir="down" />{allClosed ? tr('expand_all') : tr('collapse_all')}</button>
                 </div>
@@ -768,6 +770,8 @@ export function App() {
         body = <PromptPage onBack={() => go({ page: 'home' })} />;
     } else if (view.page === 'alt') {
         body = <AltPage id={view.id} onBack={() => { if (history.length > 1) history.back(); else go({ page: 'home' }); }} render={(list) => <Grid list={list} favs={favs} onFav={stable} />} />;
+    } else if (view.page === 'sfav') {
+        body = <SharedFavPage code={view.code} have={favs} onBack={() => go({ page: 'home' })} onAdd={(ids) => setFavs([...favs, ...ids.filter((i) => !favs.includes(i))])} render={(list) => <Grid list={list} favs={favs} onFav={stable} />} />;
     } else if (view.page === 'stacks') {
         body = <StacksPage onBack={() => go({ page: 'home' })} open={(id) => go({ page: 'stack', id })} />;
     } else if (view.page === 'stack') {

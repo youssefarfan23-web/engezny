@@ -979,3 +979,6 @@ html[data-theme="night"] .x-stk, .eg-app[data-theme="night"] .x-stk { background
 .x-fl { margin: 4px 0 2px; padding: 7px 10px; border-radius: 12px; font-size: 12.5px; line-height: 1.5; background: rgba(120,120,160,.12); }
 .x-fl b { font-weight: 800; } .x-fl a { color: var(--pri); font-weight: 700; } .x-fl small { opacity: .7; }
 .x-fl-free { background: rgba(40,170,90,.14); } .x-fl-limited { background: rgba(240,170,40,.18); } .x-fl-paid { background: rgba(220,70,70,.12); }
+
+.x-sh-note { flex-basis: 100%; margin: 6px 0 0; font-size: 12.5px; line-height: 1.6; } .x-sh-note input { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 12.5px; background: rgba(255,255,255,.9); color: var(--ink); } .x-sh-note.is-err { color: #b3261e; }
+.x-sh-add { margin: 8px 0 12px; }

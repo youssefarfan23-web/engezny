@@ -173,6 +173,8 @@ function promptSystem(kind, lang, outLang) {
     'Hint about the likely task family for this tool: ' + kind + '. The request decides if it differs.'
   ].join('\n');
 }
+let shareReady = false;
+async function ensureShare(env) { if (shareReady) return; await env.DB.prepare('CREATE TABLE IF NOT EXISTS shares (code TEXT PRIMARY KEY, ids TEXT NOT NULL, title TEXT NOT NULL DEFAULT \'\', ts INTEGER NOT NULL)').run(); shareReady = true; }
 async function ipHash(ip) { const b = new TextEncoder().encode('prompt|' + ip); const h = await crypto.subtle.digest('SHA-256', b); return [...new Uint8Array(h)].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join(''); }
 const SNAPMAX = 30000;
 async function snapRow(env, tbl, id) { const r = await env.DB.prepare(`SELECT data, hidden, builtin FROM ${tbl} WHERE id=?`).bind(tbl === 'tools' ? Number(id) : id).first(); if (!r) return '-'; const j = JSON.stringify({ data: r.data, hidden: r.hidden, builtin: r.builtin }); return j.length > SNAPMAX ? 'BIG' : j; }
@@ -420,6 +422,30 @@ export default {
         await env.DB.prepare('INSERT INTO comments (name,text,status,pinned,member,ts,h) VALUES (?,?,?,?,?,?,?)').bind(name || '', text, st, 0, member, now(), h).run();
         return R({ ok: true, status: st });
       }
+      if (p === '/api/share' && req.method === 'POST') { // shareable favorites link: stores only the tool ids and a short title, no IP, no account
+        const ip = req.headers.get('CF-Connecting-IP') || 'x';
+        if (await limited(env, 'share:' + ip, 10, 3600000)) return R({ ok: false, error: 'rate_limited' }, 429);
+        let b = null; try { b = await req.json(); } catch { return R({ ok: false, error: 'bad_value' }, 400); }
+        if (!b || !Array.isArray(b.ids)) return R({ ok: false, error: 'bad_value' }, 400);
+        const ids = []; for (const x of b.ids) { const i = Number(x); if (!Number.isInteger(i) || i < 1 || i > 999999) return R({ ok: false, error: 'bad_value' }, 400); if (!ids.includes(i)) ids.push(i); }
+        if (ids.length < 1 || ids.length > 300) return R({ ok: false, error: 'bad_value' }, 400);
+        const title = typeof b.title === 'string' ? b.title.trim().slice(0, 40) : ''; if (/[<>]/.test(title)) return R({ ok: false, error: 'bad_value' }, 400);
+        await ensureShare(env);
+        const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM shares').first(); if (cnt && cnt.n >= 20000) return R({ ok: false, error: 'full' }, 503);
+        if (Math.random() < 0.05) await env.DB.prepare('DELETE FROM shares WHERE ts < ?').bind(now() - 180 * 86400000).run();
+        const AB = 'abcdefghjkmnpqrstuvwxyz23456789'; let code = '';
+        for (let k = 0; k < 5; k++) { const r = crypto.getRandomValues(new Uint8Array(8)); code = [...r].map((x) => AB[x % AB.length]).join(''); const ex = await env.DB.prepare('SELECT 1 AS x FROM shares WHERE code=?').bind(code).first(); if (!ex) break; code = ''; }
+        if (!code) return R({ ok: false, error: 'try_again' }, 503);
+        await env.DB.prepare('INSERT INTO shares (code, ids, title, ts) VALUES (?,?,?,?)').bind(code, JSON.stringify(ids), title, now()).run();
+        return R({ ok: true, code });
+      }
+      if (p.startsWith('/api/share/') && req.method === 'GET') {
+        const code = p.slice(11); if (!/^[a-z0-9]{8}$/.test(code)) return R({ ok: false, error: 'not_found' }, 404);
+        if (await limited(env, 'shareget:' + (req.headers.get('CF-Connecting-IP') || 'x'), 120, 600000)) return R({ ok: false, error: 'rate_limited' }, 429);
+        await ensureShare(env); const row = await env.DB.prepare('SELECT ids, title, ts FROM shares WHERE code=?').bind(code).first();
+        if (!row || now() - row.ts > 180 * 86400000) return R({ ok: false, error: 'not_found' }, 404);
+        return R({ ok: true, ids: JSON.parse(row.ids), title: row.title });
+      }
       if (p === '/api/hit' && req.method === 'POST') {
         const ip = req.headers.get('CF-Connecting-IP') || 'x';
         if (await limited(env, 'hit:' + ip, 40, 600000)) return R({ ok: true, counted: false });
@@ -469,7 +495,8 @@ export default {
         const last = (await env.DB.prepare('SELECT ts, action, target, detail FROM audit WHERE action NOT IN (\'login\',\'denied_login\') ORDER BY id DESC LIMIT 8').all()).results;
         const denied = (await q('SELECT COUNT(*) n FROM audit WHERE action=\'denied_login\' AND ts > ' + (Date.now() - 7 * 86400000))).n;
         let acc = { ok: false, ms: 0 }; { const a0 = Date.now(); try { const r = await fetch(env.ACCOUNTS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'me', token: 'health' }), redirect: 'follow' }); const j = await r.json(); acc = { ok: typeof j === 'object' && j !== null, ms: Date.now() - a0 }; } catch { acc = { ok: false, ms: Date.now() - a0 }; } }
-        return R({ ok: true, counts: c, stats, visits, stats_since: first, last, denied_7d: denied, health: { api: true, d1, d1ms, accounts: acc, ai: !!env.AI } });
+        let shares = 0; try { await ensureShare(env); shares = (await env.DB.prepare('SELECT COUNT(*) n FROM shares').first()).n; } catch { /* optional */ }
+        return R({ ok: true, shares, counts: c, stats, visits, stats_since: first, last, denied_7d: denied, health: { api: true, d1, d1ms, accounts: acc, ai: !!env.AI } });
       }
       if (p === '/api/admin/users' && req.method === 'GET') { // read-only user list from the accounts script (needs the script updated + ADMIN_KEY secret)
         if (!env.ADMIN_KEY) return R({ ok: false, error: 'users_not_configured' }, 503);
