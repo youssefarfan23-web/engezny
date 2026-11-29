@@ -986,6 +986,18 @@ html[data-theme="night"] .x-stk, .eg-app[data-theme="night"] .x-stk { background
 
 .x-collect { padding: 14px; border: 1px dashed var(--line); border-radius: 16px; background: rgba(255,255,255,.7); } .x-collect p { margin: 6px 0 10px; line-height: 1.7; }
 .x-bar { height: 8px; border-radius: 99px; background: rgba(120,120,160,.2); overflow: hidden; } .x-bar i { display: block; height: 100%; background: var(--pri); }
-.x-fine { margin-top: 18px; font-size: 12px; opacity: .75; line-height: 1.7; }
+.x-fine { margin-top: 18px; font-size: 13px; opacity: .88; line-height: 1.8; }
 
 .x-fl-unk { background: transparent; border: 1.5px dashed rgba(120,120,160,.55); } .x-fl-unk b { opacity: .85; } .x-guess { opacity: .9; font-style: italic; }
+
+/* dark mode contrast for the boxes added with the new features */
+html[data-theme="night"] .x-collect, .eg-app[data-theme="night"] .x-collect { background: rgba(30,30,56,.92); border-color: rgba(190,180,255,.45); color: #eceaff; }
+html[data-theme="night"] .x-collect b, .eg-app[data-theme="night"] .x-collect b { color: #fff; }
+html[data-theme="night"] .x-bar, .eg-app[data-theme="night"] .x-bar { background: rgba(255,255,255,.18); }
+html[data-theme="night"] .x-fine, .eg-app[data-theme="night"] .x-fine, html[data-theme="night"] .x-sub, .eg-app[data-theme="night"] .x-sub, html[data-theme="night"] .x-date, .eg-app[data-theme="night"] .x-date { color: #d9d5f5; opacity: 1; }
+html[data-theme="night"] .x-empty, .eg-app[data-theme="night"] .x-empty { color: #d9d5f5; border-color: rgba(190,180,255,.4); background: rgba(30,30,56,.6); }
+html[data-theme="night"] .x-fl, .eg-app[data-theme="night"] .x-fl { color: #eceaff; }
+html[data-theme="night"] .x-fl-unk, .eg-app[data-theme="night"] .x-fl-unk { border-color: rgba(200,195,255,.6); }
+html[data-theme="night"] .x-sh-note input, .eg-app[data-theme="night"] .x-sh-note input { background: rgba(30,30,56,.9); color: #eceaff; border-color: rgba(190,180,255,.4); }
+html[data-theme="night"] .x-sh-note.is-err, .eg-app[data-theme="night"] .x-sh-note.is-err { color: #ff9a94; }
+html[data-theme="night"] .x-alt, .eg-app[data-theme="night"] .x-alt { color: #cfc8ff; border-color: #a99cff; }
