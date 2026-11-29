@@ -15,7 +15,7 @@ import { recommend, EXAMPLES, type Rec } from './recommend';
 import { FxLayer, FxToast } from './fx';
 import { Sortable } from './sortable';
 import { prepare as prepSearch, scoreTool, searchList } from './search';
-import { EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage } from './ext';
+import { EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage, StacksPage, StackPage, ICON_STK, stacksList } from './ext';
 import { tr, setCurrentLang, getCurrentLang, detectLang, isLang, dirOf, LANGS, CAT_DESC_EN, examplesFor, type Lang } from './i18n';
 
 const isAr = () => getCurrentLang() === 'ar';
@@ -32,13 +32,15 @@ let sIdx: ReturnType<typeof prepSearch> | null = null;
 const sx = () => (sIdx && sIdx.size === tools.length ? sIdx : (sIdx = prepSearch(tools, catTextOf)));
 const searchText = (t: Tool) => norm([t.name, t.desc, ...t.cats.flatMap((c) => [catById[c].ar, catById[c].en]), t.kw].join(' '));
 
-type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'alt'; id: number } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
-const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'alt' ? '#/alt/' + v.id : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
+type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'stacks' } | { page: 'stack'; id: string } | { page: 'alt'; id: number } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
+const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'stacks' ? '#/stacks' : v.page === 'stack' ? '#/stack/' + encodeURIComponent(v.id) : v.page === 'alt' ? '#/alt/' + v.id : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
 const hashToView = (h: string): View => {
     const p = (h || '').replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
     switch (p[0]) {
         case 'profs': case 'foryou': case 'cats': case 'favs': case 'prompt': return { page: p[0] } as View;
         case 'new': return { page: 'newest' };
+        case 'stacks': return { page: 'stacks' };
+        case 'stack': return p[1] ? { page: 'stack', id: decodeURIComponent(p[1]) } : { page: 'stacks' };
         case 'alt': return Number(p[1]) > 0 ? { page: 'alt', id: Number(p[1]) } : { page: 'home' };
         case 'p': return p[1] ? { page: 'cpage', id: p[1] } : { page: 'home' };
         case 'cat': return p[1] && catById[p[1]] ? { page: 'cat', id: p[1] } : { page: 'cats' };
@@ -722,6 +724,7 @@ export function App() {
         {menu && <nav id="eg-mnav" className="eg-mnav" aria-label={tr('menu_label')}>
             <button type="button" aria-current={view.page === 'home' ? 'page' : undefined} onClick={() => navGo({ page: 'home' })}><span className="eg-side-ico"><CatIcon id="templates" /></span>{tr('home')}</button>
             {!bpOff('cats') && <button type="button" aria-current={view.page === 'cats' || view.page === 'cat' ? 'page' : undefined} onClick={() => navGo({ page: 'cats' })}><span className="eg-side-ico"><CatIcon id="icons" /></span>{tr('cats')}<b>{cats.length}</b></button>}
+            {stacksList().length > 0 && <button type="button" aria-current={view.page === 'stacks' || view.page === 'stack' ? 'page' : undefined} onClick={() => navGo({ page: 'stacks' })}><span className="eg-side-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_STK} /></svg></span>{tr('x_stk_title')}<b className="x-tag">{tr('b_new')}</b></button>}
             <button type="button" aria-current={view.page === 'newest' ? 'page' : undefined} onClick={() => navGo({ page: 'newest' })}><span className="eg-side-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_NEW} /></svg></span>{tr('x_new_title')}<b className="x-tag">{tr('b_new')}</b></button>
             {!bpOff('favs') && <button type="button" aria-current={view.page === 'favs' ? 'page' : undefined} onClick={() => navGo({ page: 'favs' })}><span className="eg-side-ico is-fav"><Heart on={favs.length > 0} /></span>{tr('favs')}<b>{favs.length}</b></button>}
             <button type="button" onClick={() => { flipTheme(); }}><span className="eg-side-ico"><Sun /></span>{theme === 'night' ? tr('theme_day') : tr('theme_night')}</button>
@@ -764,6 +767,10 @@ export function App() {
         body = <PromptPage onBack={() => go({ page: 'home' })} />;
     } else if (view.page === 'alt') {
         body = <AltPage id={view.id} onBack={() => { if (history.length > 1) history.back(); else go({ page: 'home' }); }} render={(list) => <Grid list={list} favs={favs} onFav={stable} />} />;
+    } else if (view.page === 'stacks') {
+        body = <StacksPage onBack={() => go({ page: 'home' })} open={(id) => go({ page: 'stack', id })} />;
+    } else if (view.page === 'stack') {
+        body = <StackPage id={view.id} onBack={() => go({ page: 'stacks' })} render={(list) => <Grid list={list} favs={favs} onFav={stable} />} />;
     } else if (view.page === 'newest') {
         body = <NewPage onBack={() => go({ page: 'home' })} render={(list, extra) => <Grid list={list} favs={favs} onFav={stable} extra={extra} />} />;
     } else if (view.page === 'favs') {

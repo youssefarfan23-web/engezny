@@ -12,7 +12,7 @@ async function page(ovr, w = 390, shift = 0) {
 let p = await page(ov);
 ok(await p.$('.x-row button') !== null, 'entry row shows on home'); ok(await p.$('.x-row u') !== null, 'red dot when something is new');
 await p.screenshot({ path: 'shots/x1-home.png', clip: { x: 0, y: 0, width: 390, height: 520 } });
-await p.click('.x-row button'); await sleep(800);
+await p.click('.x-row button:last-child'); await sleep(800);
 const first = (await p.$$('.eg-card')).length; const total = await p.evaluate(() => +document.querySelector('.eg-count').innerText); ok(first === 24 && total > 24, 'first 24 shown of ' + total); await p.click('.x-more'); await sleep(400); ok((await p.$$('.eg-card')).length === 48, 'show more adds 24'); while (await p.$('.x-more')) { await p.click('.x-more'); await sleep(200); }
 let t = await p.$$eval('.eg-card', e => e.map(c => c.innerText.replace(/\s+/g, ' ')));
 const ip = t.findIndex(x => x.includes('Photopea ')), ig = t.findIndex(x => x.includes('GIMP')); ok(ip >= 0 && ig > ip, 'week list has Photopea (today) before GIMP (3 days)');
@@ -23,11 +23,11 @@ ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1
 // menu
 await p.click('.eg-brand'); await sleep(600); await p.click('.eg-menu-btn'); await sleep(500);
 const mi = await p.$$eval('.eg-mnav button', b => b.map(x => x.innerText.replace(/\s+/g, ' ').trim())); console.log(mi.join(' | '));
-ok(mi.findIndex(x => x.includes('جديد الأسبوع')) === 2 && mi[1].includes('التصنيفات'), 'menu item right after التصنيفات, tagged');
+ok(mi.findIndex(x => x.includes('جديد الأسبوع')) === 3 && mi[2].includes('ستاكات') && mi[1].includes('التصنيفات'), 'menu item right after التصنيفات, tagged');
 await p.screenshot({ path: 'shots/x1-menu.png', clip: { x: 0, y: 0, width: 390, height: 520 } }); await p.close();
 // nothing new: honest empty state, no fake date, undated fresh tools under "recently added"
 p = await page({ ok: true, v: 1, tools: [], cats: [], profs: [], content: {} }, 390, 40); ok(await p.$('.x-row u') === null, 'no red dot when nothing is new');
-await p.click('.x-row button'); await sleep(700); const tx = await p.evaluate(() => document.querySelector('.fv-pg').innerText);
+await p.click('.x-row button:last-child'); await sleep(700); const tx = await p.evaluate(() => document.querySelector('.fv-pg').innerText);
 ok(tx.includes('مفيش أدوات اتضافت الأسبوع ده'), 'honest empty state'); ok(tx.includes('اتضافت قريب'), 'undated fresh tools under recently added'); ok(!/اتضافت (النهارده|امبارح|من)/.test(tx), 'no invented dates');
 ok(p.errs.length === 0, 'no console errors ' + p.errs.join(';')); await p.close();
 // English + night

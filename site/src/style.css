@@ -966,3 +966,12 @@ html[data-theme="night"] .x-row button, .eg-app[data-theme="night"] .x-row butto
 .x-alt:active { background: var(--pri-soft); }
 .x-arrow { text-align: center; font-size: 22px; color: var(--pri); margin: 6px 0; }
 .x-altpage .eg-grid:first-of-type .x-alt-row { display: none; }
+
+.x-stks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.x-stk { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.9); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.x-stk b { font-size: 15px; } .x-stk small { color: var(--muted, #6b6b85); font-weight: 700; }
+.x-stk-ico { color: var(--pri); }
+.x-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.x-step-h { display: flex; align-items: center; gap: 10px; } .x-step-h h2 { margin: 0; font-size: 17px; }
+.x-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pri); color: #fff; font-weight: 800; flex: none; }
+html[data-theme="night"] .x-stk, .eg-app[data-theme="night"] .x-stk { background: rgba(30,30,52,.8); color: #eceaff; }
