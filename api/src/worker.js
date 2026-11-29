@@ -177,6 +177,9 @@ let shareReady = false;
 async function ensureShare(env) { if (shareReady) return; await env.DB.prepare('CREATE TABLE IF NOT EXISTS shares (code TEXT PRIMARY KEY, ids TEXT NOT NULL, title TEXT NOT NULL DEFAULT \'\', ts INTEGER NOT NULL)').run(); shareReady = true; }
 let clickReady = false;
 async function ensureClicks(env) { if (clickReady) return; await env.DB.prepare('CREATE TABLE IF NOT EXISTS clicks (day TEXT NOT NULL, id INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, id))').run(); clickReady = true; }
+let repReady = false;
+async function ensureReports(env) { if (repReady) return; await env.DB.prepare("CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, tool INTEGER NOT NULL, kind TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', ts INTEGER NOT NULL)").run(); await env.DB.prepare('CREATE INDEX IF NOT EXISTS reports_st ON reports (status, tool, ts)').run(); repReady = true; }
+const REP_KINDS = ['paid', 'broken', 'other'];
 const cairoDay = (off = 0) => new Date(Date.now() + 2 * 3600 * 1000 - off * 86400000).toISOString().slice(0, 10);
 const TOP_MIN_TOTAL = 50, TOP_MIN_EACH = 2; // below this the site says "collecting data": no ranking from a handful of clicks
 async function topClicks(env, days = 7) {
@@ -432,6 +435,33 @@ export default {
         await env.DB.prepare('INSERT INTO comments (name,text,status,pinned,member,ts,h) VALUES (?,?,?,?,?,?,?)').bind(name || '', text, st, 0, member, now(), h).run();
         return R({ ok: true, status: st });
       }
+      if (p === '/api/report' && req.method === 'POST') { // visitor report about a tool: no cookies, no IP or visitor id stored (the IP only feeds a salted-hash rate limit that expires within a day), plain text only
+        const ip = req.headers.get('CF-Connecting-IP') || 'x';
+        let b = null; try { b = await req.json(); } catch { return R({ ok: false, error: 'bad_value' }, 400); }
+        if (!b || typeof b !== 'object') return R({ ok: false, error: 'bad_value' }, 400);
+        if (typeof b.website === 'string' && b.website) return R({ ok: true }); // honeypot
+        const id = Number(b.id); if (!Number.isInteger(id) || id < 1 || id > 999999) return R({ ok: false, error: 'bad_value' }, 400);
+        const kind = String(b.kind || ''); if (!REP_KINDS.includes(kind)) return R({ ok: false, error: 'bad_value' }, 400);
+        const note = cstr(b.note, 400).replace(/<[^>]*>/g, '').replace(/[<>]/g, '').slice(0, 200);
+        if (kind === 'other' && note.length < 3) return R({ ok: false, error: 'too_short' }, 400);
+        if ((note.match(/https?:\/\/|www\./gi) || []).length > 0) return R({ ok: false, error: 'no_links' }, 400);
+        if (/(.)\1{14,}/u.test(note)) return R({ ok: false, error: 'spam' }, 400);
+        if (await limited(env, 'rp' + id + ':' + ip, 1, 86400000)) return R({ ok: false, error: 'rate_limited' }, 429);
+        if (await limited(env, 'rpall:' + ip, 8, 86400000)) return R({ ok: false, error: 'rate_limited' }, 429);
+        if (await limited(env, 'rpday:' + new Date().toISOString().slice(0, 10), 400, 86400000)) return R({ ok: false, error: 'daily_cap' }, 429);
+        await ensureReports(env);
+        const pend = (await env.DB.prepare("SELECT COUNT(*) n FROM reports WHERE tool=? AND status='pending'").bind(id).first()).n;
+        if (pend >= 25) return R({ ok: true }); // enough already waiting for this tool; nothing more stored
+        await env.DB.prepare('INSERT INTO reports (tool,kind,note,status,ts) VALUES (?,?,?,?,?)').bind(id, kind, note, 'pending', now()).run();
+        if (Math.random() < 0.03) await env.DB.prepare("DELETE FROM reports WHERE (status!='approved' AND ts<?) OR ts<?").bind(now() - 60 * 86400000, now() - 365 * 86400000).run();
+        return R({ ok: true });
+      }
+      if (p === '/api/reports' && req.method === 'GET') { // only owner-approved reports of the last 45 days, as counts per tool
+        await ensureReports(env);
+        const r = await env.DB.prepare("SELECT tool, kind, COUNT(*) n, MAX(ts) t FROM reports WHERE status='approved' AND ts>? GROUP BY tool, kind").bind(now() - 45 * 86400000).all();
+        const items = {}; for (const x of r.results) { if (x.kind === 'other') continue; (items[x.tool] = items[x.tool] || {})[x.kind] = x.n; }
+        return R({ ok: true, items }, 200, { 'Cache-Control': 'public, max-age=60' });
+      }
       if (p === '/api/click' && req.method === 'POST') { // per-tool open counter for visitors in Egypt: a number per tool per day, no cookies, no ids of visitors
         const ip = req.headers.get('CF-Connecting-IP') || 'x';
         const country = (req.headers.get('CF-IPCountry') || (env.ALLOW_LOCAL ? req.headers.get('X-Test-Country') : '') || '').toUpperCase();
@@ -512,7 +542,7 @@ export default {
         const q = async (sql) => (await env.DB.prepare(sql).first()) || {};
         const t0 = Date.now(); let d1 = true; try { await env.DB.prepare('SELECT 1').first(); } catch { d1 = false; }
         const d1ms = Date.now() - t0;
-        const c = { comments_pending: (await q("SELECT COUNT(*) n FROM comments WHERE status='pending'")).n, tools_added: (await q('SELECT COUNT(*) n FROM tools WHERE builtin=0')).n, tools_edited: (await q('SELECT COUNT(*) n FROM tools WHERE builtin=1 AND hidden=0')).n, tools_hidden: (await q('SELECT COUNT(*) n FROM tools WHERE hidden=1')).n, cats_added: (await q('SELECT COUNT(*) n FROM cats WHERE builtin=0')).n, profs_added: (await q('SELECT COUNT(*) n FROM profs WHERE builtin=0')).n, content_keys: (await q('SELECT COUNT(*) n FROM content')).n };
+        await ensureReports(env); const c = { reports_pending: (await q("SELECT COUNT(*) n FROM reports WHERE status='pending'")).n, comments_pending: (await q("SELECT COUNT(*) n FROM comments WHERE status='pending'")).n, tools_added: (await q('SELECT COUNT(*) n FROM tools WHERE builtin=0')).n, tools_edited: (await q('SELECT COUNT(*) n FROM tools WHERE builtin=1 AND hidden=0')).n, tools_hidden: (await q('SELECT COUNT(*) n FROM tools WHERE hidden=1')).n, cats_added: (await q('SELECT COUNT(*) n FROM cats WHERE builtin=0')).n, profs_added: (await q('SELECT COUNT(*) n FROM profs WHERE builtin=0')).n, content_keys: (await q('SELECT COUNT(*) n FROM content')).n };
         const stats = (await env.DB.prepare('SELECT day, hits FROM stats ORDER BY day DESC LIMIT 30').all()).results;
         const first = (await q('SELECT MIN(day) d FROM stats')).d || null;
         const cday = new Date(Date.now() + 2 * 3600 * 1000).toISOString().slice(0, 10);
@@ -547,6 +577,24 @@ export default {
         await env.DB.batch([op, env.DB.prepare('INSERT INTO audit (ts,action,target,detail,before,after) VALUES (?,?,?,?,?,?)').bind(t, 'undo', kind + ':' + key, '#' + b.id, cur, x.before)]); return R({ ok: true });
       }
 
+      if (p === '/api/admin/reports' && req.method === 'GET') {
+        await ensureReports(env);
+        const r = await env.DB.prepare("SELECT id, tool, kind, note, status, ts FROM reports ORDER BY (status='pending') DESC, ts DESC, id DESC LIMIT 500").all();
+        const cn = {}; for (const x of r.results) cn[x.status] = (cn[x.status] || 0) + 1; return R({ ok: true, items: r.results, counts: cn });
+      }
+      if (p === '/api/admin/reports' && req.method === 'POST') {
+        await ensureReports(env);
+        const b = await req.json().catch(() => null); const id = b && parseInt(b.id, 10); if (!id || typeof b.action !== 'string') return R({ ok: false, error: 'bad_request' }, 400);
+        const row = await env.DB.prepare('SELECT * FROM reports WHERE id=?').bind(id).first(); if (!row) return R({ ok: false, error: 'not_found' }, 404);
+        const a = b.action;
+        if (a === 'approve') await env.DB.prepare("UPDATE reports SET status='approved' WHERE id=?").bind(id).run();
+        else if (a === 'dismiss') await env.DB.prepare("UPDATE reports SET status='dismissed' WHERE id=?").bind(id).run();
+        else if (a === 'pending') await env.DB.prepare("UPDATE reports SET status='pending' WHERE id=?").bind(id).run();
+        else if (a === 'delete') await env.DB.prepare('DELETE FROM reports WHERE id=?').bind(id).run();
+        else return R({ ok: false, error: 'bad_request' }, 400);
+        await env.DB.prepare('INSERT INTO audit (ts,action,target,detail) VALUES (?,?,?,?)').bind(now(), 'report', '#' + id, a).run();
+        return R({ ok: true });
+      }
       if (p === '/api/admin/comments' && req.method === 'GET') {
         const r = await env.DB.prepare("SELECT id, name, text, status, pinned, member, ts, reply, reply_ts FROM comments ORDER BY ts DESC, id DESC LIMIT 1000").all();
         const cn = {}; for (const x of r.results) cn[x.status] = (cn[x.status] || 0) + 1; return R({ ok: true, items: r.results, counts: cn, cfg: await ccfg(env) });

@@ -143,6 +143,38 @@ export function FreeLine({ id }: { id: number }) {
     </>;
 }
 
+/** Visitor reports: counts of owner-approved reports per tool, loaded once; nothing identifying is sent or kept. */
+let repCache: Record<string, { paid?: number; broken?: number }> | null = null; let repLoading = false; const repSubs = new Set<() => void>();
+function loadReports() {
+    if (repCache || repLoading) return; const base = apiBase(); if (!base) return; repLoading = true;
+    fetch(base + '/api/reports', { cache: 'no-store', credentials: 'omit' }).then((r) => r.json()).then((j) => { repCache = j && j.ok && j.items && typeof j.items === 'object' ? j.items : {}; repSubs.forEach((f) => f()); }).catch(() => { repLoading = false; });
+}
+export function ReportBox({ id, name }: { id: number; name: string }) {
+    const [, force] = React.useReducer((x: number) => x + 1, 0); const [open, setOpen] = React.useState(false); const [kind, setKind] = React.useState('paid'); const [note, setNote] = React.useState(''); const [st, setSt] = React.useState<'' | 'busy' | 'ok' | string>('');
+    React.useEffect(() => { repSubs.add(force); loadReports(); return () => { repSubs.delete(force); }; }, []);
+    const seen = repCache ? repCache[String(id)] : null;
+    const send = async () => {
+        if (kind === 'other' && note.trim().length < 3) { setSt('x_rp_short'); return; }
+        setSt('busy'); const base = apiBase();
+        try {
+            const r = await fetch(base + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, kind, note: note.trim().slice(0, 200) }), credentials: 'omit', cache: 'no-store' });
+            const j = await r.json().catch(() => null);
+            if (r.ok && j && j.ok) { setSt('ok'); setNote(''); return; }
+            setSt(j && j.error === 'rate_limited' ? 'x_rp_lim' : j && j.error === 'no_links' ? 'x_rp_links' : j && j.error === 'too_short' ? 'x_rp_short' : 'x_rp_err');
+        } catch { setSt('x_rp_err'); }
+    };
+    return <div className="x-rp">
+        {seen && (seen.paid || seen.broken) ? <div className="x-rp-seen" role="note">{seen.paid ? <span>⚑ {seen.paid} {tr('x_rp_seen_paid')}</span> : null}{seen.broken ? <span>⚑ {seen.broken} {tr('x_rp_seen_broken')}</span> : null}</div> : null}
+        {st === 'ok' ? <div className="x-rp-ok" role="status">{tr('x_rp_ok')}</div> : !open ? <button type="button" className="x-rp-btn" onClick={() => setOpen(true)} aria-label={tr('x_rp_t') + ': ' + name}><span aria-hidden="true">⚑</span> {tr('x_rp_q')}</button> : <div className="x-rp-form" role="group" aria-label={tr('x_rp_t')}>
+            <div className="x-rp-kinds">{['paid', 'broken', 'other'].map((k) => <label key={k} className={kind === k ? 'on' : ''}><input type="radio" name={'rp' + id} checked={kind === k} onChange={() => setKind(k)} /> {tr('x_rp_' + k)}</label>)}</div>
+            <input className="x-rp-note" type="text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr('x_rp_note')} aria-label={tr('x_rp_note')} />
+            <div className="x-rp-priv">{tr('x_rp_priv')}</div>
+            {st && st !== 'busy' ? <div className="x-rp-err" role="alert">{tr(st)}</div> : null}
+            <div className="x-rp-act"><button type="button" className="x-rp-send" disabled={st === 'busy'} onClick={send}>{tr('x_rp_send')}</button><button type="button" className="x-rp-x" onClick={() => { setOpen(false); setSt(''); }}>{tr('x_rp_cancel')}</button></div>
+        </div>}
+    </div>;
+}
+
 /** Shareable favorites: only the tool ids go to the server (no account, no IP stored). */
 const apiBase = (): string => (typeof window !== 'undefined' && (window as any).ENGEZNY_CONFIG?.CONTENT_URL) || '';
 export const shareUrl = (code: string): string => location.origin + location.pathname + '#/f/' + code;

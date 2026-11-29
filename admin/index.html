@@ -169,16 +169,16 @@ $('#bell').onclick=()=>{const n=notes();showPop(n.length?`<h4>الإشعارات
 async function loadDash(){const r=await api('/api/admin/dashboard');if(r&&r.ok){S.dash=r;bellUpdate()}}
 function logout(expired){S.sess=null;try{sessionStorage.removeItem('eg.admin')}catch{}S.msg=expired?{e:1,t:ERR.unauthorized}:null;render()}
 
-const TABS=['dash','tools','cats','profs','texts','log','settings','hf','design','home','banners','prompt','media','users','pages','egg','comments','stacks','freel'];
+const TABS=['dash','tools','cats','profs','texts','log','settings','hf','design','home','banners','prompt','media','users','pages','egg','comments','stacks','freel','reports'];
 function hashSync(){if(!S.sess)return;const h='#/'+S.tab+(S.tab==='cats'&&S.cv?'/'+encodeURIComponent(S.cv):'');if(location.hash!==h){try{history.pushState(null,'',h)}catch(e){location.hash=h}}}
 function hashRead(){const p=(location.hash||'').replace(/^#\/?/,'').split('/');if(TABS.includes(p[0])){S.tab=p[0];S.cv=p[0]==='cats'&&p[1]?decodeURIComponent(p[1]):null;return true}return false}
 window.addEventListener('popstate',()=>{if(S.sess&&hashRead()&&!(S.tdirty&&!confirm('فيه تعديلات في النصوص ما اتحفظتش. تسيبها؟')))render()});
 function render(){const app=$('#app');hashSync();$('#hdr').hidden=!S.sess;S.tdirty=false;hidePop();
   if(!S.sess){app.innerHTML=`<div class="card login"><h2 style="margin-top:0">تسجيل الدخول</h2><p class="hint">ادخل بنفس حسابك على إنجزني. الحساب المسموح له بس هو اللي يقدر يدخل.</p>${S.msg?`<div class="msg ${S.msg.e?'e':'o'}">${esc(S.msg.t)}</div>`:''}<form id="lf"><label class="f" for="u">اسم المستخدم</label><input id="u" type="text" autocomplete="username" autocapitalize="none" required><label class="f" for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" required><div style="margin-top:16px"><button class="btn pri" style="width:100%" id="lb">دخول</button></div></form></div>`;
     $('#lf').onsubmit=login;return}
-  const G=[['main','الرئيسية',[['dash','لوحة المعلومات',0,'dash']]],['content','المحتوى',[['tools','الأدوات والخدمات',0,'tools'],['cats','التصنيفات',0,'cats'],['profs','التخصصات',0,'profs'],['texts','النصوص والصور',0,'texts'],['stacks','ستاكات جاهزة',0,'tools'],['freel','إيه المجاني فعلًا',0,'tools']]],['site','الموقع',[['pages','صفحات الموقع',0,'pages'],['home','الصفحة الرئيسية',0,'home'],['design','التصميم والهوية',0,'design'],['hf','الهيدر والفوتر',0,'hf'],['banners','البنرات والإعلانات',0,'banners'],['prompt','أداة برومبت',0,'prompt'],['egg','الإيستر إيج',0,'prompt'],['comments','إدارة التعليقات',0,'cm'],['settings','الإعدادات العامة وSEO',0,'settings']]],['sys','النظام',[['users','المستخدمين والصلاحيات',0,'users'],['media','مكتبة الوسائط',0,'media'],['log','سجل الأنشطة',0,'log']]]];
+  const G=[['main','الرئيسية',[['dash','لوحة المعلومات',0,'dash']]],['content','المحتوى',[['tools','الأدوات والخدمات',0,'tools'],['cats','التصنيفات',0,'cats'],['profs','التخصصات',0,'profs'],['texts','النصوص والصور',0,'texts'],['stacks','ستاكات جاهزة',0,'tools'],['freel','إيه المجاني فعلًا',0,'tools'],['reports','بلاغات الزوّار',0,'cm']]],['site','الموقع',[['pages','صفحات الموقع',0,'pages'],['home','الصفحة الرئيسية',0,'home'],['design','التصميم والهوية',0,'design'],['hf','الهيدر والفوتر',0,'hf'],['banners','البنرات والإعلانات',0,'banners'],['prompt','أداة برومبت',0,'prompt'],['egg','الإيستر إيج',0,'prompt'],['comments','إدارة التعليقات',0,'cm'],['settings','الإعدادات العامة وSEO',0,'settings']]],['sys','النظام',[['users','المستخدمين والصلاحيات',0,'users'],['media','مكتبة الوسائط',0,'media'],['log','سجل الأنشطة',0,'log']]]];
   S.G=G;
-  const nav=G.map(([g,gl,it])=>`<button class="gh${S.gc[g]?' c':''}" data-g="${g}" aria-expanded="${!S.gc[g]}"><span>${gl}</span>${ic('chev')}</button>${S.gc[g]?'':it.map(([k,l,st,i])=>`<button data-t="${k}" data-tip="${l}" ${S.tab===k?'aria-current="page"':''} ${st?'disabled':''}>${ic(i)}<span class="lbl">${l}</span>${k==='comments'&&S.cpend?`<span class="badge n" style="margin-inline-start:auto">${S.cpend}</span>`:''}${st?`<span class="soon">مرحلة ${st}</span>`:''}</button>`).join('')}`).join('');
+  const nav=G.map(([g,gl,it])=>`<button class="gh${S.gc[g]?' c':''}" data-g="${g}" aria-expanded="${!S.gc[g]}"><span>${gl}</span>${ic('chev')}</button>${S.gc[g]?'':it.map(([k,l,st,i])=>`<button data-t="${k}" data-tip="${l}" ${S.tab===k?'aria-current="page"':''} ${st?'disabled':''}>${ic(i)}<span class="lbl">${l}</span>${k==='reports'&&S.rpend?`<span class="badge n" style="margin-inline-start:auto">${S.rpend}</span>`:''}${k==='comments'&&S.cpend?`<span class="badge n" style="margin-inline-start:auto">${S.cpend}</span>`:''}${st?`<span class="soon">مرحلة ${st}</span>`:''}</button>`).join('')}`).join('');
   const logo=(S.ov.content&&S.ov.content.logo)||'favicon.svg';
   app.innerHTML=`<div class="shell${S.mini?' mini':''}"><nav class="side${S.menu?' open':''}" aria-label="الأقسام"><div class="brand"><img alt="" src="${esc(logo)}"><b>إنجزني</b></div><div class="nv">${nav}</div><div class="me"><small>${esc(S.who||'')}</small><button id="lo" data-tip="تسجيل خروج">${ic('out')}<span class="lbl">تسجيل خروج</span></button></div></nav><main>${crumbs()}${S.msg?`<div class="msg ${S.msg.e?'e':'o'}">${esc(S.msg.t)}</div>`:''}<div id="pane">${S.loading?skel():''}</div></main></div>`;
   app.querySelectorAll('[data-t]:not([disabled])').forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -187,12 +187,12 @@ function render(){const app=$('#app');hashSync();$('#hdr').hidden=!S.sess;S.tdir
   app.querySelectorAll('.side [data-tip]').forEach(b=>{b.onmouseenter=()=>{if(S.mini&&innerWidth>820)showTip(b)};b.onmouseleave=()=>$('#tip').style.display='none';b.onfocus=b.onmouseenter;b.onblur=b.onmouseleave});
   bellUpdate();
   if(S.loading)return;
-  ({dash:vDash,tools:vTools,cats:vCats,profs:vProfs,texts:vTexts,log:vLog,settings:vSettings,hf:vHF,design:vDesign,home:vHome,banners:vBanner,prompt:vPrompt,media:vMedia,users:vUsers,pages:vPages,egg:vEgg,comments:vComments,stacks:vStacks,freel:vFreel})[S.tab]();
+  ({dash:vDash,tools:vTools,cats:vCats,profs:vProfs,texts:vTexts,log:vLog,settings:vSettings,hf:vHF,design:vDesign,home:vHome,banners:vBanner,prompt:vPrompt,media:vMedia,users:vUsers,pages:vPages,egg:vEgg,comments:vComments,stacks:vStacks,freel:vFreel,reports:vReports})[S.tab]();
   if(S.tab==='texts')$('#pane').addEventListener('input',()=>{S.tdirty=true})}
 $('#menu').onclick=()=>{S.menu=!S.menu;const n=document.querySelector('.side');if(n)n.classList.toggle('open',S.menu)};
 const AL={comment:'تعليق',create:'إضافة',edit:'تعديل',hide:'إخفاء',show:'إظهار',restore:'رجوع للأصل',delete:'حذف',content:'تعديل نص/صورة'};
 async function vDash(){$('#pane').innerHTML=skel();const r=await api('/api/admin/dashboard');if(!r.ok){$('#pane').innerHTML=`<div class="msg e">${esc(em(r.error))}</div>`;return}
-  S.dash=r;S.cpend=(r.counts&&r.counts.comments_pending)||0;bellUpdate();const c=r.counts,h=r.health,st=[...r.stats].reverse(),mx=Math.max(1,...st.map(x=>x.hits)),tot=S.cat?S.cat.tools.length+(c.tools_added||0):0;
+  S.dash=r;S.cpend=(r.counts&&r.counts.comments_pending)||0;S.rpend=(r.counts&&r.counts.reports_pending)||0;bellUpdate();const c=r.counts,h=r.health,st=[...r.stats].reverse(),mx=Math.max(1,...st.map(x=>x.hits)),tot=S.cat?S.cat.tools.length+(c.tools_added||0):0;
   const hs=(ok,t)=>`<div><span class="dot ${ok?'':'x'}"></span>${t}</div>`;
   $('#pane').innerHTML=`<div class="grid"><div class="stat"><b>${tot}</b><small>أداة في الموقع (الأصلي + المضاف)</small></div><div class="stat"><b>${c.tools_added}</b><small>أدوات أضفتها</small></div><div class="stat"><b>${c.tools_hidden}</b><small>أدوات مخفية</small></div><div class="stat"><b>${c.cats_added+c.profs_added}</b><small>تصنيفات وتخصصات جديدة</small></div><div class="stat"><b>${c.comments_pending||0}</b><small>تعليقات جديدة للمراجعة</small></div><div class="stat"><b>${(S.ov.content?Object.keys(S.ov.content).length:0)}</b><small>نصوص/صور معدّلة</small></div></div>
   <div class="card"><h2 style="margin-top:0">حالة الخدمات</h2>${hs(h.api,'واجهة الإدارة (Worker): شغالة')}${hs(h.d1,'قاعدة البيانات D1: شغالة ('+h.d1ms+' ms)')}${hs(h.accounts.ok,'نظام الحسابات (Google Apps Script): '+(h.accounts.ok?'بيرد ('+h.accounts.ms+' ms)':'مش بيرد'))}${hs(h.ai,'الذكاء الاصطناعي لجمل إنجزني: متوصل')}${r.denied_7d?`<div class="msg e">فيه ${r.denied_7d} محاولة دخول مرفوضة لحساب غير الأدمن آخر 7 أيام (راجع السجل).</div>`:'<p class="hint">مفيش محاولات دخول مرفوضة آخر 7 أيام.</p>'}</div>
@@ -669,6 +669,25 @@ async function vStacks(){
   draw()}
 
 // ---- "What is actually free" labels (content key "freel": toolId -> {s,ar,en,url,d}); only for tools checked on their official page
+// ---- Visitor reports inbox (a tool became paid / stopped working). Approved ones show on the public card as a counted notice.
+const RP_K={paid:'بقت مدفوعة',broken:'مش شغالة',other:'حاجة تانية'},RP_S={pending:'جديد',approved:'معتمد (ظاهر للزوّار)',dismissed:'مرفوض'};
+async function vReports(){
+  $('#pane').innerHTML=skel();const r=await api('/api/admin/reports');if(!r.ok){$('#pane').innerHTML=`<div class="msg e">${esc(em(r.error))}</div>`;return}
+  const cn=r.counts||{};S.rpend=cn.pending||0;const f=S.rpf||(S.rpf={st:'pending',q:''});
+  const nm=(id)=>{const x=mergedTools().find(y=>y.id===+id);return x?x.name:'#'+id};
+  const draw=()=>{
+    let l=r.items.filter(x=>f.st==='all'||x.status===f.st);l=sfilter(l,f.q,x=>nm(x.tool),x=>x.note||'',x=>RP_K[x.kind]||'');
+    const chips=[['pending','جديدة',cn.pending||0],['approved','معتمدة',cn.approved||0],['dismissed','مرفوضة',cn.dismissed||0],['all','الكل',r.items.length]];
+    $('#pane').innerHTML=`<div class="card"><p class="hint">زائر بلّغ إن أداة بقت مدفوعة أو مش شغالة. مفيش اسم ولا حساب ولا أي حاجة تعرّف بالزائر في البلاغ. لما تعتمد بلاغ، الكارت بيعرض للزوّار عدد البلاغات المعتمدة بس (من غير نص الملاحظة). راجع صفحة الأداة الرسمية الأول، ولو السعر اتغير فعلًا حدّثه من "إيه المجاني فعلًا".</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${chips.map(([k,l2,n])=>`<button class="btn ${f.st===k?'pri':''}" data-st="${k}">${l2} (${n})</button>`).join('')}</div>
+    <input type="search" id="rq" placeholder="دوّر باسم الأداة أو الملاحظة" dir="auto" value="${esc(f.q)}" style="margin-top:8px"></div><div id="rl"></div>`;
+    $('#rl').innerHTML=l.length?l.map(x=>`<div class="card" style="margin:8px 0" data-id="${x.id}"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(nm(x.tool))}</b><span class="badge ${x.status==='pending'?'n':''}">${RP_S[x.status]||esc(x.status)}</span><span class="badge">${RP_K[x.kind]||esc(x.kind)}</span><small>${esc(new Date(x.ts).toLocaleString('ar-EG'))}</small></div>${x.note?`<p dir="auto" style="margin:6px 0">${esc(x.note)}</p>`:''}<div class="row" style="gap:6px;flex-wrap:wrap">${x.status!=='approved'?`<button class="btn pri" data-a="approve">اعتمد</button>`:''}${x.status!=='dismissed'?`<button class="btn" data-a="dismiss">ارفض</button>`:''}${x.status!=='pending'?`<button class="btn" data-a="pending">رجّعه جديد</button>`:''}<button class="btn" data-a="delete">امسح</button></div></div>`).join(''):'<p class="hint">مفيش بلاغات هنا.</p>';
+    $('#pane').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{f.st=b.dataset.st;draw()});
+    $('#rq').oninput=()=>{f.q=$('#rq').value;const p=$('#rq').selectionStart;draw();$('#rq').focus();try{$('#rq').setSelectionRange(p,p)}catch(e){}};
+    $('#rl').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const id=+b.closest('[data-id]').dataset.id,a=b.dataset.a;if(a==='delete'&&!confirm('تمسح البلاغ ده؟'))return;b.disabled=true;const x=await api('/api/admin/reports','POST',{id,action:a});if(!x.ok){b.disabled=false;return alert(em(x.error))}vReports()});
+  };draw();
+}
+
 async function vFreel(){
   const cur=(S.ov.content&&S.ov.content.freel)||{};const SEED=(window.EXT_SEED&&window.EXT_SEED.freel)||{};
   const map={...SEED,...cur};const nm=(id)=>{const x=mergedTools().find(y=>y.id===+id);return x?x.name:'#'+id};
