@@ -111,6 +111,7 @@ header .sp{flex:1}
 <div id="pop"></div><div id="tip"></div><div id="toasts" aria-live="polite"></div>
 <dialog id="dlg"><div class="in" id="dlgin"></div></dialog>
 <script src="search.js"></script>
+<script src="ext-seed.js"></script>
 <script>
 const API='https://engezny-api.youssefarfan23.workers.dev';
 const ACC='https://script.google.com/macros/s/AKfycbzKa8lz84W0q-3Nee6jJtwk_JcjIfFUco5JKH92ZHfzVlLODyuYOhVYjBBSXR_JA5gU7w/exec';
@@ -250,19 +251,26 @@ function toolForm(t,tpl){const isNew=!t;t=t||tpl||{name:'',url:'https://',desc:'
   <label class="f">تصنيفات إضافية</label>${chips('cats',allCats(),t.cats||[])}
   <label class="f" for="f_price">السعر</label><select id="f_price"><option value="free" ${pr==='free'?'selected':''}>مجاني (الصفحة بتقول مجاني)</option><option value="limited" ${pr==='limited'?'selected':''}>مجاني جزئيًا / بحدود</option><option value="paid" ${pr==='paid'?'selected':''}>مدفوع (أو تجربة)</option></select><p class="hint">قاعدة الموقع: متحطش "مجاني" إلا لو الصفحة نفسها بتقول كده. التجربة تعتبر مدفوع.</p>
   <label class="f" for="f_added">تاريخ الإضافة (بيظهر في "جديد الأسبوع")</label><input id="f_added" type="date" dir="ltr" value="${esc(t.added||'')}"><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="f_fresh" type="checkbox" ${t.fresh?'checked':''}> علّم الأداة "جديد" (بتظهر في قسم اتضافت قريب لو من غير تاريخ)</label><p class="hint">لو سبت التاريخ فاضي الأداة متظهرش في "الأسبوع ده". الأدوات الجديدة بتاخد تاريخ النهارده تلقائي.</p>
+  ${!isNew?`<label class="f">بدائل مجانية (بتظهر في زرار "بدائل مجانية" على كارت الأداة المدفوعة أو المجانية جزئيًا)</label><div id="al_sel" class="row" style="flex-wrap:wrap;gap:6px"></div><input id="al_q" type="search" placeholder="ابحث باسم أداة وضيفها كبديل" autocomplete="off"><div id="al_res"></div><p class="hint">لو سبتها فاضية الأداة مفيهاش زرار. بتتحفظ مع زرار حفظ. "الأصل" بيرجّع اقتراحات إنجزني.</p><button class="btn" id="al_rs" type="button">الأصل</button>`:''}
   <label class="f">التخصصات المناسبة</label>${chips('profs',allProfs(),t.profs||[])}
   <label class="f">اللوجو (اختياري، لو فاضي بيتجاب تلقائيًا)</label><div class="row"><img id="lp" class="logo" alt="" ${logo?`src="${esc(logo)}"`:'hidden'}><input id="lf2" type="file" accept="image/*" style="flex:1"><button class="btn" id="lc" type="button">مسح</button></div>
   <div class="sticky row"><button class="btn pri" id="sv">حفظ</button><button class="btn" id="cl">إلغاء</button><span style="flex:1"></span>
   ${!isNew&&t._built?`<button class="btn" id="hd">${t._hidden?'إظهار':'إخفاء'}</button><button class="btn bad" id="rs">رجوع للأصل</button>`:''}${!isNew?'<button class="btn" id="cp" type="button">نسخ كأداة جديدة</button>':''}${!isNew&&!t._built?'<button class="btn bad" id="dl">حذف نهائي</button>':''}</div>`);
   if($('#cp'))$('#cp').onclick=()=>{const c={name:$('#f_name').value+' (نسخة)',url:$('#f_url').value,desc:$('#f_desc').value,cat:$('#f_cat').value,cats:vals('cats').filter(x=>x!==$('#f_cat').value),profs:vals('profs'),free:$('#f_price').value==='free',paid:$('#f_price').value==='paid',logo};closeDlg();toolForm(null,c)};
   const msg=(x,e=1)=>{$('#dm').innerHTML=`<div class="msg ${e?'e':'o'}">${esc(x)}</div>`;};
+  const A0=(S.ov.content&&S.ov.content.alts)||{};const SEEDA=(window.EXT_SEED&&window.EXT_SEED.alts)||{};
+  const effA=()=>{const k=String(t.id);return Array.isArray(A0[k])?A0[k].slice():(SEEDA[k]||[]).slice()};let alts=isNew?[]:effA();let altsDirty=false;
+  const altName=(id)=>{const x=mergedTools().find(y=>y.id===id);return x?x.name:'#'+id};
+  const altDraw=()=>{if(!$('#al_sel'))return;$('#al_sel').innerHTML=alts.length?alts.map(id=>`<span class="pill" style="display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border:1px solid var(--line);border-radius:99px">${esc(altName(id))}<button type="button" class="btn" data-rm="${id}" style="padding:0 6px" aria-label="شيل">×</button></span>`).join(''):'<span class="hint">مفيش بدائل</span>';$('#al_sel').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{alts=alts.filter(x=>x!==+b.dataset.rm);altsDirty=true;altDraw()})};
+  if($('#al_q')){altDraw();$('#al_q').oninput=()=>{const q=$('#al_q').value.trim();if(!q){$('#al_res').innerHTML='';return}const r=sfilter(mergedTools().filter(x=>x.id!==t.id&&!x._hidden&&!alts.includes(x.id)),q,x=>x.name,x=>x.desc||'',x=>x.url||'').slice(0,6);$('#al_res').innerHTML=r.map(x=>`<button type="button" class="btn" data-add="${x.id}" style="display:block;width:100%;text-align:start;margin-top:4px">${esc(x.name)} <small>${x.paid?'مدفوع':x.free?'مجاني':'مجاني جزئيًا'}</small></button>`).join('');$('#al_res').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(alts.length>=8)return msg('أقصى عدد 8 بدائل');alts.push(+b.dataset.add);altsDirty=true;$('#al_q').value='';$('#al_res').innerHTML='';altDraw()})};
+    $('#al_rs').onclick=()=>{alts=(SEEDA[String(t.id)]||[]).slice();altsDirty=true;altDraw()}}
   $('#cl').onclick=askClose;
   $('#lf2').onchange=async(e)=>{const f=e.target.files[0];if(!f)return;try{logo=await imgToData(f,128);$('#lp').src=logo;$('#lp').hidden=false}catch{msg('مقدرتش أقرأ الصورة')}};
   $('#lc').onclick=()=>{logo='';$('#lp').hidden=true};
   mediaSel($('#lf2'),(u)=>{logo=u;$('#lp').src=u;$('#lp').hidden=false});
   const done=async(r,ok)=>{if(!r.ok)return msg(em(r.error));closeDlg();await loadAll();S.msg={t:ok};render()};
   $('#sv').onclick=async()=>{const p=$('#f_price').value;const body={name:$('#f_name').value,url:$('#f_url').value,desc:$('#f_desc').value,cat:$('#f_cat').value,cats:vals('cats').filter(c=>c!==$('#f_cat').value),profs:vals('profs'),free:p==='free',paid:p==='paid',logo,added:$('#f_added').value||'',fresh:$('#f_fresh').checked};
-    $('#sv').disabled=true;const r=isNew?await api('/api/admin/tools','POST',body):await api('/api/admin/tools/'+t.id,'PUT',body);$('#sv').disabled=false;await done(r,'اتحفظ. التغيير هيظهر في الموقع خلال حوالي 30 ثانية.')};
+    $('#sv').disabled=true;const r=isNew?await api('/api/admin/tools','POST',body):await api('/api/admin/tools/'+t.id,'PUT',body);if(r.ok&&!isNew&&altsDirty){const nv={...A0};const k=String(t.id);const same=JSON.stringify(alts)===JSON.stringify(SEEDA[k]||[]);if(same)delete nv[k];else nv[k]=alts;const ra=await api('/api/admin/content/alts','PUT',{value:nv});if(!ra.ok){$('#sv').disabled=false;return msg(em(ra.error))}}$('#sv').disabled=false;await done(r,'اتحفظ. التغيير هيظهر في الموقع خلال حوالي 30 ثانية.')};
   if($('#hd'))$('#hd').onclick=async()=>done(await api('/api/admin/tools/'+t.id+'/'+(t._hidden?'show':'hide'),'POST'),t._hidden?'الأداة ظهرت تاني.':'الأداة اتخفت من الموقع (متقدر تظهرها تاني).');
   if($('#rs'))$('#rs').onclick=async()=>{if(confirm('ترجّع الأداة دي لشكلها الأصلي وتلغي كل تعديلاتك عليها؟'))done(await api('/api/admin/tools/'+t.id,'DELETE'),'اتعملها رجوع للأصل.')};
   if($('#dl'))$('#dl').onclick=async()=>{if(confirm('حذف نهائي للأداة دي؟ مفيش رجوع.'))done(await api('/api/admin/tools/'+t.id,'DELETE'),'اتحذفت.')}}

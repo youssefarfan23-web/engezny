@@ -961,3 +961,8 @@ html[data-perf="off"] .eg-fx, html[data-perf="off"] .eg-lite, html[data-perf="of
 html[data-theme="night"] .x-row button, .eg-app[data-theme="night"] .x-row button { background: rgba(30,30,52,.8); color: #eceaff; }
 @media (min-width: 600px) { .x-row { max-width: 520px; } }
 .x-more { display: block; margin: 14px auto 0; }
+.x-alt-row { margin-top: 2px; }
+.x-alt { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--pri); background: transparent; color: var(--pri); font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.x-alt:active { background: var(--pri-soft); }
+.x-arrow { text-align: center; font-size: 22px; color: var(--pri); margin: 6px 0; }
+.x-altpage .eg-grid:first-of-type .x-alt-row { display: none; }

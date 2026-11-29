@@ -15,7 +15,7 @@ import { recommend, EXAMPLES, type Rec } from './recommend';
 import { FxLayer, FxToast } from './fx';
 import { Sortable } from './sortable';
 import { prepare as prepSearch, scoreTool, searchList } from './search';
-import { EntryRow, NewPage, newSplit, ICON_NEW } from './ext';
+import { EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage } from './ext';
 import { tr, setCurrentLang, getCurrentLang, detectLang, isLang, dirOf, LANGS, CAT_DESC_EN, examplesFor, type Lang } from './i18n';
 
 const isAr = () => getCurrentLang() === 'ar';
@@ -32,13 +32,14 @@ let sIdx: ReturnType<typeof prepSearch> | null = null;
 const sx = () => (sIdx && sIdx.size === tools.length ? sIdx : (sIdx = prepSearch(tools, catTextOf)));
 const searchText = (t: Tool) => norm([t.name, t.desc, ...t.cats.flatMap((c) => [catById[c].ar, catById[c].en]), t.kw].join(' '));
 
-type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
-const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
+type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'alt'; id: number } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
+const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'alt' ? '#/alt/' + v.id : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
 const hashToView = (h: string): View => {
     const p = (h || '').replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
     switch (p[0]) {
         case 'profs': case 'foryou': case 'cats': case 'favs': case 'prompt': return { page: p[0] } as View;
         case 'new': return { page: 'newest' };
+        case 'alt': return Number(p[1]) > 0 ? { page: 'alt', id: Number(p[1]) } : { page: 'home' };
         case 'p': return p[1] ? { page: 'cpage', id: p[1] } : { page: 'home' };
         case 'cat': return p[1] && catById[p[1]] ? { page: 'cat', id: p[1] } : { page: 'cats' };
         case 'auth': return { page: 'auth', mode: p[1] === 'signup' || p[1] === 'recover' ? p[1] : 'login' } as View;
@@ -232,6 +233,7 @@ const Card = memo(function Card({ t, fav, onFav, showCat = true, handle, classNa
             {t.top && <span className="eg-badge is-top">{tr('b_top')}</span>}
             <span className="eg-open" aria-hidden="true">{tr('open')} <Arrow /></span>
         </div>
+        {hasAlts(t) && <div className="x-alt-row"><AltBtn t={t} /></div>}
         {extra}
     </li>;
 });
@@ -760,6 +762,8 @@ export function App() {
         body = <CustomPage id={view.id} onBack={() => go({ page: 'home' })} backLabel={tr('back_home')} />;
     } else if (view.page === 'prompt') {
         body = <PromptPage onBack={() => go({ page: 'home' })} />;
+    } else if (view.page === 'alt') {
+        body = <AltPage id={view.id} onBack={() => { if (history.length > 1) history.back(); else go({ page: 'home' }); }} render={(list) => <Grid list={list} favs={favs} onFav={stable} />} />;
     } else if (view.page === 'newest') {
         body = <NewPage onBack={() => go({ page: 'home' })} render={(list, extra) => <Grid list={list} favs={favs} onFav={stable} extra={extra} />} />;
     } else if (view.page === 'favs') {

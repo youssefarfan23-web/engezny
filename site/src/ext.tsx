@@ -1,6 +1,8 @@
 import React from 'react';
 import { tools, type Tool } from './tools';
 import { tr } from './i18n';
+import { content } from './overlay';
+import SEED from './ext-seed.json';
 
 export type ExtView = { page: 'newest' };
 
@@ -47,5 +49,32 @@ export function NewPage({ onBack, render }: { onBack: () => void; render: (list:
         {week.length ? render(week.slice(0, n), note) : <p className="x-empty">{tr('x_new_empty')}</p>}
         {week.length > n && <button type="button" className="eg-btn is-ghost x-more" onClick={() => setN(n + 24)}>{tr('x_more', { n: week.length - n })}</button>}
         {before.length > 0 && week.length <= n && <><div className="eg-block-head x-gap"><h2>{tr('x_new_before')}</h2></div>{render(before, note)}</>}
+    </section>;
+}
+
+/** Free alternatives. Admin overrides (content.alts: id -> ids, an empty list means none) win over the built-in suggestions. */
+export function altsOf(id: number): Tool[] {
+    const ov = (content && (content as any).alts) || {};
+    const raw: unknown = Object.prototype.hasOwnProperty.call(ov, String(id)) ? ov[String(id)] : (SEED as any).alts[String(id)];
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set<number>(); const out: Tool[] = [];
+    for (const x of raw) { const n = Number(x); if (!n || n === id || seen.has(n)) continue; seen.add(n); const t = tools.find((y) => y.id === n); if (t) out.push(t); }
+    return out.slice(0, 8);
+}
+/** The button only appears on paid or partly free tools that have at least one alternative. */
+export const hasAlts = (t: Tool): boolean => (t.paid || !t.free) && altsOf(t.id).length > 0;
+
+export function AltBtn({ t }: { t: Tool }) {
+    return <a className="x-alt" href={'#/alt/' + t.id} onClick={(e) => { e.preventDefault(); location.hash = '#/alt/' + t.id; }}>{tr('x_alt_btn')} <span aria-hidden="true">{document.documentElement.dir === 'rtl' || document.querySelector('.eg-app')?.getAttribute('dir') === 'rtl' ? '‹' : '›'}</span></a>;
+}
+
+export function AltPage({ id, onBack, render }: { id: number; onBack: () => void; render: (list: Tool[], extra?: (t: Tool) => React.ReactNode) => React.ReactNode }) {
+    const t = tools.find((x) => x.id === id); const list = t ? altsOf(id) : [];
+    return <section className="eg-page x-altpage">
+        <button type="button" className="eg-back" onClick={onBack}>{tr('x_back')}</button>
+        <div className="eg-block-head"><h1>{t ? tr('x_alt_title', { n: t.name }) : tr('x_alt_btn')}</h1></div>
+        <p className="x-sub">{tr('x_alt_sub')}</p>
+        {t && <>{render([t])}<div className="x-arrow" aria-hidden="true">↓</div></>}
+        {list.length ? render(list) : <p className="x-empty">{tr('x_alt_none')}</p>}
     </section>;
 }
