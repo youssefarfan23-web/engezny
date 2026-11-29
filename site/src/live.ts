@@ -16,6 +16,8 @@ export function liveBaseline(o: any) { baseline = o ? stable(o) : ''; }
 export function unsafeNow(): boolean {
   const a = document.activeElement as HTMLElement | null;
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable)) return true;
+  for (const i of Array.from(document.querySelectorAll('input'))) { const x = i as HTMLInputElement; if (!['checkbox', 'radio', 'button', 'submit', 'hidden', 'range', 'file'].includes(x.type) && !x.readOnly && x.value.trim()) return true; }
+  if (document.querySelector('[aria-expanded="true"]')) return true;
   for (const t of Array.from(document.querySelectorAll('textarea'))) if ((t as HTMLTextAreaElement).value.trim()) return true;
   if (document.querySelector('[role="dialog"], .eg-modal, [aria-busy="true"]')) return true;
   return false;
@@ -28,7 +30,40 @@ function showNotice() {
   const s = n.style; s.cssText = 'position:fixed;z-index:80;inset-inline-start:12px;inset-block-end:12px;max-width:min(340px,calc(100vw - 24px));padding:10px 14px;border-radius:14px;background:#2b2570;color:#fff;font:600 13px/1.5 inherit;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center';
   const t = document.createElement('span'); t.textContent = ar ? 'فيه تحديث جديد للموقع' : 'A new version is available';
   const b = document.createElement('button'); b.type = 'button'; b.textContent = ar ? 'حدّث' : 'Update'; b.style.cssText = 'border:0;border-radius:99px;padding:6px 14px;font:700 13px inherit;background:#fff;color:#2b2570;cursor:pointer';
-  b.onclick = () => location.reload(); n.append(t, b); document.body.append(n); notice = n;
+  b.onclick = () => { savePos(); location.reload(); }; n.append(t, b); document.body.append(n); notice = n;
+}
+
+const POS = 'engezny.live.pos';
+function savePos() {
+  try {
+    const segs = Array.from(document.querySelectorAll('.eg-seg')).map((g) => Array.from(g.querySelectorAll('button')).findIndex((b) => b.getAttribute('aria-pressed') === 'true'));
+    sessionStorage.setItem(POS, JSON.stringify({ y: Math.round(window.scrollY || document.documentElement.scrollTop || 0), h: location.hash, t: Date.now(), segs }));
+  } catch { /* ignore */ }
+}
+/** After an automatic reload: put the visitor back where they were, including when content arrives late or sits behind "show more". */
+function restorePos() {
+  let st: { y: number; h: string; t: number; segs?: number[] } | null = null;
+  try { const r = sessionStorage.getItem(POS); sessionStorage.removeItem(POS); st = r ? JSON.parse(r) : null; } catch { /* ignore */ }
+  if (!st || Date.now() - st.t > 30000 || st.h !== location.hash) return;
+  const segs = Array.isArray(st.segs) ? st.segs : [];
+  const y = st.y < 20 ? 0 : st.y; let stop = false; const t0 = Date.now(); const halt = () => { stop = true; };
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, halt, { once: true, passive: true });
+  let segDone = false;
+  const step = () => {
+    if (stop || Date.now() - t0 > 6000) return;
+    if (!segDone) {
+      const groups = Array.from(document.querySelectorAll('.eg-seg'));
+      if (segs.length && !groups.length) { setTimeout(step, 120); return; }
+      groups.forEach((g, i) => { const want = segs[i]; const bs = Array.from(g.querySelectorAll('button')); if (want >= 0 && bs[want] && bs[want].getAttribute('aria-pressed') !== 'true') (bs[want] as HTMLElement).click(); });
+      segDone = true; if (!y) return; setTimeout(step, 200); return;
+    }
+    const reach = document.documentElement.scrollHeight - window.innerHeight;
+    if (reach < y - 4) { const more = document.querySelector('.fy-more') as HTMLElement | null; if (more) more.click(); setTimeout(step, 120); return; }
+    window.scrollTo(0, y);
+    if (Math.abs((window.scrollY || 0) - y) > 4) { setTimeout(step, 120); return; }
+    setTimeout(() => { if (!stop && Math.abs((window.scrollY || 0) - y) > 4) window.scrollTo(0, y); }, 600);
+  };
+  setTimeout(step, 250);
 }
 
 function apply(why: string) {
@@ -36,7 +71,7 @@ function apply(why: string) {
   if (unsafeNow()) { showNotice(); return; }
   if (sources) { try { localStorage.setItem('engezny.overlay.v1', JSON.stringify(sources)); } catch { /* ignore */ } }
   try { const l = Number(sessionStorage.getItem('engezny.live.t') || 0); if (Date.now() - l < 90000) { showNotice(); return; } sessionStorage.setItem('engezny.live.t', String(Date.now())); } catch { /* ignore */ }
-  void why; location.reload();
+  void why; savePos(); location.reload();
 }
 
 async function check(force = false) {
@@ -53,7 +88,7 @@ async function check(force = false) {
 }
 
 export function startLive() {
-  if (W.__egLive) return; W.__egLive = true;
+  if (W.__egLive) return; W.__egLive = true; restorePos();
   const bump = () => { lastInput = Date.now(); };
   for (const ev of ['keydown', 'pointerdown', 'touchstart', 'wheel']) window.addEventListener(ev, bump, { passive: true });
   window.addEventListener('hashchange', () => { if (pending && !unsafeNow()) apply('nav'); });
