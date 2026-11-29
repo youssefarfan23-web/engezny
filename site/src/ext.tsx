@@ -123,7 +123,7 @@ export function StackPage({ id, onBack, render }: { id: string; onBack: () => vo
 }
 
 /** What is actually free: a line per tool, only where it was checked against the tool's own official page (or marked unconfirmed). Overlay entries win over the built-in ones. */
-export type FreeL = { s: 'free' | 'limited' | 'paid' | 'unk'; ar: string; en: string; url: string; d: string };
+export type FreeL = { s: 'free' | 'limited' | 'paid' | 'unk'; ar: string; en: string; url: string; d: string; cha?: string; che?: string; chd?: string };
 export function freeOf(id: number): FreeL | null {
     const ov = (content && (content as any).freel) || {}; const sd = (SEED as any).freel || {};
     const e = Object.prototype.hasOwnProperty.call(ov, String(id)) ? ov[String(id)] : sd[String(id)];
@@ -131,12 +131,16 @@ export function freeOf(id: number): FreeL | null {
     const url = /^https:\/\//.test(String(e.url || '')) ? String(e.url) : '';
     if (e.s === 'unk') return { s: 'unk', ar: String(e.ar || ''), en: String(e.en || e.ar || ''), url: '', d: '' }; // best-known note, always shown as unconfirmed, never with a source link
     if (!url) return { s: 'unk', ar: '', en: '', url: '', d: '' }; // no official page, no verified claim
-    return { s: e.s, ar: String(e.ar || ''), en: String(e.en || e.ar || ''), url: /^https:\/\//.test(String(e.url || '')) ? String(e.url) : '', d: String(e.d || '') };
+    return { s: e.s, ar: String(e.ar || ''), en: String(e.en || e.ar || ''), url, d: String(e.d || ''), cha: String(e.cha || '').slice(0, 160), che: String(e.che || '').slice(0, 160), chd: /^\d{4}-\d{2}-\d{2}$/.test(String(e.chd || '')) ? String(e.chd) : '' };
 }
 export function FreeLine({ id }: { id: number }) {
-    const f = freeOf(id); if (!f) return null;
+    const f = freeOf(id); if (!f) return <div className="x-rv">{tr('x_rv_none')}</div>;
     const txt = curLang() === 'ar' ? (f.ar || f.en) : (f.en || f.ar);
-    return <div className={'x-fl x-fl-' + f.s}><b>{tr('x_fl_' + f.s)}</b>{f.s === 'unk' ? (txt ? <span className="x-guess"> {tr('x_fl_guess')} {txt}</span> : null) : (txt ? <span> {txt}</span> : null)}{f.url && <> <a href={f.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{f.d && <small> {tr('x_fl_on', { d: f.d })}</small>}</div>;
+    const chg = curLang() === 'ar' ? (f.cha || f.che) : (f.che || f.cha);
+    return <>
+        <div className={'x-fl x-fl-' + f.s}><b>{tr('x_fl_' + f.s)}</b>{f.s === 'unk' ? (txt ? <span className="x-guess"> {tr('x_fl_guess')} {txt}</span> : null) : (txt ? <span> {txt}</span> : null)}{f.url && <> <a href={f.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{f.d ? <small className="x-ok"> {tr('x_fl_on', { d: f.d })}</small> : (f.s === 'unk' ? <small className="x-ok"> {tr('x_rv_unk')}</small> : null)}</div>
+        {chg && <div className="x-chg" role="note"><b>{tr('x_chg')}</b>{f.chd ? <small> ({f.chd})</small> : null} {chg}</div>}
+    </>;
 }
 
 /** Shareable favorites: only the tool ids go to the server (no account, no IP stored). */

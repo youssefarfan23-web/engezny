@@ -1001,3 +1001,10 @@ html[data-theme="night"] .x-fl-unk, .eg-app[data-theme="night"] .x-fl-unk { bord
 html[data-theme="night"] .x-sh-note input, .eg-app[data-theme="night"] .x-sh-note input { background: rgba(30,30,56,.9); color: #eceaff; border-color: rgba(190,180,255,.4); }
 html[data-theme="night"] .x-sh-note.is-err, .eg-app[data-theme="night"] .x-sh-note.is-err { color: #ff9a94; }
 html[data-theme="night"] .x-alt, .eg-app[data-theme="night"] .x-alt { color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 1px rgba(200,190,255,.35); }
+
+.x-rv { margin: 2px 0 0; font-size: 11.5px; color: var(--ink2); opacity: .85; }
+.x-fl .x-ok { font-weight: 700; color: #0f5f33; white-space: nowrap; }
+.x-chg { margin: 4px 0 2px; padding: 7px 10px; border-radius: 12px; font-size: 12.5px; line-height: 1.5; background: rgba(229,72,77,.12); border: 1px solid rgba(229,72,77,.45); color: var(--ink); }
+html[data-theme="night"] .x-rv, .eg-app[data-theme="night"] .x-rv { color: #cfcaf0; opacity: 1; }
+html[data-theme="night"] .x-fl .x-ok, .eg-app[data-theme="night"] .x-fl .x-ok { color: #7be0a3; }
+html[data-theme="night"] .x-chg, .eg-app[data-theme="night"] .x-chg { background: rgba(255,110,115,.16); border-color: rgba(255,130,135,.6); color: #ffeaea; }

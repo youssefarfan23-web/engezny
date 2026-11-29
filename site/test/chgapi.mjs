@@ -1,0 +1,10 @@
+import crypto from 'crypto';
+const pl = Buffer.from(JSON.stringify({ u: 'youssefarfanofficial', exp: Date.now() + 3600e3 })).toString('base64url'); const TOK = pl + '.' + crypto.createHmac('sha256', 'testsecret').update(pl).digest('base64url');
+const H = { Authorization: 'Bearer ' + TOK, 'Content-Type': 'application/json', Origin: 'http://localhost:8123' };
+const put = (v) => fetch('http://localhost:8799/api/admin/content/freel', { method: 'PUT', headers: H, body: JSON.stringify({ value: v }) }).then(r => r.json());
+const base = { s: 'limited', ar: 'a', en: 'b', url: 'https://claude.com/pricing', d: '2026-11-29' };
+console.log('good', JSON.stringify(await put({ 23: { ...base, cha: 'بقى مدفوع', che: 'Now paid', chd: '2026-11-29' } })));
+console.log('html rejected', JSON.stringify(await put({ 23: { ...base, cha: '<b>x</b>' } })));
+console.log('too long rejected', JSON.stringify(await put({ 23: { ...base, cha: 'x'.repeat(200) } })));
+const pub = await fetch('http://localhost:8799/api/public').then(r => r.json()); console.log('public freel', JSON.stringify(pub.content.freel));
+await put({}); 
