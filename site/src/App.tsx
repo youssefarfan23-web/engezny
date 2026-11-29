@@ -605,7 +605,7 @@ export function App() {
     const hasProf = psel.length > 0 || aiOnly;
     const [ownOrder, setOwnOrder] = useState(true);
     const welPrefs = usePref<Wel>('wel', WEL0);
-    const [session, setSession] = useState<'open' | 'closed'>('open');
+    const [session, setSession] = useState<'open' | 'closed'>(() => { try { const n = new Date(), d = n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(); if (localStorage.getItem('eg_wel_day') === d) return 'closed'; localStorage.setItem('eg_wel_day', d); } catch { /* storage blocked: show it */ } return 'open'; });
     const closeWel = () => setSession('closed');
     const showWel = session === 'open';
     const [storedTheme, setStoredTheme, savedTheme] = usePref<'day' | 'night' | null>('theme', null);

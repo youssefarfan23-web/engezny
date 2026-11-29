@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core'; import { start } from './server.mjs';
+const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = t => new Promise(r => setTimeout(r, t));
+let fail = 0; const ok = (c, m) => { console.log((c ? 'ok' : 'FAIL') + ' - ' + m); if (!c) fail++; };
+const cx = await br.createBrowserContext(); const p = await cx.newPage(); await p.setRequestInterception(true);
+p.on('request', r => (r.url().includes('workers.dev') || r.url().includes('script.google') ? r.abort() : r.continue()));
+await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); });
+const vis = async () => (await p.$('.eg-wel:not(.eg-pf-pop)')) !== null;
+await p.goto('http://localhost:18080/', { waitUntil: 'load' }); await sleep(2000); ok(await vis(), 'first visit shows');
+await p.reload({ waitUntil: 'load' }); await sleep(2000); ok(!(await vis()), 'refresh same day: hidden');
+await p.reload({ waitUntil: 'load' }); await sleep(1500); ok(!(await vis()), 'second refresh: hidden');
+await p.evaluate(() => localStorage.setItem('eg_wel_day', '2000-1-1')); await p.reload({ waitUntil: 'load' }); await sleep(2000); ok(await vis(), 'next day (old stored day): shows again');
+await p.reload({ waitUntil: 'load' }); await sleep(1500); ok(!(await vis()), 'then hidden again');
+await p.click('.eg-wel-again').catch(() => {}); await sleep(600); ok(await vis(), 'footer link reopens it');
+console.log(fail ? 'FAILED' : 'all passed'); await br.close(); process.exit(fail ? 1 : 0);
