@@ -15,6 +15,7 @@ import { recommend, EXAMPLES, type Rec } from './recommend';
 import { FxLayer, FxToast } from './fx';
 import { Sortable } from './sortable';
 import { prepare as prepSearch, scoreTool, searchList } from './search';
+import { EntryRow, NewPage, newSplit, ICON_NEW } from './ext';
 import { tr, setCurrentLang, getCurrentLang, detectLang, isLang, dirOf, LANGS, CAT_DESC_EN, examplesFor, type Lang } from './i18n';
 
 const isAr = () => getCurrentLang() === 'ar';
@@ -31,12 +32,13 @@ let sIdx: ReturnType<typeof prepSearch> | null = null;
 const sx = () => (sIdx && sIdx.size === tools.length ? sIdx : (sIdx = prepSearch(tools, catTextOf)));
 const searchText = (t: Tool) => norm([t.name, t.desc, ...t.cats.flatMap((c) => [catById[c].ar, catById[c].en]), t.kw].join(' '));
 
-type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
-const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
+type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
+const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
 const hashToView = (h: string): View => {
     const p = (h || '').replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
     switch (p[0]) {
         case 'profs': case 'foryou': case 'cats': case 'favs': case 'prompt': return { page: p[0] } as View;
+        case 'new': return { page: 'newest' };
         case 'p': return p[1] ? { page: 'cpage', id: p[1] } : { page: 'home' };
         case 'cat': return p[1] && catById[p[1]] ? { page: 'cat', id: p[1] } : { page: 'cats' };
         case 'auth': return { page: 'auth', mode: p[1] === 'signup' || p[1] === 'recover' ? p[1] : 'login' } as View;
@@ -211,7 +213,7 @@ function SearchIcon() {
 }
 
 
-const Card = memo(function Card({ t, fav, onFav, showCat = true, handle, className, ...rest }: { t: Tool; fav: boolean; onFav: (id: number) => void; showCat?: boolean; handle?: React.ReactNode; className?: string; 'data-fid'?: string }) {
+const Card = memo(function Card({ t, fav, onFav, showCat = true, handle, className, extra, ...rest }: { extra?: React.ReactNode; t: Tool; fav: boolean; onFav: (id: number) => void; showCat?: boolean; handle?: React.ReactNode; className?: string; 'data-fid'?: string }) {
     const c = catById[t.cat];
     return <li className={'eg-card' + (className ? ' ' + className : '')} style={{ '--h': hueOf(t.cat) } as React.CSSProperties} {...rest}>
         <div className="eg-card-top">
@@ -230,11 +232,12 @@ const Card = memo(function Card({ t, fav, onFav, showCat = true, handle, classNa
             {t.top && <span className="eg-badge is-top">{tr('b_top')}</span>}
             <span className="eg-open" aria-hidden="true">{tr('open')} <Arrow /></span>
         </div>
+        {extra}
     </li>;
 });
 
-function Grid({ list, favs, onFav, showCat }: { list: Tool[]; favs: number[]; onFav: (id: number) => void; showCat?: boolean }) {
-    return <ul className="eg-grid">{list.map((t) => <Card key={t.id} t={t} fav={favs.includes(t.id)} onFav={onFav} showCat={showCat} />)}</ul>;
+function Grid({ list, favs, onFav, showCat, extra }: { list: Tool[]; favs: number[]; onFav: (id: number) => void; showCat?: boolean; extra?: (t: Tool) => React.ReactNode }) {
+    return <ul className="eg-grid">{list.map((t) => <Card key={t.id} t={t} fav={favs.includes(t.id)} onFav={onFav} showCat={showCat} extra={extra ? extra(t) : undefined} />)}</ul>;
 }
 
 const FY_STEP = 12;
@@ -717,6 +720,7 @@ export function App() {
         {menu && <nav id="eg-mnav" className="eg-mnav" aria-label={tr('menu_label')}>
             <button type="button" aria-current={view.page === 'home' ? 'page' : undefined} onClick={() => navGo({ page: 'home' })}><span className="eg-side-ico"><CatIcon id="templates" /></span>{tr('home')}</button>
             {!bpOff('cats') && <button type="button" aria-current={view.page === 'cats' || view.page === 'cat' ? 'page' : undefined} onClick={() => navGo({ page: 'cats' })}><span className="eg-side-ico"><CatIcon id="icons" /></span>{tr('cats')}<b>{cats.length}</b></button>}
+            <button type="button" aria-current={view.page === 'newest' ? 'page' : undefined} onClick={() => navGo({ page: 'newest' })}><span className="eg-side-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_NEW} /></svg></span>{tr('x_new_title')}<b className="x-tag">{tr('b_new')}</b></button>
             {!bpOff('favs') && <button type="button" aria-current={view.page === 'favs' ? 'page' : undefined} onClick={() => navGo({ page: 'favs' })}><span className="eg-side-ico is-fav"><Heart on={favs.length > 0} /></span>{tr('favs')}<b>{favs.length}</b></button>}
             <button type="button" onClick={() => { flipTheme(); }}><span className="eg-side-ico"><Sun /></span>{theme === 'night' ? tr('theme_day') : tr('theme_night')}</button>
             {acct.enabled && (acct.user ? <>
@@ -756,10 +760,13 @@ export function App() {
         body = <CustomPage id={view.id} onBack={() => go({ page: 'home' })} backLabel={tr('back_home')} />;
     } else if (view.page === 'prompt') {
         body = <PromptPage onBack={() => go({ page: 'home' })} />;
+    } else if (view.page === 'newest') {
+        body = <NewPage onBack={() => go({ page: 'home' })} render={(list, extra) => <Grid list={list} favs={favs} onFav={stable} extra={extra} />} />;
     } else if (view.page === 'favs') {
         body = <FavsPage sections={sections} onCommit={commit} onFav={stable} undo={undo ? undo.name : null} onUndo={doUndo} note={saved.message || savedOrder.message || ''} go={go} />;
     } else {
         body = <>
+            <EntryRow go={go} hasNew={newSplit().week.length > 0} />
             <section className="eg-hero">
                 <span className="eg-pill">{tr('hero_pill')}</span>
                 <h1>{tr('hero_title')}</h1>

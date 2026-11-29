@@ -35,6 +35,7 @@ export function detectLang(): Lang {
 }
 
 const ar: Dict = {
+  x_row_aria: 'اختصارات', x_more: 'عرض {n} كمان', x_new_a: 'جديد', x_new_b: 'الأسبوع', x_new_title: 'جديد الأسبوع', x_new_sub: 'الأدوات اللي اتضافت الأسبوع ده. التاريخ اللي بيظهر هو تاريخ إضافتها في إنجزني.', x_new_empty: 'مفيش أدوات اتضافت الأسبوع ده. بنضيف باستمرار، ارجع تاني قريب.', x_new_before: 'اتضافت قريب', x_today: 'النهارده', x_yday: 'امبارح', x_days: 'من {n} أيام', x_added: 'اتضافت {d}',
   home: 'الرئيسية', cats: 'التصنيفات', favs: 'المفضلة', menu_open: 'فتح القائمة', menu_close: 'إغلاق القائمة', menu_label: 'القائمة', nav_label: 'التنقل',
   theme_to_day: 'التبديل للوضع النهاري', theme_to_night: 'التبديل للوضع الليلي', theme_day: 'الوضع النهاري', theme_night: 'الوضع الليلي', theme_day_t: 'وضع نهاري', theme_night_t: 'وضع ليلي',
   fav_mini: 'المفضلة، {n} أداة', totop_label: 'الرجوع لأعلى الصفحة', totop_title: 'لأعلى', lang_label: 'اللغة',
@@ -66,6 +67,7 @@ const ar: Dict = {
 };
 
 const en: Dict = {
+  x_row_aria: 'Shortcuts', x_more: 'Show {n} more', x_new_a: 'New this', x_new_b: 'week', x_new_title: 'New this week', x_new_sub: 'Tools added this week. The date shown is when it was added to Engezny.', x_new_empty: 'Nothing was added this week. We add tools often, check back soon.', x_new_before: 'Recently added', x_today: 'today', x_yday: 'yesterday', x_days: '{n} days ago', x_added: 'Added {d}',
   home: 'Home', cats: 'Categories', favs: 'Favorites', menu_open: 'Open menu', menu_close: 'Close menu', menu_label: 'Menu', nav_label: 'Navigation',
   theme_to_day: 'Switch to day mode', theme_to_night: 'Switch to night mode', theme_day: 'Day mode', theme_night: 'Night mode', theme_day_t: 'Day mode', theme_night_t: 'Night mode',
   fav_mini: 'Favorites, {n} tools', totop_label: 'Back to top', totop_title: 'Top', lang_label: 'Language',

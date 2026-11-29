@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core'; import { start } from '../test/server.mjs';
+const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep=t=>new Promise(r=>setTimeout(r,t));
+const p = await br.newPage(); await p.evaluateOnNewDocument(()=>{Object.defineProperty(navigator,'languages',{get:()=>['ar']});});
+await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+await p.goto('http://localhost:18080/',{waitUntil:'load'}); await sleep(1500); await p.click('.eg-wel-go').catch(()=>{}); await sleep(600);
+await p.screenshot({path:'shots/probe-home.png'});
+console.log(await p.evaluate(()=>[...document.querySelectorAll('.eg-shell > *, .eg-shell main > *')].map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().top)+'/'+Math.round(e.getBoundingClientRect().height)).join('\n')));
+console.log(await p.evaluate(()=>[...document.querySelectorAll('header button')].map(b=>b.className+'|'+(b.getAttribute('aria-label')||b.textContent)).join('\n')));
+await p.click('header button').catch(e=>console.log(e.message)); await sleep(800); await p.screenshot({path:'shots/probe-menu.png'});
+console.log(await p.evaluate(()=>[...document.querySelectorAll('[class*=menu],[class*=drawer]')].map(e=>e.tagName+'.'+e.className).join('\n')));
+await br.close(); srv.close(); process.exit(0);

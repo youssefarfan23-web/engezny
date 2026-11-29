@@ -945,3 +945,19 @@ html[data-perf="reduced"] .eg-app[data-theme="night"] .eg-cat, html[data-perf="r
 html[data-perf="off"] .eg-app *, html[data-perf="off"] .eg-app *::before, html[data-perf="off"] .eg-app *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html[data-perf="off"] .eg-aur, html[data-perf="off"] .eg-bg *, html[data-perf="off"] .eg-bg::before, html[data-perf="off"] .eg-bg::after, html[data-perf="off"] .eg-glow { animation: none !important; }
 html[data-perf="off"] .eg-fx, html[data-perf="off"] .eg-lite, html[data-perf="off"] .eg-aur.a2, html[data-perf="off"] .eg-aur.a3, html[data-perf="off"] .eg-shape, html[data-perf="off"] .eg-dots { display: none; }
+
+/* ===== extra features: entry row, new-this-week page ===== */
+.x-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 10px; }
+.x-row button { position: relative; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.86); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 800; line-height: 1.25; text-align: start; cursor: pointer; }
+.x-row button b { font-weight: 800; display: flex; flex-direction: column; }
+.x-ico { position: relative; flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #6a5cf0, #4aa8e8); }
+.x-ico u { position: absolute; top: -3px; inset-inline-end: -3px; width: 9px; height: 9px; border-radius: 50%; background: #e5484d; border: 2px solid #fff; box-sizing: content-box; }
+.x-row button:active { background: var(--pri-soft); }
+.x-sub { margin: 0 0 12px; color: var(--ink2); font-size: 14px; line-height: 1.7; }
+.x-empty { padding: 14px; border: 1px dashed var(--line); border-radius: 14px; color: var(--ink2); }
+.x-gap { margin-top: 22px; }
+.x-date { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--ink2); }
+.eg-mnav button b.x-tag { background: var(--pri); color: #fff; }
+html[data-theme="night"] .x-row button, .eg-app[data-theme="night"] .x-row button { background: rgba(30,30,52,.8); color: #eceaff; }
+@media (min-width: 600px) { .x-row { max-width: 520px; } }
+.x-more { display: block; margin: 14px auto 0; }

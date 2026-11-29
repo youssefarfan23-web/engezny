@@ -249,6 +249,7 @@ function toolForm(t,tpl){const isNew=!t;t=t||tpl||{name:'',url:'https://',desc:'
   <label class="f" for="f_cat">التصنيف الأساسي</label><select id="f_cat">${allCats().map(c=>`<option value="${esc(c.id)}" ${t.cat===c.id?'selected':''}>${esc(c.ar)}</option>`).join('')}</select>
   <label class="f">تصنيفات إضافية</label>${chips('cats',allCats(),t.cats||[])}
   <label class="f" for="f_price">السعر</label><select id="f_price"><option value="free" ${pr==='free'?'selected':''}>مجاني (الصفحة بتقول مجاني)</option><option value="limited" ${pr==='limited'?'selected':''}>مجاني جزئيًا / بحدود</option><option value="paid" ${pr==='paid'?'selected':''}>مدفوع (أو تجربة)</option></select><p class="hint">قاعدة الموقع: متحطش "مجاني" إلا لو الصفحة نفسها بتقول كده. التجربة تعتبر مدفوع.</p>
+  <label class="f" for="f_added">تاريخ الإضافة (بيظهر في "جديد الأسبوع")</label><input id="f_added" type="date" dir="ltr" value="${esc(t.added||'')}"><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="f_fresh" type="checkbox" ${t.fresh?'checked':''}> علّم الأداة "جديد" (بتظهر في قسم اتضافت قريب لو من غير تاريخ)</label><p class="hint">لو سبت التاريخ فاضي الأداة متظهرش في "الأسبوع ده". الأدوات الجديدة بتاخد تاريخ النهارده تلقائي.</p>
   <label class="f">التخصصات المناسبة</label>${chips('profs',allProfs(),t.profs||[])}
   <label class="f">اللوجو (اختياري، لو فاضي بيتجاب تلقائيًا)</label><div class="row"><img id="lp" class="logo" alt="" ${logo?`src="${esc(logo)}"`:'hidden'}><input id="lf2" type="file" accept="image/*" style="flex:1"><button class="btn" id="lc" type="button">مسح</button></div>
   <div class="sticky row"><button class="btn pri" id="sv">حفظ</button><button class="btn" id="cl">إلغاء</button><span style="flex:1"></span>
@@ -260,7 +261,7 @@ function toolForm(t,tpl){const isNew=!t;t=t||tpl||{name:'',url:'https://',desc:'
   $('#lc').onclick=()=>{logo='';$('#lp').hidden=true};
   mediaSel($('#lf2'),(u)=>{logo=u;$('#lp').src=u;$('#lp').hidden=false});
   const done=async(r,ok)=>{if(!r.ok)return msg(em(r.error));closeDlg();await loadAll();S.msg={t:ok};render()};
-  $('#sv').onclick=async()=>{const p=$('#f_price').value;const body={name:$('#f_name').value,url:$('#f_url').value,desc:$('#f_desc').value,cat:$('#f_cat').value,cats:vals('cats').filter(c=>c!==$('#f_cat').value),profs:vals('profs'),free:p==='free',paid:p==='paid',logo};
+  $('#sv').onclick=async()=>{const p=$('#f_price').value;const body={name:$('#f_name').value,url:$('#f_url').value,desc:$('#f_desc').value,cat:$('#f_cat').value,cats:vals('cats').filter(c=>c!==$('#f_cat').value),profs:vals('profs'),free:p==='free',paid:p==='paid',logo,added:$('#f_added').value||'',fresh:$('#f_fresh').checked};
     $('#sv').disabled=true;const r=isNew?await api('/api/admin/tools','POST',body):await api('/api/admin/tools/'+t.id,'PUT',body);$('#sv').disabled=false;await done(r,'اتحفظ. التغيير هيظهر في الموقع خلال حوالي 30 ثانية.')};
   if($('#hd'))$('#hd').onclick=async()=>done(await api('/api/admin/tools/'+t.id+'/'+(t._hidden?'show':'hide'),'POST'),t._hidden?'الأداة ظهرت تاني.':'الأداة اتخفت من الموقع (متقدر تظهرها تاني).');
   if($('#rs'))$('#rs').onclick=async()=>{if(confirm('ترجّع الأداة دي لشكلها الأصلي وتلغي كل تعديلاتك عليها؟'))done(await api('/api/admin/tools/'+t.id,'DELETE'),'اتعملها رجوع للأصل.')};

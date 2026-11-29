@@ -1,0 +1,51 @@
+import React from 'react';
+import { tools, type Tool } from './tools';
+import { tr } from './i18n';
+
+export type ExtView = { page: 'newest' };
+
+const DAY = 86400000;
+/** Whole days since an added-on date (YYYY-MM-DD), by the visitor's local calendar day. Null when the date is missing or invalid. */
+export function daysSince(added?: string, now: Date = new Date()): number | null {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(added || ''); if (!m) return null;
+    const a = Date.UTC(+m[1], +m[2] - 1, +m[3]); const b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const d = Math.round((b - a) / DAY); return d < 0 ? 0 : d;
+}
+export const NEW_DAYS = 7;
+/** Split for the "new this week" page. Tools without a real added-on date never get a made-up one: they go to "recently added". */
+export function newSplit(list: Tool[] = tools, now: Date = new Date()): { week: Tool[]; before: Tool[] } {
+    const dated = (t: Tool) => daysSince(t.added, now);
+    const week = list.filter((t) => { const d = dated(t); return d !== null && d < NEW_DAYS; }).sort((a, b) => (b.added || '').localeCompare(a.added || '') || b.id - a.id);
+    const ids = new Set(week.map((t) => t.id));
+    const before = list.filter((t) => !ids.has(t.id) && t.fresh).sort((a, b) => (b.added || '').localeCompare(a.added || '') || b.id - a.id).slice(0, 30);
+    return { week, before };
+}
+export function addedText(added?: string): string {
+    const d = daysSince(added); if (d === null) return '';
+    return d === 0 ? tr('x_today') : d === 1 ? tr('x_yday') : d < 11 ? tr('x_days', { n: d }) : added || '';
+}
+
+type Go = (v: any) => void;
+const I = (p: string) => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={p} /></svg>;
+export const ICON_NEW = 'M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z';
+
+/** The compact row of entry buttons at the top of home. A button only shows for a feature that is live. */
+export function EntryRow({ go, hasNew }: { go: Go; hasNew: boolean }) {
+    return <nav className="x-row" aria-label={tr('x_row_aria')}>
+        <button type="button" onClick={() => go({ page: 'newest' })}><span className="x-ico">{I(ICON_NEW)}{hasNew && <u aria-label={tr('b_new')} />}</span><b><span>{tr('x_new_a')}</span><span>{tr('x_new_b')}</span></b></button>
+    </nav>;
+}
+
+export function NewPage({ onBack, render }: { onBack: () => void; render: (list: Tool[], extra: (t: Tool) => React.ReactNode) => React.ReactNode }) {
+    const { week, before } = React.useMemo(() => newSplit(), []);
+    const [n, setN] = React.useState(24);
+    const note = (t: Tool) => { const s = addedText(t.added); return s ? <div className="x-date">{tr('x_added', { d: s })}</div> : null; };
+    return <section className="eg-page">
+        <button type="button" className="eg-back" onClick={onBack}>{tr('back_home')}</button>
+        <div className="eg-block-head"><h1>{tr('x_new_title')} <span className="eg-count">{week.length}</span></h1></div>
+        <p className="x-sub">{tr('x_new_sub')}</p>
+        {week.length ? render(week.slice(0, n), note) : <p className="x-empty">{tr('x_new_empty')}</p>}
+        {week.length > n && <button type="button" className="eg-btn is-ghost x-more" onClick={() => setN(n + 24)}>{tr('x_more', { n: week.length - n })}</button>}
+        {before.length > 0 && week.length <= n && <><div className="eg-block-head x-gap"><h2>{tr('x_new_before')}</h2></div>{render(before, note)}</>}
+    </section>;
+}

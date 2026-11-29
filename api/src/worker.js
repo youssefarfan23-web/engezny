@@ -194,7 +194,7 @@ function cleanTool(d) {
   if ('kw' in d) o.kw = str(d.kw, 300);
   if ('top' in d) o.top = !!d.top;
   if ('fresh' in d) o.fresh = !!d.fresh;
-  if ('added' in d) o.added = str(d.added, 10);
+  if ('added' in d) o.added = /^\d{4}-\d{2}-\d{2}$/.test(String(d.added || '')) ? String(d.added) : '';
   if ('expires' in d) o.expires = str(d.expires, 10);
   if ('logo' in d) { if (!okImg(d.logo)) throw new Error('bad_logo'); o.logo = d.logo; }
   return o;
