@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = (t) => new Promise(r => setTimeout(r, t));
+const cx = await br.createBrowserContext(); const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push('PE ' + e.message)); p.on('console', m => /Content Security|Refused|violat/i.test(m.text()) && errs.push('CSP ' + m.text().slice(0, 200)));
+await p.setRequestInterception(true); p.on('request', r => (r.url().includes('/api/hit') ? r.abort() : r.continue()));
+await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); });
+await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 }); await p.goto(process.argv[2] || 'https://engezny.pages.dev/', { waitUntil: 'load' }); await sleep(3000);
+await p.click('.eg-wel-go').catch(() => {}); await sleep(700); await p.click('.eg-pf-pop .eg-link').catch(() => {}); await sleep(600);
+await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: 'shots/live4-home.png', clip: { x: 0, y: 0, width: 390, height: 520 } });
+await p.evaluate(() => { location.hash = '#/cat/ai'; }); await sleep(1200); await p.evaluate(() => scrollTo(0, 0)); await sleep(400);
+console.log('hash', await p.evaluate(() => location.hash), 'cards', (await p.$$('.eg-card')).length, 'count', await p.evaluate(() => document.querySelector('.eg-count')?.innerText));
+await p.screenshot({ path: 'shots/live4-card.png', clip: { x: 0, y: 0, width: 390, height: 844 } }); console.log('errors', errs.length, errs.join(' | ')); await br.close(); process.exit(0);
