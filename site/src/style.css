@@ -962,9 +962,9 @@ html[data-theme="night"] .x-row button, .eg-app[data-theme="night"] .x-row butto
 @media (min-width: 600px) { .x-row { gap: 16px; margin: 22px 0 26px; } .x-row button { min-height: 60px; padding: 8px 18px; gap: 12px; justify-content: center; font-size: 14.5px; border-radius: 16px; box-shadow: 0 4px 14px rgba(40,30,120,.08); } .x-ico { width: 34px; height: 34px; border-radius: 11px; } }
 @media (max-width: 380px) { .x-row { gap: 7px; } .x-row button { padding: 6px 7px; gap: 6px; font-size: 11.5px; } }
 .x-more { display: block; margin: 14px auto 0; }
-.x-alt-row { margin-top: 2px; }
-.x-alt { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--pri); background: transparent; color: var(--pri); font-size: 13.5px; font-weight: 700; text-decoration: none; }
-.x-alt:active { background: var(--pri-soft); }
+.x-alt-row { position: relative; z-index: 3; margin-top: 4px; } .x-fl { position: relative; z-index: 2; }
+.x-alt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 18px; border-radius: 99px; border: 0; background: linear-gradient(135deg, #7a4df0, #2d8fe8); color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; box-shadow: 0 6px 16px rgba(90,70,220,.35); cursor: pointer; transition: transform .2s, box-shadow .2s; } .x-alt-ico { display: inline-grid; place-items: center; } .x-alt-ico svg { width: 18px; height: 18px; } @media (hover: hover) { .x-alt:hover { transform: translateY(-1px); box-shadow: 0 9px 22px rgba(90,70,220,.45); } } .x-alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #7a4df0; }
+.x-alt:active { transform: scale(.97); }
 .x-arrow { text-align: center; font-size: 22px; color: var(--pri); margin: 6px 0; }
 .x-altpage .eg-grid:first-of-type .x-alt-row { display: none; }
 
@@ -1000,4 +1000,4 @@ html[data-theme="night"] .x-fl, .eg-app[data-theme="night"] .x-fl { color: #ecea
 html[data-theme="night"] .x-fl-unk, .eg-app[data-theme="night"] .x-fl-unk { border-color: rgba(200,195,255,.6); }
 html[data-theme="night"] .x-sh-note input, .eg-app[data-theme="night"] .x-sh-note input { background: rgba(30,30,56,.9); color: #eceaff; border-color: rgba(190,180,255,.4); }
 html[data-theme="night"] .x-sh-note.is-err, .eg-app[data-theme="night"] .x-sh-note.is-err { color: #ff9a94; }
-html[data-theme="night"] .x-alt, .eg-app[data-theme="night"] .x-alt { color: #cfc8ff; border-color: #a99cff; }
+html[data-theme="night"] .x-alt, .eg-app[data-theme="night"] .x-alt { color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 1px rgba(200,190,255,.35); }

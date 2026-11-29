@@ -70,7 +70,7 @@ export function altsOf(id: number): Tool[] {
 export const hasAlts = (t: Tool): boolean => (t.paid || !t.free) && altsOf(t.id).length > 0;
 
 export function AltBtn({ t }: { t: Tool }) {
-    return <a className="x-alt" href={'#/alt/' + t.id} onClick={(e) => { e.preventDefault(); location.hash = '#/alt/' + t.id; }}>{tr('x_alt_btn')} <span aria-hidden="true">{document.documentElement.dir === 'rtl' || document.querySelector('.eg-app')?.getAttribute('dir') === 'rtl' ? '‹' : '›'}</span></a>;
+    return <a className="x-alt" href={'#/alt/' + t.id} onClick={(e) => { e.preventDefault(); location.hash = '#/alt/' + t.id; }}><span className="x-alt-ico" aria-hidden="true">{I('M4 8h12l-3.5-3.5 M20 16H8l3.5 3.5')}</span>{tr('x_alt_btn')} <span aria-hidden="true">{document.documentElement.dir === 'rtl' || document.querySelector('.eg-app')?.getAttribute('dir') === 'rtl' ? '‹' : '›'}</span></a>;
 }
 
 export function AltPage({ id, onBack, render }: { id: number; onBack: () => void; render: (list: Tool[], extra?: (t: Tool) => React.ReactNode) => React.ReactNode }) {
