@@ -15,7 +15,7 @@ import { recommend, EXAMPLES, type Rec } from './recommend';
 import { FxLayer, FxToast } from './fx';
 import { Sortable } from './sortable';
 import { prepare as prepSearch, scoreTool, searchList } from './search';
-import { ReportBox, EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage, StacksPage, StackPage, ICON_STK, stacksList, FreeLine, ShareBtn, SharedFavPage, TopPage, ICON_TOP } from './ext';
+import { ReportBox, EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage, StacksPage, StackPage, ICON_STK, stacksList, PathsPage, PathPage, ICON_PATH, pathsList, FreeLine, ShareBtn, SharedFavPage, TopPage, ICON_TOP } from './ext';
 import { tr, setCurrentLang, getCurrentLang, detectLang, isLang, dirOf, LANGS, CAT_DESC_EN, examplesFor, type Lang } from './i18n';
 
 const isAr = () => getCurrentLang() === 'ar';
@@ -32,14 +32,16 @@ let sIdx: ReturnType<typeof prepSearch> | null = null;
 const sx = () => (sIdx && sIdx.size === tools.length ? sIdx : (sIdx = prepSearch(tools, catTextOf)));
 const searchText = (t: Tool) => norm([t.name, t.desc, ...t.cats.flatMap((c) => [catById[c].ar, catById[c].en]), t.kw].join(' '));
 
-type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'stacks' } | { page: 'top' } | { page: 'sfav'; code: string } | { page: 'stack'; id: string } | { page: 'alt'; id: number } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
-const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'stacks' ? '#/stacks' : v.page === 'top' ? '#/top' : v.page === 'sfav' ? '#/f/' + v.code : v.page === 'stack' ? '#/stack/' + encodeURIComponent(v.id) : v.page === 'alt' ? '#/alt/' + v.id : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
+type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'stacks' } | { page: 'paths' } | { page: 'path'; id: string } | { page: 'top' } | { page: 'sfav'; code: string } | { page: 'stack'; id: string } | { page: 'alt'; id: number } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
+const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'stacks' ? '#/stacks' : v.page === 'paths' ? '#/paths' : v.page === 'path' ? '#/path/' + encodeURIComponent(v.id) : v.page === 'top' ? '#/top' : v.page === 'sfav' ? '#/f/' + v.code : v.page === 'stack' ? '#/stack/' + encodeURIComponent(v.id) : v.page === 'alt' ? '#/alt/' + v.id : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
 const hashToView = (h: string): View => {
     const p = (h || '').replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
     switch (p[0]) {
         case 'profs': case 'foryou': case 'cats': case 'favs': case 'prompt': return { page: p[0] } as View;
         case 'new': return { page: 'newest' };
         case 'stacks': return { page: 'stacks' };
+        case 'paths': return { page: 'paths' };
+        case 'path': return p[1] ? { page: 'path', id: decodeURIComponent(p[1]) } : { page: 'paths' };
         case 'top': return { page: 'top' };
         case 'f': return /^[a-z0-9]{8}$/.test(p[1] || '') ? { page: 'sfav', code: p[1] } : { page: 'home' };
         case 'stack': return p[1] ? { page: 'stack', id: decodeURIComponent(p[1]) } : { page: 'stacks' };
@@ -729,6 +731,7 @@ export function App() {
         {menu && <nav id="eg-mnav" className="eg-mnav" aria-label={tr('menu_label')}>
             <button type="button" aria-current={view.page === 'home' ? 'page' : undefined} onClick={() => navGo({ page: 'home' })}><span className="eg-side-ico"><CatIcon id="templates" /></span>{tr('home')}</button>
             {!bpOff('cats') && <button type="button" aria-current={view.page === 'cats' || view.page === 'cat' ? 'page' : undefined} onClick={() => navGo({ page: 'cats' })}><span className="eg-side-ico"><CatIcon id="icons" /></span>{tr('cats')}<b>{cats.length}</b></button>}
+            {pathsList().length > 0 && <button type="button" aria-current={view.page === 'paths' || view.page === 'path' ? 'page' : undefined} onClick={() => navGo({ page: 'paths' })}><span className="eg-side-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_PATH} /></svg></span>{tr('x_pth_title')}<b className="x-tag">{tr('b_new')}</b></button>}
             {stacksList().length > 0 && <button type="button" aria-current={view.page === 'stacks' || view.page === 'stack' ? 'page' : undefined} onClick={() => navGo({ page: 'stacks' })}><span className="eg-side-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_STK} /></svg></span>{tr('x_stk_title')}<b className="x-tag">{tr('b_new')}</b></button>}
             <button type="button" aria-current={view.page === 'newest' ? 'page' : undefined} onClick={() => navGo({ page: 'newest' })}><span className="eg-side-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_NEW} /></svg></span>{tr('x_new_title')}<b className="x-tag">{tr('b_new')}</b></button>
             <button type="button" aria-current={view.page === 'top' ? 'page' : undefined} onClick={() => navGo({ page: 'top' })}><span className="eg-side-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_TOP} /></svg></span>{tr('x_top_title')}<b className="x-tag">{tr('b_new')}</b></button>
@@ -777,6 +780,10 @@ export function App() {
         body = <SharedFavPage code={view.code} have={favs} onBack={() => go({ page: 'home' })} onAdd={(ids) => setFavs([...favs, ...ids.filter((i) => !favs.includes(i))])} render={(list) => <Grid list={list} favs={favs} onFav={stable} />} />;
     } else if (view.page === 'top') {
         body = <TopPage onBack={() => go({ page: 'home' })} render={(list, extra) => <Grid list={list} favs={favs} onFav={stable} extra={extra} />} />;
+    } else if (view.page === 'paths') {
+        body = <PathsPage onBack={() => go({ page: 'home' })} open={(id) => go({ page: 'path', id })} />;
+    } else if (view.page === 'path') {
+        body = <PathPage id={view.id} onBack={() => go({ page: 'paths' })} render={(list) => <Grid list={list} favs={favs} onFav={stable} />} />;
     } else if (view.page === 'stacks') {
         body = <StacksPage onBack={() => go({ page: 'home' })} open={(id) => go({ page: 'stack', id })} />;
     } else if (view.page === 'stack') {

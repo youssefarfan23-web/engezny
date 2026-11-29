@@ -216,8 +216,57 @@ function cleanTool(d) {
 }
 function cleanCat(d) { const o = {}; for (const k of ['ar', 'en']) if (k in d) { o[k] = str(d[k], 80); if (!o[k]) throw new Error(k + '_required'); } if ('desc' in d) o.desc = str(d.desc, 300); if ('hue' in d) o.hue = Math.max(0, Math.min(7, Number(d.hue) | 0)); if ('ord' in d) o.ord = Number(d.ord) | 0; if ('icon' in d) o.icon = /^[a-z0-9_-]{1,30}$/.test(String(d.icon)) ? String(d.icon) : ''; return o; }
 function cleanProf(d) { const o = {}; for (const k of ['ar', 'en']) if (k in d) { o[k] = str(d[k], 80); if (!o[k]) throw new Error(k + '_required'); } if ('group' in d) o.group = str(d.group, 40); if ('cats' in d) o.cats = Array.isArray(d.cats) ? d.cats.map((x) => str(x, 40)).filter(Boolean).slice(0, 30) : []; if ('nick' in d) o.nick = Array.isArray(d.nick) ? d.nick.map((x) => str(x, 60)).filter(Boolean).slice(0, 12) : []; return o; }
-const CONTENT_KEYS = { about: 4000, welcome: 3000, owner_photo: 250000, logo: 120000, site: 40000, pages: 150000, egg: 20000, bpages: 6000, ccfg: 500, alts: 20000, stacks: 60000, freel: 150000 };
+const CONTENT_KEYS = { about: 4000, welcome: 3000, owner_photo: 250000, logo: 120000, site: 40000, pages: 150000, egg: 20000, bpages: 6000, ccfg: 500, alts: 20000, stacks: 60000, paths: 120000, freel: 150000 };
 function cleanStacks(v) { if (!Array.isArray(v) || v.length > 30) return null; const str = (x, m) => typeof x === 'string' && !/[<>]/.test(x) && x.trim().length <= m ? x.trim() : null; const out = [], ids = new Set(); for (const s of v) { if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !/^[a-z0-9_-]{1,30}$/.test(s.id) || ids.has(s.id) || !Array.isArray(s.steps) || s.steps.length < 1 || s.steps.length > 10) return null; ids.add(s.id); const ar = str(s.ar, 80), en = str(s.en || s.ar, 80); if (!ar || !en) return null; const steps = []; for (const st of s.steps) { if (!st || !Array.isArray(st.tools)) return null; const a = str(st.ar, 80), e = str(st.en || st.ar, 80), da = str(st.dar || '', 300), de = str(st.den || st.dar || '', 300); if (!a || !e || da === null || de === null) return null; const t = []; for (const x of st.tools) { const i = Number(x); if (!Number.isInteger(i) || i < 1 || i > 999999 || t.includes(i)) continue; t.push(i); } if (!t.length) return null; steps.push({ ar: a, en: e, dar: da, den: de, tools: t.slice(0, 6) }); } out.push({ id: s.id, ar, en, steps }); } return out; }
+function cleanPaths(v) { // learning paths: plain text only, https links only, playlist links must be YouTube
+  if (!Array.isArray(v) || v.length > 30) return null;
+  const str = (x, m) => typeof x === 'string' && !/[<>]/.test(x) && x.trim().length <= m ? x.trim() : null;
+  const https = (u) => typeof u === 'string' && /^https:\/\/[^\s<>"']{4,300}$/.test(u) ? u : null;
+  const yt = (u) => { const x = https(u); return x && /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(x) ? x : null; };
+  const day = (d) => (d === '' || d === undefined) ? '' : (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null);
+  const out = [], ids = new Set();
+  for (const s of v) {
+    if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !/^[a-z0-9][a-z0-9-]{1,39}$/.test(s.id) || ids.has(s.id)) return null; ids.add(s.id);
+    const ar = str(s.ar, 80), en = str(s.en || s.ar, 80); if (!ar || !en) return null;
+    if (!Array.isArray(s.steps) || s.steps.length > 12 || !Array.isArray(s.learn) || s.learn.length > 8) return null;
+    const steps = [];
+    for (const st of s.steps) {
+      if (!st || typeof st !== 'object') return null; const a = str(st.ar, 80), e = str(st.en || st.ar, 80), da = str(st.dar || '', 200), de = str(st.den || st.dar || '', 200);
+      if (!a || !e || da === null || de === null || !Array.isArray(st.tools) || st.tools.length > 12) return null;
+      const t = []; for (const x of st.tools) { const n = Number(x); if (!Number.isInteger(n) || n < 1 || n > 999999) return null; t.push(n); }
+      steps.push({ ar: a, en: e, dar: da, den: de, tools: t });
+    }
+    const learn = [];
+    for (const g of s.learn) {
+      if (!g || typeof g !== 'object' || !Array.isArray(g.programs) || g.programs.length > 8 || !Array.isArray(g.lists) || g.lists.length > 25) return null;
+      const ga = str(g.ar, 80), ge = str(g.en || g.ar, 80); if (!ga || !ge) return null;
+      const programs = [];
+      for (const p of g.programs) {
+        if (!p || typeof p !== 'object' || !Array.isArray(p.routes) || p.routes.length > 4) return null;
+        const name = str(p.name, 60), pa = str(p.ar || '', 200), pe = str(p.en || p.ar || '', 200); if (!name || pa === null || pe === null) return null;
+        const url = p.url ? https(p.url) : ''; if (url === null) return null;
+        const routes = [];
+        for (const r of p.routes) {
+          if (!r || typeof r !== 'object' || !['free', 'paid', 'unk'].includes(r.k)) return null;
+          const ra = str(r.ar, 240), re = str(r.en || r.ar, 240), ru = r.url ? https(r.url) : '', rd = day(r.d); if (!ra || !re || ru === null || rd === null) return null;
+          // a verified free or paid claim needs an official https page and a date; otherwise it is only an unconfirmed note
+          if (r.k !== 'unk' && (!ru || !rd)) return null;
+          routes.push({ k: r.k, ar: ra, en: re, url: ru, d: ru ? rd : '' });
+        }
+        programs.push({ name, url: url || '', ar: pa, en: pe, routes });
+      }
+      const lists = [];
+      for (const l of g.lists) {
+        if (!l || typeof l !== 'object') return null; const t = str(l.t, 160), u = yt(l.url), d = day(l.d);
+        if (!t || !u || !d || !['ar', 'en'].includes(l.lang)) return null; // every playlist needs a title, a YouTube link and a checked date
+        lists.push({ t, url: u, lang: l.lang, d });
+      }
+      learn.push({ ar: ga, en: ge, programs, lists });
+    }
+    out.push({ id: s.id, ar, en, steps, learn });
+  }
+  return out;
+}
 function cleanFreel(v) { if (!v || typeof v !== 'object' || Array.isArray(v)) return null; const o = {}; let n = 0; const str = (x, m) => typeof x === 'string' && !/[<>]/.test(x) && x.trim().length <= m ? x.trim() : null; for (const k of Object.keys(v)) { if (!/^\d{1,6}$/.test(k) || !v[k] || typeof v[k] !== 'object') return null; if (++n > 600) return null; const e = v[k]; if (!['free', 'limited', 'paid', 'unk'].includes(e.s)) return null; const ar = str(e.ar || '', 200), en = str(e.en || '', 200); if (ar === null || en === null) return null; let url = typeof e.url === 'string' ? e.url.trim() : ''; if (url && (!/^https:\/\/[^\s<>"']+$/.test(url) || url.length > 300)) return null; const d = typeof e.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.d) ? e.d : ''; const cha = str(e.cha || '', 160), che = str(e.che || '', 160); if (cha === null || che === null) return null; const chd = typeof e.chd === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.chd) ? e.chd : ''; o[k] = { s: e.s, ar, en, url, d }; if (cha || che) { o[k].cha = cha; o[k].che = che; o[k].chd = chd; } } return o; }
 function cleanAlts(v) { if (!v || typeof v !== 'object' || Array.isArray(v)) return null; const o = {}; let n = 0; for (const k of Object.keys(v)) { if (!/^\d{1,6}$/.test(k) || !Array.isArray(v[k])) return null; if (++n > 600) return null; const a = []; for (const x of v[k]) { const i = Number(x); if (!Number.isInteger(i) || i < 1 || i > 999999 || String(i) === k || a.includes(i)) continue; a.push(i); } o[k] = a.slice(0, 8); } return o; }
 const T = { tools: { pk: 'id', clean: cleanTool, minNew: 10001 }, cats: { pk: 'id', clean: cleanCat }, profs: { pk: 'id', clean: cleanProf } };
@@ -694,7 +743,7 @@ export default {
       }
       const c = p.match(/^\/api\/admin\/content\/([a-z_]+)$/);
       if (c && CONTENT_KEYS[c[1]]) {
-        if (req.method === 'PUT') { const b = await req.json(); if (c[1] === 'egg') { const ce = cleanEgg(b.value); if (!ce) return R({ ok: false, error: 'bad_value' }, 400); b.value = ce; } if (c[1] === 'ccfg') { const cc = cleanCcfg(b.value); if (!cc) return R({ ok: false, error: 'bad_value' }, 400); b.value = cc; } if (c[1] === 'freel') { const cf = cleanFreel(b.value); if (!cf) return R({ ok: false, error: 'bad_value' }, 400); b.value = cf; } if (c[1] === 'stacks') { const cs = cleanStacks(b.value); if (!cs) return R({ ok: false, error: 'bad_value' }, 400); b.value = cs; } if (c[1] === 'alts') { const ca = cleanAlts(b.value); if (!ca) return R({ ok: false, error: 'bad_value' }, 400); b.value = ca; } if (c[1] === 'bpages') { const cb = cleanBp(b.value); if (!cb) return R({ ok: false, error: 'bad_value' }, 400); b.value = cb; } if (c[1] === 'pages') { const cp = cleanPages(b.value); if (!cp) return R({ ok: false, error: 'bad_value' }, 400); b.value = cp; } const v = JSON.stringify(b.value); if (v.length > CONTENT_KEYS[c[1]]) return R({ ok: false, error: 'too_big' }, 413); if (c[1] === 'site' && (!b.value || typeof b.value !== 'object' || Array.isArray(b.value))) return R({ ok: false, error: 'bad_value' }, 400); if ((c[1] === 'owner_photo' || c[1] === 'logo') && !okImg(b.value)) return R({ ok: false, error: 'bad_image' }, 400); const cb = await snapContent(env, c[1]); await env.DB.prepare('INSERT OR REPLACE INTO content (key,value,updated) VALUES (?,?,?)').bind(c[1], v, now()).run(); await env.DB.prepare('INSERT INTO audit (ts,action,target,detail,before,after) VALUES (?,?,?,?,?,?)').bind(now(), 'content', c[1], '', cb, v.length > SNAPMAX ? 'BIG' : v).run(); return R({ ok: true }); }
+        if (req.method === 'PUT') { const b = await req.json(); if (c[1] === 'egg') { const ce = cleanEgg(b.value); if (!ce) return R({ ok: false, error: 'bad_value' }, 400); b.value = ce; } if (c[1] === 'ccfg') { const cc = cleanCcfg(b.value); if (!cc) return R({ ok: false, error: 'bad_value' }, 400); b.value = cc; } if (c[1] === 'freel') { const cf = cleanFreel(b.value); if (!cf) return R({ ok: false, error: 'bad_value' }, 400); b.value = cf; } if (c[1] === 'paths') { const cp2 = cleanPaths(b.value); if (!cp2) return R({ ok: false, error: 'bad_value' }, 400); b.value = cp2; } if (c[1] === 'stacks') { const cs = cleanStacks(b.value); if (!cs) return R({ ok: false, error: 'bad_value' }, 400); b.value = cs; } if (c[1] === 'alts') { const ca = cleanAlts(b.value); if (!ca) return R({ ok: false, error: 'bad_value' }, 400); b.value = ca; } if (c[1] === 'bpages') { const cb = cleanBp(b.value); if (!cb) return R({ ok: false, error: 'bad_value' }, 400); b.value = cb; } if (c[1] === 'pages') { const cp = cleanPages(b.value); if (!cp) return R({ ok: false, error: 'bad_value' }, 400); b.value = cp; } const v = JSON.stringify(b.value); if (v.length > CONTENT_KEYS[c[1]]) return R({ ok: false, error: 'too_big' }, 413); if (c[1] === 'site' && (!b.value || typeof b.value !== 'object' || Array.isArray(b.value))) return R({ ok: false, error: 'bad_value' }, 400); if ((c[1] === 'owner_photo' || c[1] === 'logo') && !okImg(b.value)) return R({ ok: false, error: 'bad_image' }, 400); const cb = await snapContent(env, c[1]); await env.DB.prepare('INSERT OR REPLACE INTO content (key,value,updated) VALUES (?,?,?)').bind(c[1], v, now()).run(); await env.DB.prepare('INSERT INTO audit (ts,action,target,detail,before,after) VALUES (?,?,?,?,?,?)').bind(now(), 'content', c[1], '', cb, v.length > SNAPMAX ? 'BIG' : v).run(); return R({ ok: true }); }
         if (req.method === 'DELETE') { const cb = await snapContent(env, c[1]); await env.DB.prepare('DELETE FROM content WHERE key=?').bind(c[1]).run(); await env.DB.prepare('INSERT INTO audit (ts,action,target,detail,before,after) VALUES (?,?,?,?,?,?)').bind(now(), 'content_reset', c[1], '', cb, '-').run(); return R({ ok: true }); }
       }
       return R({ ok: false, error: 'not_found' }, 404);

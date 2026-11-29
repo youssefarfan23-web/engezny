@@ -37,6 +37,7 @@ export const ICON_NEW = 'M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.
 /** The compact row of entry buttons at the top of home. A button only shows for a feature that is live. */
 export function EntryRow({ go, hasNew }: { go: Go; hasNew: boolean }) {
     return <nav className="x-row" aria-label={tr('x_row_aria')}>
+        {pathsList().length > 0 && <button type="button" onClick={() => go({ page: 'paths' })}><span className="x-ico">{I(ICON_PATH)}</span><b><span>{tr('x_pth_a')}</span><span>{tr('x_pth_b')}</span></b></button>}
         {stacksList().length > 0 && <button type="button" onClick={() => go({ page: 'stacks' })}><span className="x-ico">{I(ICON_STK)}</span><b><span>{tr('x_stk_a')}</span><span>{tr('x_stk_b')}</span></b></button>}
         <button type="button" onClick={() => go({ page: 'newest' })}><span className="x-ico">{I(ICON_NEW)}{hasNew && <u aria-label={tr('b_new')} />}</span><b><span>{tr('x_new_a')}</span><span>{tr('x_new_b')}</span></b></button>
         <button type="button" onClick={() => go({ page: 'top' })}><span className="x-ico">{I(ICON_TOP)}</span><b><span>{tr('x_top_a')}</span><span>{tr('x_top_b')}</span></b></button>
@@ -141,6 +142,77 @@ export function FreeLine({ id }: { id: number }) {
         <div className={'x-fl x-fl-' + f.s}><b>{tr('x_fl_' + f.s)}</b>{f.s === 'unk' ? (txt ? <span className="x-guess"> {tr('x_fl_guess')} {txt}</span> : null) : (txt ? <span> {txt}</span> : null)}{f.url && <> <a href={f.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{f.d ? <small className="x-ok"> {tr('x_fl_on', { d: f.d })}</small> : (f.s === 'unk' ? <small className="x-ok"> {tr('x_rv_unk')}</small> : null)}</div>
         {chg && <div className="x-chg" role="note"><b>{tr('x_chg')}</b>{f.chd ? <small> ({f.chd})</small> : null} {chg}</div>}
     </>;
+}
+
+/** Learning paths: ordered free tools plus where to learn (YouTube playlists, program download pages, free and paid routes). Every link must be https; playlist links must be YouTube. */
+export type PRoute = { k: 'free' | 'paid' | 'unk'; ar: string; en: string; url: string; d: string };
+export type PProg = { name: string; url: string; ar: string; en: string; routes: PRoute[] };
+export type PList = { t: string; url: string; lang: 'ar' | 'en'; d: string };
+export type PLearn = { ar: string; en: string; programs: PProg[]; lists: PList[] };
+export type LPath = { id: string; ar: string; en: string; steps: { ar: string; en: string; dar: string; den: string; tools: number[] }[]; learn: PLearn[] };
+const okHttps = (u: unknown): string => (typeof u === 'string' && /^https:\/\/[^\s<>"']{4,300}$/.test(u) ? u : '');
+const okYt = (u: unknown): string => { const x = okHttps(u); return /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(x) ? x : ''; };
+const okD = (d: unknown): string => (/^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : '');
+export function pathsList(): LPath[] {
+    const ov = content && (content as any).paths;
+    const raw: unknown = Array.isArray(ov) ? ov : (SEED as any).paths;
+    if (!Array.isArray(raw)) return [];
+    const out: LPath[] = [];
+    for (const s of raw as any[]) {
+        if (!s || typeof s.id !== 'string' || typeof s.ar !== 'string') continue;
+        const steps = (Array.isArray(s.steps) ? s.steps : []).map((st: any) => ({ ar: String(st?.ar || ''), en: String(st?.en || st?.ar || ''), dar: String(st?.dar || ''), den: String(st?.den || st?.dar || ''), tools: (Array.isArray(st?.tools) ? st.tools : []).map(Number).filter((n: number) => tools.some((t) => t.id === n)).slice(0, 12) })).filter((st: any) => st.ar && st.tools.length);
+        const learn: PLearn[] = (Array.isArray(s.learn) ? s.learn : []).map((g: any) => ({
+            ar: String(g?.ar || ''), en: String(g?.en || g?.ar || ''),
+            programs: (Array.isArray(g?.programs) ? g.programs : []).map((p: any) => ({ name: String(p?.name || ''), url: okHttps(p?.url), ar: String(p?.ar || ''), en: String(p?.en || p?.ar || ''), routes: (Array.isArray(p?.routes) ? p.routes : []).map((r: any) => { const url = okHttps(r?.url); const k = ['free', 'paid', 'unk'].includes(r?.k) ? r.k : 'unk'; return { k: url ? k : 'unk', ar: String(r?.ar || ''), en: String(r?.en || r?.ar || ''), url, d: url ? okD(r?.d) : '' } as PRoute; }) })).filter((p: PProg) => p.name),
+            lists: (Array.isArray(g?.lists) ? g.lists : []).map((l: any) => ({ t: String(l?.t || ''), url: okYt(l?.url), lang: l?.lang === 'en' ? 'en' : 'ar', d: okD(l?.d) } as PList)).filter((l: PList) => l.t && l.url && l.d),
+        })).filter((g: PLearn) => g.programs.length || g.lists.length);
+        if (steps.length || learn.length) out.push({ id: s.id, ar: s.ar, en: String(s.en || s.ar), steps, learn });
+    }
+    return out;
+}
+export const ICON_PATH = 'M4 19c4 0 4-14 8-14s4 14 8 14 M4 19h.01 M20 19h.01';
+export function PathsPage({ onBack, open }: { onBack: () => void; open: (id: string) => void }) {
+    const list = pathsList();
+    return <section className="eg-page">
+        <button type="button" className="eg-back" onClick={onBack}>{tr('back_home')}</button>
+        <div className="eg-block-head"><h1>{tr('x_pth_title')} <span className="eg-count">{list.length}</span></h1></div>
+        <p className="x-sub">{tr('x_pth_sub')}</p>
+        {list.length ? <div className="x-stks">{list.map((s) => { const n = s.learn.reduce((a, g) => a + g.lists.length, 0); return <button type="button" key={s.id} className="x-stk" onClick={() => open(s.id)}><span className="x-stk-ico">{I(ICON_PATH)}</span><b>{sl(s)}</b><small>{tr('x_stk_steps', { n: s.steps.length })}{n ? ' · ' + tr('x_pth_lists', { n }) : ''}</small></button>; })}</div> : <p className="x-empty">{tr('x_pth_empty')}</p>}
+    </section>;
+}
+const RLAB: Record<string, string> = { free: 'x_pr_free', paid: 'x_pr_paid', unk: 'x_pr_unk' };
+export function PathPage({ id, onBack, render }: { id: string; onBack: () => void; render: (list: Tool[]) => React.ReactNode }) {
+    const s = pathsList().find((x) => x.id === id);
+    const ar = curLang() === 'ar';
+    return <section className="eg-page x-stackpage x-pathpage">
+        <button type="button" className="eg-back" onClick={onBack}>{tr('x_pth_back')}</button>
+        {!s ? <p className="x-empty">{tr('x_pth_empty')}</p> : <>
+            <div className="eg-block-head"><h1>{sl(s)}</h1></div>
+            {s.steps.length > 0 && <ol className="x-steps">{s.steps.map((st, i) => <li key={i}>
+                <div className="x-step-h"><span className="x-n">{i + 1}</span><h2>{sl(st)}</h2></div>
+                {(st.dar || st.den) && <p className="x-sub">{ar ? st.dar : st.den}</p>}
+                {render(st.tools.map((n) => tools.find((t) => t.id === n)!).filter(Boolean))}
+            </li>)}</ol>}
+            {s.learn.length > 0 && <div className="x-learn">
+                <h2 className="x-learn-h">{tr('x_ln_title')}</h2>
+                <p className="x-sub">{tr('x_ln_sub')}</p>
+                {s.learn.map((g, gi) => <div className="x-lg" key={gi}>
+                    <h3>{sl(g)}</h3>
+                    {g.programs.length > 0 && <><div className="x-lh">{tr('x_ln_prog')}</div><div className="x-progs">{g.programs.map((p, pi) => <div className="x-prog" key={pi}>
+                        <div className="x-prog-h"><b lang="en">{p.name}</b>{p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">{tr('x_ln_dl')}</a>}</div>
+                        {(ar ? p.ar : p.en) && <p>{ar ? p.ar : p.en}</p>}
+                        <div className="x-routes">{p.routes.map((r, ri) => <div key={ri} className={'x-route x-route-' + r.k}><b>{tr(RLAB[r.k])}</b> <span>{ar ? r.ar : r.en}</span>{r.url && <> <a href={r.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{r.d ? <small className="x-ok"> {tr('x_fl_on', { d: r.d })}</small> : null}</div>)}</div>
+                    </div>)}</div></>}
+                    {g.lists.length > 0 && <><div className="x-lh">{tr('x_ln_lists')}</div><ul className="x-pls">{[...g.lists].sort((a, b) => (a.lang === b.lang ? 0 : a.lang === 'ar' ? -1 : 1)).map((l, li) => <li key={li}>
+                        <span className={'x-lang x-lang-' + l.lang}>{l.lang === 'ar' ? tr('x_ln_ar') : tr('x_ln_en')}</span>
+                        <a href={l.url} target="_blank" rel="noopener noreferrer" dir="auto">{l.t}</a>
+                        <small className="x-ok">{tr('x_ln_chk', { d: l.d })}</small>
+                    </li>)}</ul></>}
+                </div>)}
+                <p className="x-sub">{tr('x_ln_note')}</p>
+            </div>}
+        </>}
+    </section>;
 }
 
 /** Visitor reports: counts of owner-approved reports per tool, loaded once; nothing identifying is sent or kept. */
