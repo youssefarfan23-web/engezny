@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = (t) => new Promise(r => setTimeout(r, t));
+const cx = await br.createBrowserContext(); const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push('PE ' + e.message)); p.on('console', m => /Content Security|Refused|violat/i.test(m.text()) && errs.push('CSP ' + m.text().slice(0, 200)));
+await p.setRequestInterception(true); p.on('request', r => (r.url().includes('/api/hit') ? r.abort() : r.continue()));
+await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); });
+await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 }); await p.goto('https://engezny.pages.dev/', { waitUntil: 'load' }); await sleep(3000);
+await p.click('.eg-wel-go').catch(() => {}); await sleep(700);
+await p.evaluate(() => { location.hash = '#/cat/ai'; }); await sleep(1500);
+const n = await p.$$eval('.x-fl-unk', e => e.length); console.log('unk lines', n);
+const h = await p.evaluateHandle(() => document.querySelector('.x-fl-unk').closest('.eg-card'));
+await h.asElement().scrollIntoView(); await sleep(500); await h.asElement().screenshot({ path: 'shots/live8-unk.png' });
+console.log(await p.evaluate(() => document.querySelector('.x-fl-unk').innerText)); await br.close(); process.exit(0);
