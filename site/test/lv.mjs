@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const p = await br.newPage(); await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+await p.goto('https://engezny.pages.dev/', { waitUntil: 'networkidle2' }); await new Promise(r=>setTimeout(r,1500)); await p.evaluate(() => document.querySelector('.eg-wel-x')?.click());
+await p.evaluate(() => document.querySelector('.pg-cta').click()); await new Promise(r=>setTimeout(r,800));
+console.log('attach box', await p.evaluate(() => !!document.querySelector('.pg-att')));
+await p.click('#pg-tool'); await new Promise(r=>setTimeout(r,2000));
+console.log('logos', await p.evaluate(() => document.querySelectorAll('.pg-pop li .eg-logo.is-on').length));
+await p.screenshot({ path: '/downloads/engezny-site/shots/live-logos.png' });
+await p.keyboard.press('Escape'); await p.evaluate(()=>document.querySelector('.pg-att')?.scrollIntoView({block:'center'})); await p.screenshot({ path: '/downloads/engezny-site/shots/live-att.png' });
+await br.close();

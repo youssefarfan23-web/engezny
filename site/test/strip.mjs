@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core'; import { start } from './server.mjs';
+const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = (t) => new Promise(r => setTimeout(r, t));
+const cx = await br.createBrowserContext(); const p = await cx.newPage();
+await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); });
+await p.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true }); await p.goto('http://localhost:18080/', { waitUntil: 'load' }); await sleep(800); await p.click('.eg-wel-go'); await sleep(500);
+await p.evaluate(() => { const b = [...document.querySelectorAll('.eg-pf-gcard .eg-pf-chip')]; b[0].click(); }); await p.click('.eg-pf-pop .eg-wel-go'); await sleep(800);
+const st = async (l) => console.log(l, JSON.stringify(await p.evaluate(() => { const ul = document.querySelector('.eg-side ul'); const f = ul.querySelector('li button').getBoundingClientRect(); const all = ul.querySelector('li button').textContent; return { sl: ul.scrollLeft, sw: ul.scrollWidth, cw: ul.clientWidth, firstLeft: Math.round(f.left), firstRight: Math.round(f.right), first: all, ov: getComputedStyle(ul).overflowX, dir: getComputedStyle(ul).direction }; })));
+await st('home'); await p.evaluate(() => document.querySelector('.eg-side-for button').click()); await sleep(800); await st('after foryou');
+await p.tap('.eg-side-for button').catch(() => {}); await sleep(500); await st('after tap');
+await br.close(); srv.close(); process.exit(0);

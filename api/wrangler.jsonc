@@ -1,0 +1,12 @@
+{
+  "name": "engezny-api",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-01-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "engezny-db", "database_id": "61087c74-9ea2-45c3-b8c1-0594f7542d1a" }],
+  "ai": { "binding": "AI" },
+  "vars": {
+    "ACCOUNTS_URL": "https://script.google.com/macros/s/AKfycbzKa8lz84W0q-3Nee6jJtwk_JcjIfFUco5JKH92ZHfzVlLODyuYOhVYjBBSXR_JA5gU7w/exec",
+    "ADMIN_ORIGIN": "https://engezny-admin.pages.dev",
+    "ADMIN_USERNAME": "youssefarfanofficial"
+  }
+}

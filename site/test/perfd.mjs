@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core'; import { start } from './server.mjs';
+const s = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sl = (t) => new Promise(r => setTimeout(r, t));
+const C8 = () => { Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }); Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); };
+const T = async (name, vp, setup, after) => { const cx = await br.createBrowserContext(); const p = await cx.newPage(); await p.setViewport(vp); if (setup) await p.evaluateOnNewDocument(setup);
+  await p.goto('http://localhost:18080/', { waitUntil: 'load' }); await sl(1500); const r = await p.evaluate(() => ({ perf: document.documentElement.dataset.perf, why: document.documentElement.dataset.perfWhy }));
+  console.log(name, JSON.stringify(r)); if (after) await after(p); await cx.close(); };
+await T('desktop1280(cores8)', { width: 1280, height: 800 }, C8);
+await T('phone-weak(cores4,mem2)', { width: 390, height: 800, isMobile: true, hasTouch: true }, () => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 }); Object.defineProperty(navigator, 'deviceMemory', { get: () => 2 }); });
+await T('phone-strong(cores8,mem8)', { width: 390, height: 800, isMobile: true, hasTouch: true }, () => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }); });
+await T('iphone-like(no deviceMemory, cores6)', { width: 390, height: 800, isMobile: true, hasTouch: true }, () => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 6 }); Object.defineProperty(navigator, 'deviceMemory', { get: () => undefined }); });
+await T('saveData', { width: 390, height: 800, isMobile: true }, () => { Object.defineProperty(navigator, 'connection', { get: () => ({ saveData: true }) }); });
+await T('battery-low', { width: 1280, height: 800 }, () => { Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }); Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); navigator.getBattery = () => Promise.resolve({ charging: false, level: 0.1, addEventListener() {} }); });
+await T('hidden-pause', { width: 1280, height: 800 }, C8, async (p) => { await p.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await sl(300);
+  const a = await p.evaluate(() => document.documentElement.dataset.paused); const c1 = await p.evaluate(() => new Promise(r => { let n = 0; const t = () => { n++; }; requestAnimationFrame(t); setTimeout(() => r(0), 100); }));
+  await p.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await sl(300); const b = await p.evaluate(() => document.documentElement.dataset.paused); console.log('  paused flag when hidden:', a, '| after visible:', b); });
+await br.close(); s.close(); process.exit(0);

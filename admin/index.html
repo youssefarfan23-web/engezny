@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم إنجزني</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#f3f2fb;--card:#fff;--ink:#1d1b3a;--mut:#6b6990;--pri:#5b50d6;--pri2:#8a5cf6;--line:#e3e1f3;--bad:#c0392b;--ok:#1b8a5a;--warn:#b7791f}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#eceaff,#f7f3ff 50%,#eaf6ff);color:var(--ink);min-height:100vh;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1;min-width:140px}
+header h1 b{background:linear-gradient(90deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+main{min-width:0;max-width:980px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.tabs button[aria-selected=true]{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;border-color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(60,50,150,.07)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;border-color:transparent}
+.btn.bad{color:var(--bad);border-color:#efc5c0}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=password],input[type=url],input[type=search],select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+textarea{min-height:110px;resize:vertical}
+label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.item{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;text-align:start;width:100%}
+.item:hover{border-color:var(--pri)}
+.item .t{flex:1;min-width:0}.item .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .t small{color:var(--mut)}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#ece9ff;color:var(--pri);white-space:nowrap}
+.badge.h{background:#fde8e5;color:var(--bad)}.badge.n{background:#e1f6ec;color:var(--ok)}
+.msg{padding:10px 14px;border-radius:12px;margin:10px 0;font-size:14px}.msg.e{background:#fde8e5;color:var(--bad)}.msg.o{background:#e1f6ec;color:var(--ok)}
+dialog{border:0;border-radius:20px;padding:0;width:min(640px,calc(100vw - 20px));max-height:calc(100vh - 20px);box-shadow:0 30px 80px rgba(30,20,90,.35)}
+dialog::backdrop{background:rgba(20,15,60,.55)}
+dialog .in{padding:18px;overflow:auto;max-height:calc(100vh - 20px)}
+dialog h2{margin:0 0 4px;font-size:18px}
+.chk{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:12px}
+.chk label{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:99px;cursor:pointer;font-size:13px;min-height:36px}
+.chk input:checked+span{font-weight:700;color:var(--pri)}
+.sticky{position:sticky;bottom:0;background:var(--card);padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}
+.logo{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:var(--card)}
+.hint{color:var(--mut);font-size:13px}
+.login{max-width:420px;margin:8vh auto}
+@media (max-width:560px){main{padding:10px}.btn{padding:0 14px}}
+
+.shell{display:flex;gap:16px;align-items:flex-start;max-width:1180px;margin:0 auto;padding:16px}
+.shell main{flex:1;min-width:0;max-width:none;margin:0;padding:0}
+.side{width:236px;flex:none;position:sticky;top:70px;max-height:calc(100vh - 86px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 8px 24px rgba(60,50,150,.07)}
+.side h3{margin:12px 8px 4px;font-size:12px;color:var(--mut);font-weight:700}
+.side button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 12px;border:0;border-radius:12px;background:none;cursor:pointer;text-align:start;font-weight:600}
+.side button:hover{background:#f1efff}
+.side button[aria-current=page]{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff}
+.side button[disabled]{opacity:.55;cursor:default}.side button[disabled]:hover{background:none}
+.side .soon{flex:none;white-space:nowrap;margin-inline-start:auto;font-size:11px;background:#ece9ff;color:var(--pri);padding:1px 7px;border-radius:99px;font-weight:600}
+#menu{display:none;min-height:44px;min-width:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.stat b{display:block;font-size:26px}.stat small{color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:var(--ok)}.dot.x{background:var(--bad)}
+.bars{display:flex;gap:4px;align-items:flex-end;height:90px;margin-top:10px}.bars i{flex:1;max-width:44px;background:linear-gradient(var(--pri2),var(--pri));border-radius:4px 4px 0 0;min-height:2px}
+@media (max-width:820px){#menu{display:inline-block}.shell{display:block;padding:10px}.side{display:none;position:fixed;inset:60px 10px auto 10px;z-index:30;width:auto;max-height:calc(100vh - 72px)}.side.open{display:block}}
+
+:root{--chip:#ece9ff;--hov:#f1efff;--bgrad:linear-gradient(160deg,#eceaff,#f7f3ff 50%,#eaf6ff)}
+[data-theme=dark]{--bg:#12111f;--card:#1c1b2e;--ink:#ecebff;--mut:#a5a3c8;--pri:#8a7cff;--pri2:#b58cff;--line:#33314f;--bad:#ff7b6b;--ok:#4cd39a;--warn:#e0b04a;--chip:#2c2a4a;--hov:#27254a;--bgrad:linear-gradient(160deg,#12111f,#171630 60%,#10202c)}
+[data-theme=dark] body{background:var(--bgrad)}
+[data-theme=dark] .msg.e{background:#3a1f26}[data-theme=dark] .msg.o{background:#17382b}
+[data-theme=dark] .badge.h{background:#3a1f26}[data-theme=dark] .badge.n{background:#17382b}
+[data-theme=dark] dialog{background:var(--card);color:var(--ink)}
+[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea{background:#15142a;color:var(--ink)}
+body{background:var(--bgrad)}
+.badge,.side .soon{background:var(--chip)}
+.side button:hover{background:var(--hov)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.btn,.item,.side button{transition:background .15s,border-color .15s,box-shadow .15s}
+.btn:hover:not(:disabled){border-color:var(--pri)}
+.ib{min-width:44px;min-height:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;position:relative}
+.ib svg,.side svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header .sp{flex:1}
+.chk1{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin:4px 12px 4px 0;cursor:pointer}.chk1 input{width:20px;height:20px}
+.gs{position:relative;flex:1;min-width:120px;max-width:420px}.gs input{padding-inline-start:38px}.gs svg{position:absolute;inset-inline-start:11px;top:12px;width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:1.8;pointer-events:none}
+#pop{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgba(30,20,90,.3);max-height:70vh;overflow:auto;padding:8px;display:none;width:min(420px,calc(100vw - 20px))}
+#pop h4{margin:8px 8px 4px;font-size:12px;color:var(--mut)}
+#pop button.r{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;padding:6px 10px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:start}
+#pop button.r:hover,#pop button.r.sel{background:var(--hov)}
+.bell b{position:absolute;top:2px;inset-inline-end:2px;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.crumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:13px;color:var(--mut)}.crumbs a,.crumbs button{border:0;background:none;color:var(--pri);cursor:pointer;padding:4px;font-weight:600;min-height:32px}.crumbs span.cur{color:var(--ink);font-weight:700}
+.brand{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:4px}.brand img{width:36px;height:36px;border-radius:10px;object-fit:contain;background:var(--card);border:1px solid var(--line)}.brand b{font-size:16px;background:linear-gradient(90deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.side{display:flex;flex-direction:column}.side .nv{flex:1;min-height:0;overflow:auto}
+.side .gh{min-height:36px;font-size:12px;color:var(--mut);font-weight:700;margin-top:6px}.side .gh svg{width:14px;height:14px;margin-inline-start:auto;transition:transform .2s}.side .gh.c svg{transform:rotate(90deg)}
+.side .me{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.side .me small{display:block;color:var(--mut);padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell.mini .side{width:68px;padding:8px 6px}.shell.mini .side .lbl,.shell.mini .side .soon,.shell.mini .side .gh span,.shell.mini .brand b,.shell.mini .side .me small{display:none}
+.shell.mini .side button{justify-content:center;padding:6px}.shell.mini .side .gh svg{display:none}.shell.mini .side .gh{min-height:8px;border-top:1px solid var(--line);margin:6px 8px 0;padding:0}
+#tip{position:fixed;z-index:70;background:#1d1b3a;color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;pointer-events:none;display:none;white-space:nowrap}
+.sk{border-radius:12px;background:linear-gradient(90deg,var(--line) 25%,var(--hov) 40%,var(--line) 60%);background-size:300% 100%;animation:sk 1.3s linear infinite;min-height:18px;margin:8px 0}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+.empty{text-align:center;padding:30px 14px;color:var(--mut)}.empty svg{width:44px;height:44px;stroke:var(--mut);fill:none;stroke-width:1.4;margin-bottom:8px}.empty b{display:block;color:var(--ink);margin-bottom:4px}
+#toasts{position:fixed;bottom:14px;inset-inline:14px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{pointer-events:auto;background:#1d1b3a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:min(520px,100%)}.toast.e{background:#8d2a20}
+.toast button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;min-height:34px;padding:0 12px;cursor:pointer;font-weight:700}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}.btn,.item,.side button{transition:none}}
+@media (max-width:820px){.side{display:none}.side.open{display:flex}.shell.mini .side{width:auto}.shell.mini .side .lbl,.shell.mini .side .soon,.shell.mini .brand b,.shell.mini .side .me small,.shell.mini .side .gh span{display:revert}.shell.mini .side button{justify-content:flex-start;padding:6px 12px}.gs{order:5;flex-basis:100%;max-width:none}#colb{display:none}}
+#bb[hidden],#tb[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header id="hdr" hidden><button id="menu" class="ib" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="colb" class="ib" aria-label="تصغير القائمة"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="gs"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" type="search" placeholder="بحث في اللوحة: أدوات، تصنيفات، أقسام…" autocomplete="off" aria-label="بحث عام"></div><span class="sp"></span><button id="bell" class="ib bell" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15zM10 20a2 2 0 004 0"/></svg></button><button id="thm" class="ib" aria-label="الوضع الداكن"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg></button><a class="ib" href="https://engezny.pages.dev" target="_blank" rel="noopener" aria-label="فتح الموقع" title="فتح الموقع"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg></a></header>
+<div id="app"></div>
+<div id="pop"></div><div id="tip"></div><div id="toasts" aria-live="polite"></div>
+<dialog id="dlg"><div class="in" id="dlgin"></div></dialog>
+<script src="search.js"></script>
+<script>
+const API='https://engezny-api.youssefarfan23.workers.dev';
+const ACC='https://script.google.com/macros/s/AKfycbzKa8lz84W0q-3Nee6jJtwk_JcjIfFUco5JKH92ZHfzVlLODyuYOhVYjBBSXR_JA5gU7w/exec';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={sess:null,cat:null,ov:{tools:[],cats:[],profs:[],content:{}},tab:'dash',q:'',fc:'',fs:'all',lim:60,msg:null};
+const ERR={bad_value:'فيه قيمة مش مقبولة (رابط لازم يبدأ بـ https:// أو #/ ، والمعرّف حروف إنجليزي صغيرة وأرقام وشرطة).',users_not_configured:'مفتاح قائمة المستخدمين مش متظبط في الـ API.',accounts_script_old:'سكربت الحسابات لسه قديم. لازم تلصق النسخة الجديدة وتعمل Deploy جديد (الخطوات مع المساعد).',users_key_mismatch:'مفتاح قائمة المستخدمين مش مطابق للي في سكربت الحسابات.',accounts_error:'سكربت الحسابات رجّع خطأ.',bad_image:'الملف مش صورة مقبولة.',too_big:'الصورة أكبر من 500 KB.',media_full:'مكتبة الصور وصلت للحد (300).',unauthorized:'الجلسة انتهت أو غير مسموحة. سجّل دخول تاني.',not_admin:'الحساب ده مش مسموح له يدخل لوحة التحكم.',rate_limited:'محاولات كتير. استنى شوية وجرب تاني.',admin_not_configured:'لوحة التحكم لسه متظبطش (اسم المستخدم المسموح مش متسجل).',accounts_unreachable:'مقدرش أوصل لسيرفر الحسابات. جرب بعد شوية.',bad_credentials:'اسم المستخدم أو كلمة المرور غلط.',locked:'الحساب مقفول مؤقتًا بسبب محاولات غلط. استنى شوية.',network:'مفيش اتصال بالنت أو السيرفر مش بيرد.',url_must_be_https:'الرابط لازم يبدأ بـ https://',name_required:'الاسم مطلوب.',cat_required:'اختار التصنيف.',bad_logo:'اللوجو مش مقبول (لازم صورة صغيرة).',too_big:'الحجم كبير.',bad_id:'المعرف غير صالح (حروف إنجليزي صغيرة وأرقام وشرطة).',exists:'المعرف ده موجود قبل كده.',names_required:'الاسم العربي والإنجليزي مطلوبين.',ar_required:'الاسم العربي مطلوب.',en_required:'الاسم الإنجليزي مطلوب.',bad_image:'الصورة مش مقبولة.',server_error:'حصل خطأ في السيرفر.'};
+const em=(e)=>ERR[e]||('خطأ: '+e);
+async function api(path,method='GET',body){
+  try{const r=await fetch(API+path,{method,headers:{'Authorization':'Bearer '+(S.sess||''),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+    const j=await r.json().catch(()=>({ok:false,error:'server_error'})); if(j.error==='unauthorized'&&S.sess){logout(true);} return j;}catch{return{ok:false,error:'network'}}}
+async function acc(b){try{const r=await fetch(ACC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),redirect:'follow'});return await r.json()}catch{return{ok:false,error:'network'}}}
+const normUser=(u)=>u.normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').trim();
+async function deriveKey(pw,user){const enc=new TextEncoder();const base=await crypto.subtle.importKey('raw',enc.encode(pw.normalize('NFKC')),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:150000,salt:enc.encode('engezny.v1:'+normUser(user))},base,256);let s='';new Uint8Array(bits).forEach(b=>{s+=String.fromCharCode(b)});return btoa(s)}
+
+const IC={cm:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',prompt:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',tools:'<path d="M14.5 6.5a4 4 0 005 5L10 21a2.8 2.8 0 01-4-4z"/><path d="M14 7l3-3"/>',cats:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',profs:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',texts:'<path d="M5 6h14M12 6v13M9 19h6"/>',pages:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',design:'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3 9 9 0 00-8-11z"/>',hf:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 16h18"/>',banners:'<path d="M4 10v4h3l6 4V6L7 10zM17 9a4 4 0 010 6"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 7M22 20a6 6 0 00-4-5.6"/>',media:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',chev:'<path d="M9 6l6 6-6 6"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'};
+const ic=(n)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]||IC.box}</svg>`;
+const ld=(k,d)=>{try{const v=localStorage.getItem('eg.ui.'+k);return v==null?d:JSON.parse(v)}catch{return d}};
+const sv=(k,v)=>{try{localStorage.setItem('eg.ui.'+k,JSON.stringify(v))}catch{}};
+S.gc=ld('gc',{});S.mini=ld('mini',false);S.theme=ld('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');S.loading=false;S.dirty=false;S.tdirty=false;
+document.documentElement.dataset.theme=S.theme;
+function skel(){return '<div class="card"><div class="sk" style="height:26px;width:40%"></div><div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div></div>'}
+function emptyState(t,d){return `<div class="empty">${ic('box')}<b>${esc(t)}</b>${d?esc(d):''}</div>`}
+function go(tab,cv){if(S.tdirty&&!confirm('فيه تعديلات في النصوص ما اتحفظتش. تسيبها؟'))return;S.tab=tab;S.cv=cv||null;S.msg=null;S.lim=60;S.menu=false;render()}
+function crumbs(){const lab=(S.G||[]).flatMap(g=>g[2]).find(x=>x[0]===S.tab);const parts=[['لوحة التحكم',S.tab==='dash'?null:'dash']];if(lab&&S.tab!=='dash')parts.push([lab[1],S.tab==='cats'&&S.cv?'cats':null]);
+  if(S.tab==='cats'&&S.cv){parts.push([S.cv==='__none'?'غير مصنفة':catName(S.cv),null])}
+  return `<nav class="crumbs" aria-label="مسار التنقل">${parts.map((x,i)=>(i?'<span>/</span>':'')+(x[1]&&i<parts.length-1?`<button data-cr="${x[1]}">${esc(x[0])}</button>`:`<span class="cur">${esc(x[0])}</span>`)).join('')}</nav>`}
+document.addEventListener('click',(e)=>{const b=e.target.closest('[data-cr]');if(b){go(b.dataset.cr)}});
+function showTip(b){const t=$('#tip'),r=b.getBoundingClientRect();t.textContent=b.dataset.tip;t.style.display='block';const w=t.offsetWidth;t.style.top=(r.top+r.height/2-t.offsetHeight/2)+'px';t.style.left=Math.max(6,r.left-w-8)+'px'}
+function toast(t,undo,err){const c=$('#toasts');const d=document.createElement('div');d.className='toast'+(err?' e':'');d.innerHTML=`<span>${esc(t)}</span>${undo?'<button>تراجع</button>':''}`;c.appendChild(d);const rm=()=>d.remove();if(undo)d.querySelector('button').onclick=async()=>{rm();const r=await undo();toast(r&&r.ok?'اتعمل تراجع.':'التراجع ما نفعش.',null,!(r&&r.ok))};setTimeout(rm,undo?9000:4500)}
+function hidePop(){const p=$('#pop');if(p)p.style.display='none'}
+function showPop(html,anchor){const p=$('#pop');p.innerHTML=html;p.style.display='block';const r=anchor.getBoundingClientRect();p.style.top=(r.bottom+6)+'px';const w=p.offsetWidth;p.style.left=Math.min(Math.max(8,r.left),innerWidth-w-8)+'px'}
+document.addEventListener('click',(e)=>{if(!e.target.closest('#pop,#bell,.gs'))hidePop()});
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape')hidePop();if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&S.sess){e.preventDefault();$('#gq').focus()}});
+addEventListener('beforeunload',(e)=>{if(S.dirty||S.tdirty){e.preventDefault();e.returnValue=''}});
+$('#colb').onclick=()=>{S.mini=!S.mini;sv('mini',S.mini);render()};
+$('#thm').onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';sv('theme',S.theme);document.documentElement.dataset.theme=S.theme};
+// global search
+function gSearch(q){q=q.trim();if(!q||!S.cat)return hidePop();const tl=sfilter(mergedTools(),q,t=>t.name,t=>t.desc||'',t=>t.url||'').slice(0,5);const cl=sfilter(merged('cats'),q,r=>(r.ar||'')+' '+(r.en||''),r=>r.desc||'',r=>r.id).slice(0,4);const pl=sfilter(merged('profs'),q,r=>(r.ar||'')+' '+(r.en||''),()=>'',r=>r.id).slice(0,3);
+  const nl=sfilter((S.G||[]).flatMap(g=>g[2]).filter(x=>!x[2]),q,x=>x[1],()=>'',x=>x[0]).slice(0,3);
+  const row=(a,t,sub)=>`<button class="r" data-a="${a}"><span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t)}</b><small class="hint">${esc(sub||'')}</small></span></button>`;
+  const h=(t,l,f)=>l.length?`<h4>${t}</h4>${l.map(f).join('')}`:'';
+  const html=h('أدوات',tl,t=>row('t:'+t.id,t.name,catName(t.cat)))+h('تصنيفات',cl,r=>row('c:'+r.id,r.ar,r.en))+h('تخصصات',pl,r=>row('p:'+r.id,r.ar,r.en))+h('أقسام اللوحة',nl,x=>row('n:'+x[0],x[1],''));
+  showPop(html||emptyState('مفيش نتايج','جرب كلمة تانية أو إملاء مختلف'),$('.gs'));
+  $('#pop').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const [k,id]=[b.dataset.a.slice(0,1),b.dataset.a.slice(2)];hidePop();$('#gq').value='';
+    if(k==='t'){go('tools');toolForm(mergedTools().find(t=>String(t.id)===id))}else if(k==='c'){go('cats',id)}else if(k==='p'){go('profs');profForm(merged('profs').find(r=>r.id===id))}else go(id)})}
+$('#gq').oninput=(e)=>{clearTimeout(S.gt);S.gt=setTimeout(()=>gSearch(e.target.value),150)};
+$('#gq').onkeydown=(e)=>{if(e.key==='Enter'){const f=$('#pop button.r');if(f)f.click()}};
+// notifications
+function notes(){const n=[];if(!S.cat)return n;const un=mergedTools().filter(t=>!t._hidden&&!tValid(t).length).length;if(un)n.push({w:1,t:un+' أداة غير مصنفة',s:'مش بتظهر في الموقع لحد ما تصنفها',a:()=>go('cats','__none')});
+  const d=S.dash;if(d){const h=d.health;if(!h.d1)n.push({w:1,t:'قاعدة البيانات مش بترد',s:'',a:()=>go('dash')});if(!h.accounts.ok)n.push({w:1,t:'نظام الحسابات مش بيرد',s:'تسجيل الدخول ومزامنة الحسابات ممكن تتأثر',a:()=>go('dash')});if(d.denied_7d)n.push({w:1,t:d.denied_7d+' محاولة دخول مرفوضة آخر 7 أيام',s:'راجع السجل',a:()=>go('log')});
+    (d.last||[]).slice(0,3).forEach(x=>n.push({w:0,t:(AL[x.action]||x.action)+' · '+(x.target||''),s:new Date(x.ts).toLocaleString('ar-EG'),a:()=>go('log')}))}return n}
+function bellUpdate(){const b=$('#bell');if(!b)return;const w=S.sess?notes().filter(x=>x.w).length:0;const o=b.querySelector('b');if(o)o.remove();if(w)b.insertAdjacentHTML('beforeend',`<b>${w}</b>`)}
+$('#bell').onclick=()=>{const n=notes();showPop(n.length?`<h4>الإشعارات</h4>`+n.map((x,i)=>`<button class="r" data-n="${i}"><span style="flex:1"><b style="display:block">${x.w?'⚠ ':''}${esc(x.t)}</b><small class="hint">${esc(x.s)}</small></span></button>`).join(''):emptyState('مفيش إشعارات','كل حاجة تمام'),$('#bell'));$('#pop').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{hidePop();n[+b.dataset.n].a()})};
+async function loadDash(){const r=await api('/api/admin/dashboard');if(r&&r.ok){S.dash=r;bellUpdate()}}
+function logout(expired){S.sess=null;try{sessionStorage.removeItem('eg.admin')}catch{}S.msg=expired?{e:1,t:ERR.unauthorized}:null;render()}
+
+const TABS=['dash','tools','cats','profs','texts','log','settings','hf','design','home','banners','prompt','media','users','pages','egg','comments'];
+function hashSync(){if(!S.sess)return;const h='#/'+S.tab+(S.tab==='cats'&&S.cv?'/'+encodeURIComponent(S.cv):'');if(location.hash!==h){try{history.pushState(null,'',h)}catch(e){location.hash=h}}}
+function hashRead(){const p=(location.hash||'').replace(/^#\/?/,'').split('/');if(TABS.includes(p[0])){S.tab=p[0];S.cv=p[0]==='cats'&&p[1]?decodeURIComponent(p[1]):null;return true}return false}
+window.addEventListener('popstate',()=>{if(S.sess&&hashRead()&&!(S.tdirty&&!confirm('فيه تعديلات في النصوص ما اتحفظتش. تسيبها؟')))render()});
+function render(){const app=$('#app');hashSync();$('#hdr').hidden=!S.sess;S.tdirty=false;hidePop();
+  if(!S.sess){app.innerHTML=`<div class="card login"><h2 style="margin-top:0">تسجيل الدخول</h2><p class="hint">ادخل بنفس حسابك على إنجزني. الحساب المسموح له بس هو اللي يقدر يدخل.</p>${S.msg?`<div class="msg ${S.msg.e?'e':'o'}">${esc(S.msg.t)}</div>`:''}<form id="lf"><label class="f" for="u">اسم المستخدم</label><input id="u" type="text" autocomplete="username" autocapitalize="none" required><label class="f" for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" required><div style="margin-top:16px"><button class="btn pri" style="width:100%" id="lb">دخول</button></div></form></div>`;
+    $('#lf').onsubmit=login;return}
+  const G=[['main','الرئيسية',[['dash','لوحة المعلومات',0,'dash']]],['content','المحتوى',[['tools','الأدوات والخدمات',0,'tools'],['cats','التصنيفات',0,'cats'],['profs','التخصصات',0,'profs'],['texts','النصوص والصور',0,'texts']]],['site','الموقع',[['pages','صفحات الموقع',0,'pages'],['home','الصفحة الرئيسية',0,'home'],['design','التصميم والهوية',0,'design'],['hf','الهيدر والفوتر',0,'hf'],['banners','البنرات والإعلانات',0,'banners'],['prompt','أداة برومبت',0,'prompt'],['egg','الإيستر إيج',0,'prompt'],['comments','إدارة التعليقات',0,'cm'],['settings','الإعدادات العامة وSEO',0,'settings']]],['sys','النظام',[['users','المستخدمين والصلاحيات',0,'users'],['media','مكتبة الوسائط',0,'media'],['log','سجل الأنشطة',0,'log']]]];
+  S.G=G;
+  const nav=G.map(([g,gl,it])=>`<button class="gh${S.gc[g]?' c':''}" data-g="${g}" aria-expanded="${!S.gc[g]}"><span>${gl}</span>${ic('chev')}</button>${S.gc[g]?'':it.map(([k,l,st,i])=>`<button data-t="${k}" data-tip="${l}" ${S.tab===k?'aria-current="page"':''} ${st?'disabled':''}>${ic(i)}<span class="lbl">${l}</span>${k==='comments'&&S.cpend?`<span class="badge n" style="margin-inline-start:auto">${S.cpend}</span>`:''}${st?`<span class="soon">مرحلة ${st}</span>`:''}</button>`).join('')}`).join('');
+  const logo=(S.ov.content&&S.ov.content.logo)||'favicon.svg';
+  app.innerHTML=`<div class="shell${S.mini?' mini':''}"><nav class="side${S.menu?' open':''}" aria-label="الأقسام"><div class="brand"><img alt="" src="${esc(logo)}"><b>إنجزني</b></div><div class="nv">${nav}</div><div class="me"><small>${esc(S.who||'')}</small><button id="lo" data-tip="تسجيل خروج">${ic('out')}<span class="lbl">تسجيل خروج</span></button></div></nav><main>${crumbs()}${S.msg?`<div class="msg ${S.msg.e?'e':'o'}">${esc(S.msg.t)}</div>`:''}<div id="pane">${S.loading?skel():''}</div></main></div>`;
+  app.querySelectorAll('[data-t]:not([disabled])').forEach(b=>b.onclick=()=>go(b.dataset.t));
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.gc[b.dataset.g]=!S.gc[b.dataset.g];sv('gc',S.gc);render()});
+  $('#lo').onclick=()=>logout(false);
+  app.querySelectorAll('.side [data-tip]').forEach(b=>{b.onmouseenter=()=>{if(S.mini&&innerWidth>820)showTip(b)};b.onmouseleave=()=>$('#tip').style.display='none';b.onfocus=b.onmouseenter;b.onblur=b.onmouseleave});
+  bellUpdate();
+  if(S.loading)return;
+  ({dash:vDash,tools:vTools,cats:vCats,profs:vProfs,texts:vTexts,log:vLog,settings:vSettings,hf:vHF,design:vDesign,home:vHome,banners:vBanner,prompt:vPrompt,media:vMedia,users:vUsers,pages:vPages,egg:vEgg,comments:vComments})[S.tab]();
+  if(S.tab==='texts')$('#pane').addEventListener('input',()=>{S.tdirty=true})}
+$('#menu').onclick=()=>{S.menu=!S.menu;const n=document.querySelector('.side');if(n)n.classList.toggle('open',S.menu)};
+const AL={comment:'تعليق',create:'إضافة',edit:'تعديل',hide:'إخفاء',show:'إظهار',restore:'رجوع للأصل',delete:'حذف',content:'تعديل نص/صورة'};
+async function vDash(){$('#pane').innerHTML=skel();const r=await api('/api/admin/dashboard');if(!r.ok){$('#pane').innerHTML=`<div class="msg e">${esc(em(r.error))}</div>`;return}
+  S.dash=r;S.cpend=(r.counts&&r.counts.comments_pending)||0;bellUpdate();const c=r.counts,h=r.health,st=[...r.stats].reverse(),mx=Math.max(1,...st.map(x=>x.hits)),tot=S.cat?S.cat.tools.length+(c.tools_added||0):0;
+  const hs=(ok,t)=>`<div><span class="dot ${ok?'':'x'}"></span>${t}</div>`;
+  $('#pane').innerHTML=`<div class="grid"><div class="stat"><b>${tot}</b><small>أداة في الموقع (الأصلي + المضاف)</small></div><div class="stat"><b>${c.tools_added}</b><small>أدوات أضفتها</small></div><div class="stat"><b>${c.tools_hidden}</b><small>أدوات مخفية</small></div><div class="stat"><b>${c.cats_added+c.profs_added}</b><small>تصنيفات وتخصصات جديدة</small></div><div class="stat"><b>${c.comments_pending||0}</b><small>تعليقات جديدة للمراجعة</small></div><div class="stat"><b>${(S.ov.content?Object.keys(S.ov.content).length:0)}</b><small>نصوص/صور معدّلة</small></div></div>
+  <div class="card"><h2 style="margin-top:0">حالة الخدمات</h2>${hs(h.api,'واجهة الإدارة (Worker): شغالة')}${hs(h.d1,'قاعدة البيانات D1: شغالة ('+h.d1ms+' ms)')}${hs(h.accounts.ok,'نظام الحسابات (Google Apps Script): '+(h.accounts.ok?'بيرد ('+h.accounts.ms+' ms)':'مش بيرد'))}${hs(h.ai,'الذكاء الاصطناعي لجمل إنجزني: متوصل')}${r.denied_7d?`<div class="msg e">فيه ${r.denied_7d} محاولة دخول مرفوضة لحساب غير الأدمن آخر 7 أيام (راجع السجل).</div>`:'<p class="hint">مفيش محاولات دخول مرفوضة آخر 7 أيام.</p>'}</div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">زيارات الموقع</h2><div class="grid" id="vis">${[['اليوم',r.visits.today],['الشهر ده',r.visits.month],['السنة دي',r.visits.year],['الإجمالي',r.visits.total]].map(([t,n])=>`<div class="stat"><b>${n}</b><small>${t}</small></div>`).join('')}</div>${st.length?`<p class="hint">آخر ${st.length} يوم (كل عمود يوم). الزيارة = جلسة متصفح واحدة، مش شخص بعينه. العدّاد اشتغل ${esc(r.stats_since||'')} ومفيش بيانات قبل كده. اليوم بتوقيت القاهرة.</p><div class="bars">${st.map(x=>`<i title="${esc(x.day)}: ${x.hits}" style="height:${Math.round(x.hits/mx*100)}%"></i>`).join('')}</div><p class="hint">آخر يوم مسجّل: ${st[st.length-1].day} = ${st[st.length-1].hits}</p>`:'<p class="hint">العدّاد لسه ما سجلش زيارات. أول زيارة بعد النشر هتظهر هنا.</p>'}${r.visits.months.length?`<details style="margin-top:8px"><summary>الشهور والسنين</summary><div class="list" style="margin-top:8px">${r.visits.months.map(m=>`<div class="item" style="cursor:default"><span class="t"><b dir="ltr" style="text-align:right">${esc(m.m)}</b></span><span class="badge">${m.n}</span></div>`).join('')}${r.visits.years.map(y=>`<div class="item" style="cursor:default"><span class="t"><b dir="ltr" style="text-align:right">سنة ${esc(y.y)}</b></span><span class="badge">${y.n}</span></div>`).join('')}</div></details>`:''}<p class="hint">العدّاد بيسجّل رقم واحد في اليوم بس: من غير كوكيز ولا سجل زوار بيعرّف حد ولا أداة تحليل خارجية. الـ IP بيتعالج لحظيًا بس لمنع التكرار الزايد (حد أقصى للطلبات)، وبيتخزن مجزّأ (hash) بملح سري من غير ما يتربط بأي زيارة، وبيتمسح خلال يوم. مش بنحتفظ بأي IP خام.</p></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">آخر التعديلات</h2><div class="list">${r.last.length?r.last.map(x=>`<div class="item" style="cursor:default"><span class="t"><b>${AL[x.action]||esc(x.action)} · ${esc(x.target||'')}</b><small>${new Date(x.ts).toLocaleString('ar-EG')}</small></span></div>`).join(''):'<p class="hint">لا يوجد.</p>'}</div></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">اختصارات</h2><div class="row"><button class="btn pri" data-go="tools">+ أداة</button><button class="btn" data-go="texts">النصوص والصور</button><button class="btn" data-go="cats">التصنيفات</button><button class="btn" data-go="log">السجل</button><a class="btn" href="https://engezny.pages.dev" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">فتح الموقع</a></div></div>`;
+  $('#pane').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.go;render();if(b.dataset.go==='tools')setTimeout(()=>{const a=$('#add');a&&a.click()},0)})}
+
+async function login(e){e.preventDefault();const u=$('#u').value.trim(),p=$('#p').value;const b=$('#lb');b.disabled=true;b.textContent='جاري التحقق…';S.msg=null;
+  const key=await deriveKey(p,u);const r=await acc({action:'login',username:u,key,remember:false,device:{type:'Desktop',os:'',browser:'لوحة التحكم'}});
+  if(!r.ok||!r.token){S.msg={e:1,t:em(r.error)};return render()}
+  const s=await fetch(API+'/api/admin/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:r.token})}).then(x=>x.json()).catch(()=>({ok:false,error:'network'}));
+  acc({action:'logout',token:r.token});
+  if(!s.ok){S.msg={e:1,t:em(s.error)};return render()}
+  S.sess=s.session;S.who=s.display||u;try{sessionStorage.setItem('eg.admin',JSON.stringify({sess:s.session,who:S.who,exp:s.exp}))}catch{}
+  S.loading=true;render();await loadAll();S.loading=false;loadDash();render()}
+
+async function loadAll(){const [c,o]=await Promise.all([S.cat?Promise.resolve(S.cat):fetch('catalog.json').then(r=>r.json()),api('/api/admin/all')]);S.cat=c;if(o.ok){S.ov=o}else if(o.error!=='unauthorized'){S.msg={e:1,t:em(o.error)}}}
+const ovRow=(k,id)=>(S.ov[k]||[]).find(r=>String(r.id)===String(id));
+const catName=(id)=>{const o=ovRow('cats',id);const b=S.cat.cats.find(c=>c.id===id);return (o&&o.ar)||(b&&b.ar)||id};
+function allCats(){const out=[];for(const c of S.cat.cats){const o=ovRow('cats',c.id);if(o&&o.hidden)continue;out.push({id:c.id,ar:(o&&o.ar)||c.ar})}for(const o of S.ov.cats){if(!o.builtin&&!o.hidden)out.push({id:o.id,ar:o.ar})}return out}
+function allProfs(){const out=[];for(const p of S.cat.profs){const o=ovRow('profs',p.id);if(o&&o.hidden)continue;out.push({id:p.id,ar:(o&&o.ar)||p.ar})}for(const o of S.ov.profs){if(!o.builtin&&!o.hidden)out.push({id:o.id,ar:o.ar})}return out}
+function mergedTools(){const list=[];for(const t of S.cat.tools){const o=ovRow('tools',t.id);const m={...t,...(o||{}),id:t.id};delete m.hidden;m._hidden=!!(o&&o.hidden);m._edited=!!(o&&Object.keys(o).some(k=>!['id','hidden','builtin'].includes(k)));m._built=true;list.push(m)}
+  for(const o of S.ov.tools){if(!o.builtin)list.push({...o,cats:o.cats||[o.cat],_hidden:!!o.hidden,_new:true,_built:false})}return list}
+const price=(t)=>t.paid?'مدفوع':t.free?'مجاني':'جزئي/محدود';
+
+function vTools(){const all=mergedTools();const q=S.q.trim().toLowerCase();
+  let l=all.filter(t=>(!S.fc||t.cat===S.fc||(t.cats||[]).includes(S.fc))&&(S.fs==='all'||(S.fs==='hidden'&&t._hidden)||(S.fs==='edited'&&t._edited)||(S.fs==='new'&&t._new)));
+  l=sfilter(l,S.q,t=>t.name,t=>t.desc||'',t=>t.url||'');
+  $('#pane').innerHTML=`<div class="card"><div class="row"><input id="q" type="search" placeholder="دوّر على أداة…" value="${esc(S.q)}" style="flex:1;min-width:180px"><button class="btn pri" id="add">+ أداة جديدة</button></div>
+  <div class="row" style="margin-top:10px"><select id="fc" style="flex:1"><option value="">كل التصنيفات</option>${allCats().map(c=>`<option value="${esc(c.id)}" ${S.fc===c.id?'selected':''}>${esc(c.ar)}</option>`).join('')}</select><select id="fs" style="flex:1">${[['all','الكل'],['edited','اللي اتعدلت'],['hidden','المخفية'],['new','اللي أضفتها']].map(([v,t])=>`<option value="${v}" ${S.fs===v?'selected':''}>${t}</option>`).join('')}</select></div>
+  <p class="hint">${l.length} أداة ${S.ov.tools.length?'· فيه '+S.ov.tools.length+' تعديل محفوظ':''}</p>
+  <div class="list">${l.length?'':emptyState('مفيش أدوات مطابقة','جرب كلمة تانية أو شيل الفلتر')}${l.slice(0,S.lim).map(t=>`<button class="item" data-id="${t.id}">${t.logo?`<img class="logo" alt="" src="${esc(t.logo)}">`:''}<span class="t"><b>${esc(t.name)}</b><small>${esc(catName(t.cat))} · ${price(t)}</small></span>${t._hidden?'<span class="badge h">مخفية</span>':''}${t._new?'<span class="badge n">جديدة</span>':t._edited?'<span class="badge">معدّلة</span>':''}</button>`).join('')}</div>${l.length>S.lim?`<div style="margin-top:12px"><button class="btn" id="more">عرض المزيد (${l.length-S.lim})</button></div>`:''}</div>`;
+  $('#q').oninput=(e)=>{S.q=e.target.value;S.lim=60;clearTimeout(S.qt);S.qt=setTimeout(()=>{vTools();const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+  $('#fc').onchange=(e)=>{S.fc=e.target.value;S.lim=60;vTools()};$('#fs').onchange=(e)=>{S.fs=e.target.value;S.lim=60;vTools()};
+  $('#add').onclick=()=>toolForm(null);if($('#more'))$('#more').onclick=()=>{S.lim+=60;vTools()};
+  $('#pane').querySelectorAll('.item').forEach(b=>b.onclick=()=>toolForm(all.find(t=>String(t.id)===b.dataset.id)))}
+
+function chips(name,items,sel){return `<div class="chk" data-n="${name}">${items.map(i=>`<label><input type="checkbox" value="${esc(i.id)}" ${sel.includes(i.id)?'checked':''}><span>${esc(i.ar)}</span></label>`).join('')}</div>`}
+const vals=(n)=>[...document.querySelectorAll(`[data-n="${n}"] input:checked`)].map(i=>i.value);
+function openDlg(html){$('#dlgin').innerHTML=html;S.dirty=false;const d=$('#dlg');if(!d.open)d.showModal();return d}
+function closeDlg(){S.dirty=false;$('#dlg').close()}
+function askClose(){if(S.dirty&&!confirm('فيه تعديلات ما اتحفظتش. تقفل من غير حفظ؟'))return;closeDlg()}
+$('#dlgin').addEventListener('input',()=>{S.dirty=true});$('#dlgin').addEventListener('change',()=>{S.dirty=true});
+$('#dlg').addEventListener('cancel',(e)=>{if(S.dirty&&!confirm('فيه تعديلات ما اتحفظتش. تقفل من غير حفظ؟'))e.preventDefault();else S.dirty=false});
+$('#dlg').addEventListener('mousedown',(e)=>{if(e.target===$('#dlg')){S._bd=true}else S._bd=false});$('#dlg').addEventListener('click',(e)=>{if(e.target===$('#dlg')&&S._bd)askClose()});
+function imgToData(file,max,q=.82){return new Promise((res,rej)=>{const im=new Image();const u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',q);res(d)};im.onerror=()=>rej();im.src=u})}
+
+function toolForm(t,tpl){const isNew=!t;t=t||tpl||{name:'',url:'https://',desc:'',cat:allCats()[0].id,cats:[],free:true,paid:false,profs:[],logo:''};let logo=t.logo||'';
+  const pr=t.paid?'paid':t.free?'free':'limited';
+  const d=openDlg(`<h2>${isNew?'أداة جديدة':'تعديل: '+esc(t.name)}</h2><p class="hint">${isNew?'الأداة هتظهر في الموقع بعد الحفظ بثواني.':t._built?'أداة أصلية. التعديل بيتحفظ فوقها ومتقدر ترجّعها للأصل في أي وقت.':'أداة أضفتها أنت.'}</p><div id="dm"></div>
+  <label class="f" for="f_name">الاسم</label><input id="f_name" type="text" maxlength="80" value="${esc(t.name)}">
+  <label class="f" for="f_url">الرابط (https)</label><input id="f_url" type="url" dir="ltr" value="${esc(t.url)}">
+  <label class="f" for="f_desc">الوصف</label><textarea id="f_desc" maxlength="700">${esc(t.desc)}</textarea>
+  <label class="f" for="f_cat">التصنيف الأساسي</label><select id="f_cat">${allCats().map(c=>`<option value="${esc(c.id)}" ${t.cat===c.id?'selected':''}>${esc(c.ar)}</option>`).join('')}</select>
+  <label class="f">تصنيفات إضافية</label>${chips('cats',allCats(),t.cats||[])}
+  <label class="f" for="f_price">السعر</label><select id="f_price"><option value="free" ${pr==='free'?'selected':''}>مجاني (الصفحة بتقول مجاني)</option><option value="limited" ${pr==='limited'?'selected':''}>مجاني جزئيًا / بحدود</option><option value="paid" ${pr==='paid'?'selected':''}>مدفوع (أو تجربة)</option></select><p class="hint">قاعدة الموقع: متحطش "مجاني" إلا لو الصفحة نفسها بتقول كده. التجربة تعتبر مدفوع.</p>
+  <label class="f">التخصصات المناسبة</label>${chips('profs',allProfs(),t.profs||[])}
+  <label class="f">اللوجو (اختياري، لو فاضي بيتجاب تلقائيًا)</label><div class="row"><img id="lp" class="logo" alt="" ${logo?`src="${esc(logo)}"`:'hidden'}><input id="lf2" type="file" accept="image/*" style="flex:1"><button class="btn" id="lc" type="button">مسح</button></div>
+  <div class="sticky row"><button class="btn pri" id="sv">حفظ</button><button class="btn" id="cl">إلغاء</button><span style="flex:1"></span>
+  ${!isNew&&t._built?`<button class="btn" id="hd">${t._hidden?'إظهار':'إخفاء'}</button><button class="btn bad" id="rs">رجوع للأصل</button>`:''}${!isNew?'<button class="btn" id="cp" type="button">نسخ كأداة جديدة</button>':''}${!isNew&&!t._built?'<button class="btn bad" id="dl">حذف نهائي</button>':''}</div>`);
+  if($('#cp'))$('#cp').onclick=()=>{const c={name:$('#f_name').value+' (نسخة)',url:$('#f_url').value,desc:$('#f_desc').value,cat:$('#f_cat').value,cats:vals('cats').filter(x=>x!==$('#f_cat').value),profs:vals('profs'),free:$('#f_price').value==='free',paid:$('#f_price').value==='paid',logo};closeDlg();toolForm(null,c)};
+  const msg=(x,e=1)=>{$('#dm').innerHTML=`<div class="msg ${e?'e':'o'}">${esc(x)}</div>`;};
+  $('#cl').onclick=askClose;
+  $('#lf2').onchange=async(e)=>{const f=e.target.files[0];if(!f)return;try{logo=await imgToData(f,128);$('#lp').src=logo;$('#lp').hidden=false}catch{msg('مقدرتش أقرأ الصورة')}};
+  $('#lc').onclick=()=>{logo='';$('#lp').hidden=true};
+  mediaSel($('#lf2'),(u)=>{logo=u;$('#lp').src=u;$('#lp').hidden=false});
+  const done=async(r,ok)=>{if(!r.ok)return msg(em(r.error));closeDlg();await loadAll();S.msg={t:ok};render()};
+  $('#sv').onclick=async()=>{const p=$('#f_price').value;const body={name:$('#f_name').value,url:$('#f_url').value,desc:$('#f_desc').value,cat:$('#f_cat').value,cats:vals('cats').filter(c=>c!==$('#f_cat').value),profs:vals('profs'),free:p==='free',paid:p==='paid',logo};
+    $('#sv').disabled=true;const r=isNew?await api('/api/admin/tools','POST',body):await api('/api/admin/tools/'+t.id,'PUT',body);$('#sv').disabled=false;await done(r,'اتحفظ. التغيير هيظهر في الموقع خلال حوالي 30 ثانية.')};
+  if($('#hd'))$('#hd').onclick=async()=>done(await api('/api/admin/tools/'+t.id+'/'+(t._hidden?'show':'hide'),'POST'),t._hidden?'الأداة ظهرت تاني.':'الأداة اتخفت من الموقع (متقدر تظهرها تاني).');
+  if($('#rs'))$('#rs').onclick=async()=>{if(confirm('ترجّع الأداة دي لشكلها الأصلي وتلغي كل تعديلاتك عليها؟'))done(await api('/api/admin/tools/'+t.id,'DELETE'),'اتعملها رجوع للأصل.')};
+  if($('#dl'))$('#dl').onclick=async()=>{if(confirm('حذف نهائي للأداة دي؟ مفيش رجوع.'))done(await api('/api/admin/tools/'+t.id,'DELETE'),'اتحذفت.')}}
+
+function simpleList(kind,rows,builtList,label){ // categories / professions
+  return rows.map(r=>`<button class="item" data-id="${esc(r.id)}"><span class="t"><b>${esc(r.ar)}</b><small>${esc(r.en)} · ${esc(r.id)}</small></span>${r._hidden?'<span class="badge h">مخفي</span>':''}${r._new?'<span class="badge n">جديد</span>':r._edited?'<span class="badge">معدّل</span>':''}</button>`).join('')}
+function merged(kind){const out=[];for(const b of S.cat[kind]){const o=ovRow(kind,b.id);out.push({...b,...(o||{}),id:b.id,_hidden:!!(o&&o.hidden),_edited:!!(o&&Object.keys(o).some(k=>!['id','hidden','builtin'].includes(k))),_built:true})}for(const o of S.ov[kind]){if(!o.builtin)out.push({...o,_hidden:!!o.hidden,_new:true,_built:false})}return out}
+function sfilter(items,q,nameOf,descOf,kwOf){q=(q||'').trim();if(!q||!window.EGS)return items;
+  const L=items.map((it,i)=>({id:i,name:nameOf(it)||'',desc:descOf(it)||'',kw:kwOf(it)||'',cat:'',cats:[]}));const idx=EGS.prepare(L,()=>'');
+  return L.map(t=>[items[t.id],EGS.scoreTool(idx,t,q),t.id]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(x=>x[0])}
+function rowSearch(kind){const rows=merged(kind);const list=$('#pane .list');if(!list)return;
+  list.insertAdjacentHTML('beforebegin',`<input id="rq" type="search" placeholder="دوّر (عربي أو إنجليزي، حتى لو فيه غلط إملائي)…" style="margin-top:12px">`);
+  $('#rq').oninput=(e)=>{const q=e.target.value.trim();const ok=new Set(q?sfilter(rows,q,r=>(r.ar||'')+' '+(r.en||''),r=>r.desc||'',r=>r.id).map(r=>String(r.id)):rows.map(r=>String(r.id)));
+    $('#pane .list').querySelectorAll('.item[data-id]').forEach(b=>{b.style.display=ok.has(b.dataset.id)?'':'none'})}}
+const tCats=(t)=>[...new Set([t.cat,...(t.cats||[])].filter(Boolean))];
+const validIds=()=>new Set(allCats().map(c=>c.id));
+const tValid=(t)=>{const v=validIds();return tCats(t).filter(c=>v.has(c))};
+async function setTCats(t,list){const cats=list.filter(Boolean);return api('/api/admin/tools/'+t.id,'PUT',{cat:cats[0]||'',cats})}
+const ICONS_A={"ai": "M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z", "imagegen": "M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M9 9.5h.01", "imageedit": "M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 4v6 M9 14v6", "bgremove": "M12 3l9 5-9 5-9-5z M3 13l9 5 9-5", "upscale": "M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5 M9 9l6 6", "fonts": "M5 19L12 5l7 14 M8 14h8", "colors": "M12 3a9 9 0 100 18c1.4 0 2-1 2-2s-.8-1.6-.8-2.6S14 14 15.5 14H18a3 3 0 003-3c0-4-4-8-9-8z M7.5 11h.01 M9 7.5h.01 M14 7h.01", "icons": "M4 4h7v7H4z M14 14h6v6h-6z M17 4l3.5 6h-7z M7.5 14.5a3 3 0 100 .01", "mockups": "M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z M11 18h2", "stock": "M4 8h3l2-3h6l2 3h3v11H4z M12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7", "textures": "M4 4h16v16H4z M4 12h16 M12 4v16", "inspo": "M9 18h6 M10 21h4 M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z", "logo": "M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z", "video": "M4 6h11v12H4z M15 10l5-3v10l-5-3", "audio": "M4 10v4 M8 7v10 M12 4v16 M16 8v8 M20 10v4", "software": "M3 5h18v12H3z M8 21h8 M12 17v4", "plugins": "M9 3v5 M15 3v5 M6 8h12v4a6 6 0 01-12 0z M12 18v3", "three": "M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5", "templates": "M4 4h16v5H4z M4 13h7v7H4z M15 13h5v7h-5z", "learn": "M2 9l10-5 10 5-10 5z M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5", "productivity": "M4 4h16v16H4z M8 12l3 3 5-6", "print": "M7 8V3h10v5 M6 17H4v-7h16v7h-2 M7 14h10v7H7z", "paid": "M12 3v18 M16 7.5C15.5 6 14 5 12 5c-2.200 0-4 1.100-4 3 0 4.500 8 2 8 6.500 0 1.900-1.800 3-4 3-2 0-3.600-1-4-2.500"};
+const iconKey=(r)=>ICONS_A[r.icon]?r.icon:(ICONS_A[r.id]?r.id:'ai');
+const iconSvg=(k)=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS_A[k]||ICONS_A.ai}"/></svg>`;
+function catsOrdered(){const rows=merged('cats');const bi=new Map(rows.map((r,i)=>[r.id,i]));const od=(r)=>{const o=ovRow('cats',r.id);return o&&typeof o.ord==='number'&&o.ord>0?o.ord:1e6+bi.get(r.id)};return rows.slice().sort((a,b)=>od(a)-od(b))}
+async function bulkTools(items){let r={ok:true};for(let k=0;k<items.length&&r.ok;k+=250)r=await api('/api/admin/bulk','POST',{op:'tools-cats',items:items.slice(k,k+250)});return r}
+const uniq=(a)=>[...new Set(a)];
+function vCats(){
+  if(S.cv){return vCatTools(S.cv)}
+  const rows=catsOrdered();const all=mergedTools().filter(t=>!t._hidden);const un=all.filter(t=>!tValid(t).length).length;
+  const cnt={};all.forEach(t=>tValid(t).forEach(c=>cnt[c]=(cnt[c]||0)+1));
+  S.sel=new Set([...(S.sel||[])].filter(id=>rows.some(r=>r.id===id)));
+  const vis=rows.filter(r=>!r._hidden);
+  $('#pane').innerHTML=`<button class="item" id="unc" style="margin-bottom:12px;border-color:${un?'#e0a43a':'var(--line)'}"><span class="t"><b>أدوات غير مصنفة</b><small>أدوات مالهاش تصنيف شغال، مش بتظهر في الموقع لحد ما تصنفها</small></span><span class="badge ${un?'h':'n'}">${un}</span></button>
+  <div class="card"><div class="row"><span class="hint" style="flex:1">${rows.length} تصنيف. الترتيب هنا هو ترتيبهم في الموقع. الترتيب الافتراضي حسب شعبية مواقع كل تصنيف (بيانات Chrome الحقيقية CrUX وقائمة Tranco)، وتقدر تغيّره بالسحب في أي وقت وترتيبك هو اللي بيتطبق. الأدوات جوه كل تصنيف مترتبة بنفس الطريقة، وعلامة الأشهر بتثبت الأداة في ترتيب الأكثر استخدامًا. حذف أو إخفاء تصنيف مبيمسحش الأدوات أبدًا.</span><button class="btn pri" id="add">+ تصنيف جديد</button></div>
+  <div class="row" id="bb" style="margin-top:10px;gap:8px;flex-wrap:wrap" hidden><b id="bn"></b><select id="bt" style="width:auto;min-width:150px">${rows.filter(r=>!r._hidden).map(r=>`<option value="${esc(r.id)}">${esc(r.ar)}</option>`).join('')}</select><button class="btn pri" id="bm">دمج المحدد في ده</button><button class="btn bad" id="bh">إخفاء المحدد</button><button class="btn" id="bx">إلغاء التحديد</button></div>
+  <div class="list" style="margin-top:10px">${rows.map((r,i)=>`<div class="item" data-id="${esc(r.id)}" style="gap:8px"><input type="checkbox" data-sel="${esc(r.id)}" aria-label="تحديد ${esc(r.ar)}" style="width:20px;height:20px;flex:none" ${S.sel.has(r.id)?'checked':''}><span style="flex:none;display:inline-flex;color:var(--pri,#5b50d6)">${iconSvg(iconKey(r))}</span><span class="t"><b>${esc(r.ar)}</b><small dir="ltr" style="text-align:right">${esc(r.en)}${r._hidden?' · مخفي':''}</small></span><span class="badge">${cnt[r.id]||0} أداة</span><button class="btn" data-mv="-1" aria-label="فوق" ${i===0||r._hidden?'disabled':''}>↑</button><button class="btn" data-mv="1" aria-label="تحت" ${i===rows.length-1||r._hidden?'disabled':''}>↓</button></div>`).join('')}</div></div>`;
+  const bar=()=>{const n=S.sel.size;$('#bb').hidden=!n;$('#bn').textContent=n+' محدد'};bar();
+  $('#add').onclick=()=>catForm(null);$('#unc').onclick=()=>{S.cv='__none';S.cq='';vCats()};
+  const pane=$('#pane');
+  pane.querySelectorAll('.list .item').forEach(b=>b.onclick=(e)=>{if(e.target.closest('button,input'))return;S.cv=b.dataset.id;S.cq='';vCats()});
+  pane.querySelectorAll('[data-sel]').forEach(c=>c.onchange=()=>{c.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel);bar()});
+  pane.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async(e)=>{e.stopPropagation();const id=b.closest('.item').dataset.id;const ids=vis.map(r=>r.id);const k=ids.indexOf(id),d=+b.dataset.mv;if(k<0||k+d<0||k+d>=ids.length)return;const was=ids.slice();[ids[k],ids[k+d]]=[ids[k+d],ids[k]];pane.querySelectorAll('[data-mv]').forEach(x=>x.disabled=true);
+    const r=await api('/api/admin/bulk','POST',{op:'cats-order',ids,was});if(!r.ok){toast(em(r.error),null,true);vCats();return}await loadAll();vCats();toast('اتغير الترتيب.',async()=>{const u=await api('/api/admin/bulk','POST',{op:'cats-order',ids:was});await loadAll();vCats();return u})});
+  $('#bx').onclick=()=>{S.sel=new Set();vCats()};
+  const toolsOf=(ids)=>all.filter(t=>tValid(t).some(c=>ids.has(c)));
+  $('#bm').onclick=async()=>{const to=$('#bt').value;const src=new Set([...S.sel].filter(x=>x!==to));if(!src.size){toast('اختار تصنيف تاني غير الوجهة.',null,true);return}
+    const ts=toolsOf(src);const names=[...src].map(catName).join('، ');
+    if(!confirm('هتدمج ('+names+') في ('+catName(to)+').\nهتتنقل '+ts.length+' أداة، والتصنيفات المدموجة هتتخفي (مش بتتمسح وتقدر ترجعها). الأدوات مش هتتمسح. متأكد؟'))return;
+    const items=ts.map(t=>{const was=tValid(t);return{id:t.id,was,cats:uniq([...was.filter(c=>!src.has(c)),to])}});
+    let r=await bulkTools(items);if(r.ok)for(const id of src){const h=await api('/api/admin/cats/'+id+'/hide','POST');if(!h.ok){r=h;break}}
+    if(!r.ok){toast(em(r.error),null,true);await loadAll();vCats();return}
+    S.sel=new Set();await loadAll();vCats();toast('اتدمج: '+ts.length+' أداة اتنقلت.',async()=>{for(const id of src)await api('/api/admin/cats/'+id+'/show','POST');const u=await bulkTools(items.map(x=>({id:x.id,cats:x.was,was:x.cats})));await loadAll();vCats();return u})};
+  $('#bh').onclick=async()=>{const src=new Set([...S.sel]);const only=all.filter(t=>{const v=tValid(t);return v.length&&v.every(c=>src.has(c))});
+    if(!confirm('هتخفي '+src.size+' تصنيف. '+only.length+' أداة مالهاش تصنيف تاني هتختفي من الموقع لحد ما تصنفها (الأدوات نفسها مش بتتمسح). تقدر ترجع التصنيفات. متأكد؟'))return;
+    for(const id of src){const h=await api('/api/admin/cats/'+id+'/hide','POST');if(!h.ok){toast(em(h.error),null,true);break}}
+    S.sel=new Set();await loadAll();vCats();toast('اتخفت التصنيفات.',async()=>{for(const id of src)await api('/api/admin/cats/'+id+'/show','POST');await loadAll();vCats();return{ok:true}})};
+  rowSearch('cats')}
+function safeDeleteCat(r){const all=mergedTools().filter(t=>!t._hidden);const ts=all.filter(t=>tValid(t).includes(r.id));const only=ts.filter(t=>tValid(t).length===1);const cl=allCats().filter(c=>c.id!==r.id);
+  openDlg(`<h2>حذف آمن: ${esc(r.ar)}</h2><div id="dm"></div><p class="hint">التصنيف ده فيه ${ts.length} أداة (${only.length} منهم مالهم تصنيف تاني). الأدوات مش بتتمسح أبدًا. التصنيف بيتخفي وتقدر ترجعه بعدين.</p><label class="f" for="sd_to">انقل الأدوات إلى</label><select id="sd_to"><option value="">سيبها غير مصنفة (مش هتظهر في الموقع لحد ما تصنفها)</option>${cl.map(c=>`<option value="${esc(c.id)}">${esc(c.ar)}</option>`).join('')}</select><div class="sticky row"><button class="btn bad" id="sd_go">نفّذ الحذف الآمن</button><button class="btn" id="cl">إلغاء</button></div>`);
+  $('#cl').onclick=closeDlg;
+  $('#sd_go').onclick=async()=>{const to=$('#sd_to').value;const items=ts.map(t=>{const was=tValid(t);return{id:t.id,was,cats:uniq([...was.filter(c=>c!==r.id),...(to?[to]:[])])}});
+    $('#sd_go').disabled=true;let x=items.length?await bulkTools(items):{ok:true};if(x.ok)x=await api('/api/admin/cats/'+r.id+'/hide','POST');
+    if(!x.ok){$('#dm').innerHTML='<div class="msg e">'+esc(em(x.error))+'</div>';$('#sd_go').disabled=false;return}
+    closeDlg();await loadAll();S.cv=null;render();toast('اتحذف بأمان. '+ts.length+' أداة '+(to?'اتنقلت لـ '+catName(to):'بقت غير مصنفة')+'.',async()=>{await api('/api/admin/cats/'+r.id+'/show','POST');const u=items.length?await bulkTools(items.map(i=>({id:i.id,cats:i.was,was:i.cats}))):{ok:true};await loadAll();render();return u})}}
+async function vCatTools(id){
+  const none=id==='__none';const rows=merged('cats');const row=none?null:rows.find(r=>r.id===id);
+  const all=mergedTools().filter(t=>!t._hidden);const cl=allCats();
+  const inCat=none?all.filter(t=>!tValid(t).length):all.filter(t=>tValid(t).includes(id));
+  const q=(S.cq||'').trim().toLowerCase();
+  const cand=none?[]:sfilter(all.filter(t=>!tValid(t).includes(id)),S.cq||'',t=>t.name,t=>t.desc||'',t=>t.url||'').slice(0,30);
+  const title=none?'أدوات غير مصنفة':(row?row.ar:id);
+  $('#pane').innerHTML=`<div class="card"><div class="row"><button class="btn" id="bk">→ رجوع للتصنيفات</button><h2 style="margin:0;flex:1">${esc(title)} <span class="badge">${inCat.length}</span></h2>${none?'':'<button class="btn" id="ed">تعديل التصنيف</button>'}</div>
+  <div class="row" id="tb" hidden style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><b id="tn"></b><select id="tt" style="width:auto;min-width:150px">${cl.filter(c=>c.id!==id).map(c=>`<option value="${esc(c.id)}">${esc(c.ar)}</option>`).join('')}</select><button class="btn pri" id="tmv">نقل المحدد</button><button class="btn" id="tad">إضافة المحدد</button>${none?'':'<button class="btn bad" id="trm">شيل المحدد من هنا</button>'}<button class="btn" id="tall">تحديد الكل</button><button class="btn" id="tx">إلغاء</button></div><p class="hint">${none?'اختار تصنيف لكل أداة وادوس "صنّف". الأداة بتظهر في الموقع بعد ما تتصنف.':'شيل أداة من التصنيف ده (لو ده تصنيفها الوحيد بتتحول لغير مصنفة)، أو ضيف أدوات من تحت.'}</p><div id="cm"></div>
+  <div class="list">${inCat.length?inCat.map(t=>`<div class="item" style="cursor:default" data-id="${t.id}"><input type="checkbox" data-bs="${t.id}" aria-label="تحديد ${esc(t.name)}" style="width:20px;height:20px;flex:none"><span class="t"><b>${esc(t.name)}</b><small>${esc(t.url)}</small></span>${none?`<select data-sel="${t.id}" style="width:auto;min-width:130px">${cl.map(c=>`<option value="${esc(c.id)}">${esc(c.ar)}</option>`).join('')}</select><button class="btn pri" data-set="${t.id}">صنّف</button>`:`<button class="btn bad" data-rm="${t.id}">شيل</button>`}</div>`).join(''):'<p class="hint">'+(none?'مفيش أدوات غير مصنفة. كله متصنف.':'التصنيف ده فاضي.')+'</p>'}</div></div>
+  ${none?'':`<div class="card" style="margin-top:14px"><h2 style="margin-top:0">ضيف أدوات لـ ${esc(title)}</h2><input id="cqi" type="search" placeholder="دوّر على أداة…" value="${esc(S.cq||'')}"><div class="list">${cand.map(t=>`<div class="item" style="cursor:default"><span class="t"><b>${esc(t.name)}</b><small>${esc(tValid(t).map(catName).join('، ')||'غير مصنفة')}</small></span><button class="btn pri" data-add="${t.id}">+ ضيف</button></div>`).join('')||'<p class="hint">مفيش نتايج.</p>'}</div></div>`}`;
+  const byId=(x)=>all.find(t=>String(t.id)===String(x));
+  const bsel=()=>[...$('#pane').querySelectorAll('[data-bs]:checked')].map(c=>byId(c.dataset.bs)).filter(Boolean);
+  const btn=()=>{const n=bsel().length;$('#tb').hidden=!n;$('#tn').textContent=n+' محدد'};
+  $('#pane').querySelectorAll('[data-bs]').forEach(c=>c.onchange=btn);
+  if($('#tall'))$('#tall').onclick=()=>{$('#pane').querySelectorAll('[data-bs]').forEach(c=>c.checked=true);btn()};
+  if($('#tx'))$('#tx').onclick=()=>{$('#pane').querySelectorAll('[data-bs]').forEach(c=>c.checked=false);btn()};
+  const bulk=async(label,fn,ok)=>{const ts=bsel();if(!ts.length)return;if(!confirm(label+' ('+ts.length+' أداة). متأكد؟ الأدوات نفسها مش بتتمسح.'))return;
+    const items=ts.map(t=>{const was=tValid(t);return{id:t.id,was,cats:fn(was)}});const r=await bulkTools(items);if(!r.ok){toast(em(r.error),null,true);return}
+    await loadAll();vCats();bellUpdate();toast(ok+' ('+ts.length+')',async()=>{const u=await bulkTools(items.map(i=>({id:i.id,cats:i.was,was:i.cats})));await loadAll();vCats();return u})};
+  if($('#tmv'))$('#tmv').onclick=()=>{const to=$('#tt').value;if(!to)return;bulk('نقل لـ '+catName(to),w=>uniq([...w.filter(c=>c!==id),to]),'اتنقلت')};
+  if($('#tad'))$('#tad').onclick=()=>{const to=$('#tt').value;if(!to)return;bulk('إضافة لـ '+catName(to),w=>uniq([...w,to]),'اتضافت')};
+  if($('#trm'))$('#trm').onclick=()=>bulk('شيل من '+catName(id),w=>w.filter(c=>c!==id),'اتشالت');
+  const done=async(r,ok,undo)=>{if(!r.ok){toast(em(r.error),null,true);return}await loadAll();vCats();bellUpdate();toast(ok,undo)};
+  const undoOf=(t)=>{const c=t.cat,cs=(t.cats||[]).slice();return async()=>{const r=await api('/api/admin/tools/'+t.id,'PUT',{cat:c||'',cats:cs});await loadAll();vCats();return r}};
+  $('#bk').onclick=()=>{S.cv=null;vCats()};if($('#ed'))$('#ed').onclick=()=>catForm(row);
+  $('#pane').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const t=byId(b.dataset.rm);b.disabled=true;const u=undoOf(t);await done(await setTCats(t,tValid(t).filter(c=>c!==id)),'اتشالت من التصنيف.',u)});
+  $('#pane').querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{const t=byId(b.dataset.add);b.disabled=true;const u=undoOf(t);await done(await setTCats(t,[...tValid(t),id]),'اتضافت للتصنيف.',u)});
+  $('#pane').querySelectorAll('[data-set]').forEach(b=>b.onclick=async()=>{const t=byId(b.dataset.set);const c=$('[data-sel="'+t.id+'"]').value;b.disabled=true;const u=undoOf(t);await done(await setTCats(t,[c]),'اتصنفت.',u)});
+  const qi=$('#cqi');if(qi)qi.oninput=(e)=>{S.cq=e.target.value;clearTimeout(S.qt);S.qt=setTimeout(()=>{vCatTools(id);const i=$('#cqi');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)}}
+function vProfs(){vProfs0();rowSearch('profs')}
+function entityForm(kind,r,fields){const isNew=!r;r=r||{id:'',ar:'',en:'',desc:'',hue:0,cats:[],group:''};const label=kind==='cats'?'تصنيف':'تخصص';
+  openDlg(`<h2>${isNew?label+' جديد':'تعديل: '+esc(r.ar)}</h2><div id="dm"></div>${isNew?`<label class="f" for="e_id">المعرف (إنجليزي صغير، مش بيتغير)</label><input id="e_id" type="text" dir="ltr" maxlength="40" placeholder="مثال: thumbnails2">`:''}
+  <label class="f" for="e_ar">الاسم بالعربي</label><input id="e_ar" type="text" maxlength="80" value="${esc(r.ar)}"><label class="f" for="e_en">الاسم بالإنجليزي</label><input id="e_en" type="text" dir="ltr" maxlength="80" value="${esc(r.en)}">${fields(r)}
+  <div class="sticky row"><button class="btn pri" id="sv">حفظ</button><button class="btn" id="cl">إلغاء</button><span style="flex:1"></span>${!isNew?`<button class="btn" id="hd">${r._hidden?'إظهار':'إخفاء'}</button>${r._built?'<button class="btn bad" id="rs">رجوع للأصل</button>':'<button class="btn bad" id="dl">حذف</button>'}`:''}</div>`);
+  const msg=(x)=>{$('#dm').innerHTML=`<div class="msg e">${esc(x)}</div>`};$('#cl').onclick=askClose;
+  const done=async(x,ok)=>{if(!x.ok)return msg(em(x.error));closeDlg();await loadAll();S.msg={t:ok};render()};
+  return{isNew,msg,done,base:'/api/admin/'+kind}}
+function catForm(r){const f=entityForm('cats',r,(r)=>`<label class="f" for="e_desc">وصف قصير</label><input id="e_desc" type="text" maxlength="300" value="${esc(r.desc||'')}"><label class="f" for="e_hue">لون (0 إلى 7)</label><input id="e_hue" type="text" inputmode="numeric" value="${esc(r.hue||0)}"><label class="f" for="e_icon">الأيقونة</label><div class="row"><span id="e_ip" style="display:inline-flex">${iconSvg(iconKey(r))}</span><select id="e_icon" style="flex:1"><option value="">تلقائية</option>${Object.keys(ICONS_A).map(k=>`<option value="${k}" ${r.icon===k?'selected':''}>${k}</option>`).join('')}</select></div>${r.id?'<div style="margin-top:12px"><button type="button" class="btn bad" id="sdel">حذف آمن (نقل الأدوات)…</button></div>':''}`);
+  if($('#e_icon'))$('#e_icon').onchange=()=>{$('#e_ip').innerHTML=iconSvg($('#e_icon').value||(r&&iconKey(r))||'ai')};
+  if($('#sdel'))$('#sdel').onclick=()=>safeDeleteCat(r);
+  $('#sv').onclick=async()=>{const b={ar:$('#e_ar').value,en:$('#e_en').value,desc:$('#e_desc').value,hue:+$('#e_hue').value||0,icon:$('#e_icon').value};if(f.isNew)b.id=$('#e_id').value.trim();f.done(f.isNew?await api(f.base,'POST',b):await api(f.base+'/'+r.id,'PUT',b),'اتحفظ.')};
+  if($('#hd'))$('#hd').onclick=async()=>f.done(await api(f.base+'/'+r.id+'/'+(r._hidden?'show':'hide'),'POST'),'تم.');if($('#rs'))$('#rs').onclick=async()=>{if(confirm('رجوع للأصل؟'))f.done(await api(f.base+'/'+r.id,'DELETE'),'اتعمل رجوع للأصل.')};if($('#dl'))$('#dl').onclick=()=>safeDeleteCat(r)}
+function vProfs0(){const rows=merged('profs');$('#pane').innerHTML=`<div class="card"><div class="row"><span class="hint" style="flex:1">${rows.length} تخصص.</span><button class="btn pri" id="add">+ تخصص جديد</button></div><div class="list">${simpleList('profs',rows)}</div></div>`;
+  $('#add').onclick=()=>profForm(null);$('#pane').querySelectorAll('.item').forEach(b=>b.onclick=()=>profForm(rows.find(r=>r.id===b.dataset.id)))}
+function profForm(r){const f=entityForm('profs',r,(r)=>`${!r.id||!r._built?`<label class="f" for="e_group">المجموعة</label><select id="e_group">${S.cat.groups.map(g=>`<option value="${g.id}" ${r.group===g.id?'selected':''}>${esc(g.ar)}</option>`).join('')}</select>`:''}<label class="f">التصنيفات القوية لهذا التخصص (بتظهر الأول في أدواتك)</label>${chips('cats',allCats(),r.cats||[])}`);
+  $('#sv').onclick=async()=>{const b={ar:$('#e_ar').value,en:$('#e_en').value,cats:vals('cats')};if($('#e_group'))b.group=$('#e_group').value;if(f.isNew)b.id=$('#e_id').value.trim();f.done(f.isNew?await api(f.base,'POST',b):await api(f.base+'/'+r.id,'PUT',b),'اتحفظ.')};
+  if($('#hd'))$('#hd').onclick=async()=>f.done(await api(f.base+'/'+r.id+'/'+(r._hidden?'show':'hide'),'POST'),'تم.');if($('#rs'))$('#rs').onclick=async()=>{if(confirm('رجوع للأصل؟'))f.done(await api(f.base+'/'+r.id,'DELETE'),'اتعمل رجوع للأصل.')};if($('#dl'))$('#dl').onclick=async()=>{if(confirm('حذف نهائي؟'))f.done(await api(f.base+'/'+r.id,'DELETE'),'اتحذف.')}}
+
+async function mediaSel(after,cb){ // adds a "from library" dropdown after a file input; cb gets the full image URL
+  const r=await api('/api/admin/media');if(!r.ok||!(r.items||[]).length||!after||!after.parentNode)return;
+  const sel=document.createElement('select');sel.setAttribute('aria-label','من المكتبة');sel.style.cssText='max-width:100%;margin-top:6px';sel.innerHTML='<option value="">أو اختار من مكتبة الوسائط…</option>'+r.items.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  sel.onchange=()=>{if(sel.value)cb(API+'/api/media/'+sel.value)};after.insertAdjacentElement('afterend',sel)}
+function vTexts(){const c=S.ov.content||{};const ab=c.about||{},we=c.welcome||{};
+  $('#pane').innerHTML=`<div class="card"><h2 style="margin-top:0">مين وراء إنجزني؟</h2><p class="hint">لو سبته فاضي، الموقع بيعرض النص الأصلي.</p><label class="f" for="ab_ar">النص بالعربي</label><textarea id="ab_ar" maxlength="1500">${esc(ab.ar||'')}</textarea><label class="f" for="ab_en">النص بالإنجليزي</label><textarea id="ab_en" dir="ltr" maxlength="1500">${esc(ab.en||'')}</textarea><div style="margin-top:12px" class="row"><button class="btn pri" id="sab">حفظ النص</button><button class="btn" id="rab">رجوع للأصل</button></div></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">رسالة الترحيب</h2><label class="f" for="we_ar">النص بالعربي</label><textarea id="we_ar" maxlength="1200">${esc(we.ar||'')}</textarea><label class="f" for="we_en">النص بالإنجليزي</label><textarea id="we_en" dir="ltr" maxlength="1200">${esc(we.en||'')}</textarea><div style="margin-top:12px" class="row"><button class="btn pri" id="swe">حفظ الرسالة</button><button class="btn" id="rwe">رجوع للأصل</button></div></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">صورتك</h2><div class="row"><img id="ph" alt="" style="width:120px;height:120px;border-radius:18px;object-fit:cover;border:1px solid var(--line)" src="${esc(c.owner_photo||'owner-720.webp')}"><div style="flex:1 1 160px;min-width:0"><input id="phf" style="max-width:100%" type="file" accept="image/*"><p class="hint">الصورة بتتصغّر تلقائيًا (حتى 720 بكسل) قبل الرفع.</p><div class="row"><button class="btn pri" id="sph" disabled>حفظ الصورة</button><button class="btn" id="rph">رجوع للأصلية</button></div></div></div></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">لوجو الموقع (فوق جنب الاسم)</h2><div class="row"><img id="lg" alt="" style="width:80px;height:80px;border-radius:14px;object-fit:contain;border:1px solid var(--line);background:#eee" src="${esc(c.logo||'https://engezny.pages.dev/logo-3d.webp')}"><div style="flex:1 1 160px;min-width:0"><input id="lgf" type="file" accept="image/*" style="max-width:100%"><p class="hint">يفضل صورة مربعة بخلفية شفافة. بتتصغّر تلقائيًا (256 بكسل) وبتلف ثلاثي الأبعاد في الموقع.</p><div class="row"><button class="btn pri" id="slg" disabled>حفظ اللوجو</button><button class="btn" id="rlg">رجوع للأصلي</button></div></div></div></div>`;
+  const save=async(k,v,ok)=>{const r=await api('/api/admin/content/'+k,'PUT',{value:v});if(!r.ok){S.msg={e:1,t:em(r.error)};}else{S.msg={t:ok};await loadAll()}render()};
+  const rm=async(k)=>{const r=await api('/api/admin/content/'+k,'DELETE');S.msg=r.ok?{t:'رجع للأصل.'}:{e:1,t:em(r.error)};await loadAll();render()};
+  $('#sab').onclick=()=>save('about',{ar:$('#ab_ar').value.trim(),en:$('#ab_en').value.trim()},'اتحفظ.');$('#rab').onclick=()=>rm('about');
+  $('#swe').onclick=()=>save('welcome',{ar:$('#we_ar').value.trim(),en:$('#we_en').value.trim()},'اتحفظت.');$('#rwe').onclick=()=>rm('welcome');
+  let photo='';$('#phf').onchange=async(e)=>{const f=e.target.files[0];if(!f)return;try{photo=await imgToData(f,720,.8);$('#ph').src=photo;$('#sph').disabled=false}catch{S.msg={e:1,t:'مقدرتش أقرأ الصورة'};render()}};
+  mediaSel($('#phf'),(u)=>{photo=u;$('#ph').src=u;$('#sph').disabled=false});
+  $('#sph').onclick=()=>save('owner_photo',photo,'الصورة اتحفظت.');$('#rph').onclick=()=>rm('owner_photo');
+  let lgd='';$('#lgf').onchange=async(e)=>{const f=e.target.files[0];if(!f)return;try{lgd=await imgToData(f,256,.9);$('#lg').src=lgd;$('#slg').disabled=false}catch{S.msg={e:1,t:'مقدرتش أقرأ الصورة'};render()}};
+  mediaSel($('#lgf'),(u)=>{lgd=u;$('#lg').src=u;$('#slg').disabled=false});
+  $('#slg').onclick=()=>save('logo',lgd,'اللوجو اتحفظ.');$('#rlg').onclick=()=>rm('logo')}
+
+// ---------- Site configuration sections (settings, header/footer, design, home, banner) ----------
+const SITEURL='https://engezny.pages.dev/';
+const SITE=()=>JSON.parse(JSON.stringify((S.ov.content&&S.ov.content.site)||{}));
+async function saveSite(mut,ok){const prev=SITE();const c=SITE();mut(c);const r=await api('/api/admin/content/site','PUT',{value:c});
+  if(!r.ok){toast(em(r.error),null,true);return r}S.tdirty=false;await loadAll();bellUpdate();toast(ok+' التغيير هيظهر في الموقع خلال حوالي 30 ثانية.',async()=>{const u=await api('/api/admin/content/site','PUT',{value:prev});await loadAll();render();return u});render();return r}
+const V=(id)=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const CK=(id)=>{const e=document.getElementById(id);return !!(e&&e.checked)};
+const fld=(id,label,val,o={})=>`<label class="f" for="${id}">${label}</label><input id="${id}" type="${o.type||'text'}" ${o.dir?'dir="ltr"':''} maxlength="${o.max||300}" value="${esc(val==null?'':val)}" placeholder="${esc(o.ph||'')}">`;
+const tfld=(id,label,val,max=500)=>`<label class="f" for="${id}">${label}</label><textarea id="${id}" maxlength="${max}" style="min-height:80px">${esc(val||'')}</textarea>`;
+const cbx=(id,label,on)=>`<label class="chk1"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${label}</span></label>`;
+const colorFld=(id,label,val,def)=>`<label class="f" for="${id}">${label}</label><div class="row"><input id="${id}" type="color" value="${esc(val||def)}" style="width:56px;min-height:44px;padding:2px"><input id="${id}h" type="text" dir="ltr" maxlength="7" value="${esc(val||'')}" placeholder="${def} (الافتراضي)" style="flex:1"></div>`;
+function bindColor(id){const c=$('#'+id),h=$('#'+id+'h');if(!c||!h)return;c.oninput=()=>{h.value=c.value;h.dispatchEvent(new Event('input',{bubbles:true}))};h.oninput=()=>{if(/^#[0-9a-fA-F]{6}$/.test(h.value))c.value=h.value}}
+const hexOk=(v)=>!v||/^#[0-9a-fA-F]{6}$/.test(v);
+const urlOk=(v)=>!v||/^https:\/\//i.test(v);
+const linkOk=(v)=>/^(https:\/\/|mailto:|tel:|\/(?!\/))/i.test(v);
+function bad(m){toast(m,null,true);return false}
+function linksEditor(id,arr){return `<div id="${id}" data-links></div><button type="button" class="btn" data-addlink="${id}">+ رابط</button>`}
+function initLinks(id,arr,onChange){let L=(arr||[]).map(x=>({ar:x.ar||'',en:x.en||'',url:x.url||'',mobile:x.mobile!==false,desktop:x.desktop!==false}));const box=$('#'+id);
+  const read=()=>{box.querySelectorAll('.lrow').forEach((r,i)=>{L[i]={ar:r.querySelector('[data-k=ar]').value.trim(),en:r.querySelector('[data-k=en]').value.trim(),url:r.querySelector('[data-k=url]').value.trim(),mobile:r.querySelector('[data-k=mobile]').checked,desktop:r.querySelector('[data-k=desktop]').checked}})};
+  const draw=()=>{box.innerHTML=L.length?L.map((x,i)=>`<div class="lrow card" style="margin:8px 0;padding:10px"><div class="row"><input data-k="ar" type="text" maxlength="60" placeholder="الاسم بالعربي" value="${esc(x.ar)}" style="flex:1;min-width:120px"><input data-k="en" type="text" dir="ltr" maxlength="60" placeholder="English name" value="${esc(x.en)}" style="flex:1;min-width:120px"></div><input data-k="url" type="text" dir="ltr" maxlength="500" placeholder="https://… أو /مسار" value="${esc(x.url)}" style="margin-top:8px"><div class="row" style="margin-top:8px"><label class="chk1"><input data-k="mobile" type="checkbox" ${x.mobile?'checked':''}><span>موبايل</span></label><label class="chk1"><input data-k="desktop" type="checkbox" ${x.desktop?'checked':''}><span>كمبيوتر</span></label><span style="flex:1"></span><button type="button" class="btn" data-mv="${i}:-1" aria-label="فوق">↑</button><button type="button" class="btn" data-mv="${i}:1" aria-label="تحت">↓</button><button type="button" class="btn bad" data-rmv="${i}" aria-label="شيل">✕</button></div></div>`).join(''):'<p class="hint">مفيش روابط.</p>';
+    box.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{read();const [i,d]=b.dataset.mv.split(':').map(Number);const j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];draw();onChange&&onChange()});
+    box.querySelectorAll('[data-rmv]').forEach(b=>b.onclick=()=>{read();L.splice(+b.dataset.rmv,1);draw();S.tdirty=true;onChange&&onChange()})};
+  draw();document.querySelector(`[data-addlink="${id}"]`).onclick=()=>{read();if(L.length>=12)return toast('أقصى عدد 12 رابط.',null,true);L.push({ar:'',en:'',url:'https://',mobile:true,desktop:true});draw();S.tdirty=true;onChange&&onChange()};
+  return ()=>{read();return L.filter(x=>x.url&&(x.ar||x.en))}}
+let PVT=null;
+function previewPane(getDraft,w0){return `<div class="card" style="margin-top:14px"><div class="row"><b style="flex:1">معاينة مباشرة قبل الحفظ</b><select id="pvw" style="width:auto"><option value="390">موبايل</option><option value="820">تابلت</option><option value="1280" ${w0==='d'?'selected':''}>كمبيوتر</option></select></div><div id="pvbox" style="overflow:hidden;margin-top:10px;border:1px solid var(--line);border-radius:14px"><iframe id="pv" title="معاينة الموقع" src="${SITEURL}?preview=1" style="border:0;background:#fff;transform-origin:top right"></iframe></div><p class="hint">المعاينة بتعرض الموقع الحقيقي بالتعديلات اللي لسه ما اتحفظتش. مفيش حاجة بتتغير للزوار غير لما تدوس حفظ.</p></div>`}
+function bindPreview(getDraft){const f=$('#pv');if(!f)return;const fit=()=>{const w=+$('#pvw').value,box=$('#pvbox'),s=Math.min(1,box.clientWidth/w);f.style.width=w+'px';f.style.height=Math.round(560/s)+'px';f.style.transform='scale('+s+')';box.style.height=Math.round(560)+'px'};
+  const send=()=>{try{f.contentWindow.postMessage({type:'eg-preview',conf:getDraft()},'*')}catch{}};
+  f.onload=()=>{send();setTimeout(send,600)};$('#pvw').onchange=()=>{fit();setTimeout(send,200)};fit();addEventListener('resize',fit);
+  $('#pane').addEventListener('input',()=>{S.tdirty=true;clearTimeout(PVT);PVT=setTimeout(send,250)});$('#pane').addEventListener('change',()=>{clearTimeout(PVT);PVT=setTimeout(send,250)});S.pvSend=send}
+
+// ---- settings
+function vSettings(){const c=SITE(),s=c.settings||{},so=s.social||{},ct=s.contact||{},m=s.maintenance||{};
+  $('#pane').innerHTML=`<div class="card"><h2 style="margin-top:0">هوية الموقع</h2>${fld('s_nameAr','اسم الموقع بالعربي',s.nameAr,{max:80})}${fld('s_nameEn','اسم الموقع بالإنجليزي',s.nameEn,{dir:1,max:80})}${fld('s_fav','رابط الأيقونة Favicon (https، اختياري)',s.favicon,{dir:1,max:500,ph:'https://…/icon.png'})}${colorFld('s_tc','لون شريط المتصفح على الموبايل',s.themeColor,'#5b50d6')}</div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">SEO ومشاركة الموقع</h2>${fld('s_title','عنوان الصفحة Meta Title',s.title,{max:120})}${tfld('s_desc','الوصف Meta Description (يفضل أقل من 160 حرف)',s.desc,300)}<div class="hint" id="s_cnt"></div>${fld('s_og','صورة المشاركة (https)',s.ogImage,{dir:1,max:500,ph:'https://…/share.jpg'})}<div class="card" style="margin-top:12px;background:var(--hov)"><small class="hint">شكله في نتايج البحث</small><div id="s_prev"></div></div><p class="hint">حدّ صريح: الموقع بيطبق العنوان والوصف بعد ما يفتح في المتصفح. جوجل بيقرأها، لكن معاينات واتساب وفيسبوك ممكن تفضل تعرض النص الأصلي.</p></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">التواصل والسوشيال</h2><p class="hint">بتظهر في فوتر الموقع (من قسم الهيدر والفوتر تقدر تقفلها).</p>${fld('s_em','البريد الإلكتروني',ct.email,{dir:1,max:120})}${fld('s_ph','رقم التليفون',ct.phone,{dir:1,max:30})}${fld('s_wa','واتساب (رقم بالكود الدولي)',so.whatsapp,{dir:1,max:30,ph:'+2010…'})}${['facebook:فيسبوك','instagram:إنستجرام','x:X (تويتر)','youtube:يوتيوب','telegram:تليجرام','tiktok:تيك توك','linkedin:لينكدإن'].map(x=>{const [k,l]=x.split(':');return fld('s_'+k,l+' (رابط https)',so[k],{dir:1,max:300})}).join('')}</div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">وضع الصيانة</h2>${cbx('s_mon','تشغيل وضع الصيانة (الزوار هيشوفوا رسالة بدل الموقع)',m.on)}${tfld('s_mar','رسالة الصيانة بالعربي',m.msgAr,300)}${tfld('s_men','رسالة الصيانة بالإنجليزي',m.msgEn,300)}<p class="hint">حدّ صريح: الصيانة بتتطبق جوه صفحة الموقع (مش على مستوى السيرفر). علشان تعاين الموقع وهي شغالة افتح الرابط وفي آخره <b dir="ltr">?bypass=1</b>.</p></div>
+  <div class="card sticky row" style="margin-top:14px"><button class="btn pri" id="s_sv">حفظ</button><button class="btn" id="s_rs">رجوع للافتراضي</button></div>`;
+  const upd=()=>{const t=V('s_title')||V('s_nameAr')||'إنجزني';const d=V('s_desc');$('#s_cnt').textContent=d.length+' حرف'+(d.length>160?' (طويل، جوجل هيقصه)':'');$('#s_prev').innerHTML=`<div style="color:#1a0dab;font-size:18px;margin-top:6px">${esc(t)}</div><div style="color:#006621;font-size:13px">engezny.pages.dev</div><div style="font-size:14px">${esc(d.slice(0,160))}</div>`};
+  upd();$('#pane').addEventListener('input',()=>{S.tdirty=true;upd()});bindColor('s_tc');
+  const read=()=>{const o={nameAr:V('s_nameAr'),nameEn:V('s_nameEn'),favicon:V('s_fav'),themeColor:V('s_tch'),title:V('s_title'),desc:V('s_desc'),ogImage:V('s_og'),contact:{email:V('s_em'),phone:V('s_ph')},social:{whatsapp:V('s_wa')},maintenance:{on:CK('s_mon'),msgAr:V('s_mar'),msgEn:V('s_men')}};['facebook','instagram','x','youtube','telegram','tiktok','linkedin'].forEach(k=>o.social[k]=V('s_'+k));return o};
+  $('#s_sv').onclick=async()=>{const o=read();if(!hexOk(o.themeColor))return bad('اللون لازم يكون زي #5b50d6');for(const u of [o.favicon,o.ogImage,o.social.facebook,o.social.instagram,o.social.x,o.social.youtube,o.social.telegram,o.social.tiktok,o.social.linkedin])if(!urlOk(u))return bad('الروابط لازم تبدأ بـ https://');
+    if(o.contact.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.contact.email))return bad('البريد الإلكتروني مش صحيح.');
+    if(o.maintenance.on&&!(s.maintenance&&s.maintenance.on)&&!confirm('وضع الصيانة هيخفي الموقع عن كل الزوار لحد ما تقفله. متأكد؟'))return;
+    $('#s_sv').disabled=true;await saveSite(c=>{c.settings={...(c.settings||{}),...o}},'اتحفظت الإعدادات.');};
+  $('#s_rs').onclick=async()=>{if(confirm('ترجّع كل إعدادات الموقع للافتراضي؟ (التصميم والهيدر ما بيتأثروش)'))await saveSite(c=>{delete c.settings},'اتعمل رجوع للافتراضي.')}}
+
+// ---- header & footer
+function vHF(){const c=SITE(),hf=c.hf||{},h=hf.header||{},f=hf.footer||{},hide=h.hide||[];let gl,gf;
+  $('#pane').innerHTML=`<div class="card"><h2 style="margin-top:0">الهيدر (الشريط العلوي)</h2>${cbx('h_st','الهيدر ثابت فوق وانت بتنزل',h.sticky!==false)}<label class="f">روابط الموقع الأساسية (شيل العلامة لإخفاء الرابط)</label><div class="row">${[['home','الرئيسية'],['cats','التصنيفات'],['profs','التخصصات'],['favs','المفضلة']].map(([k,l])=>cbx('h_'+k,l,!hide.includes(k))).join('')}</div><label class="f">روابط إضافية</label>${linksEditor('h_links')}</div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">الفوتر (الشريط السفلي)</h2>${cbx('f_show','إظهار الفوتر الإضافي (نصوص وروابط)',f.show!==false)}${tfld('f_tar','نص بالعربي',f.textAr,300)}${tfld('f_ten','نص بالإنجليزي',f.textEn,300)}${fld('f_cp','حقوق الملكية',f.copyright,{max:200,ph:'© 2026 إنجزني'})}${cbx('f_soc','إظهار روابط التواصل والبريد والتليفون (من الإعدادات العامة)',f.showSocial!==false)}<label class="f">روابط الفوتر</label>${linksEditor('f_links')}</div>
+  ${previewPane()}<div class="card sticky row" style="margin-top:14px"><button class="btn pri" id="h_sv">حفظ</button><button class="btn" id="h_rs">رجوع للافتراضي</button></div>`;
+  gl=initLinks('h_links',h.links);gf=initLinks('f_links',f.links);
+  const read=()=>({header:{sticky:CK('h_st'),hide:['home','cats','profs','favs'].filter(k=>!CK('h_'+k)),links:gl()},footer:{show:CK('f_show'),textAr:V('f_tar'),textEn:V('f_ten'),copyright:V('f_cp'),showSocial:CK('f_soc'),links:gf()}});
+  const draft=()=>{const d=SITE();d.hf=read();return d};bindPreview(draft);
+  $('#h_sv').onclick=async()=>{const o=read();for(const x of [...o.header.links,...o.footer.links])if(!linkOk(x.url))return bad('كل رابط لازم يبدأ بـ https:// أو mailto: أو tel: أو / (مسار داخل الموقع).');
+    if(o.header.hide.length===4&&!confirm('إنت مخفي كل روابط الهيدر الأساسية. متأكد؟'))return;$('#h_sv').disabled=true;await saveSite(c=>{c.hf=o},'اتحفظ الهيدر والفوتر.')};
+  $('#h_rs').onclick=async()=>{if(confirm('ترجّع الهيدر والفوتر للافتراضي؟'))await saveSite(c=>{delete c.hf},'اتعمل رجوع للافتراضي.')}}
+
+// ---- design
+const FONT_LIST=['Cairo','Tajawal','Almarai','Noto Kufi Arabic','Readex Pro','IBM Plex Sans Arabic','Noto Sans Arabic'];
+function vDesign(){const c=SITE(),d=c.design||{};
+  $('#pane').innerHTML=`<div class="card"><h2 style="margin-top:0">الألوان</h2>${colorFld('d_p','اللون الأساسي',d.primary,'#5146d9')}${colorFld('d_bg','لون الخلفية',d.bg,'#fbfaf8')}${colorFld('d_ink','لون النص',d.ink,'#191733')}<p class="hint">الألوان بتتطبق على الوضع النهاري. الوضع الليلي والخلفية المتحركة والتوهج ما بيتغيروش في الألوان. الخلفية المتحركة بتقلّ تلقائيًا على الأجهزة الضعيفة (full / reduced / off) وبتقف لما التبويب يتخفي، ومفيش إعداد من الأدمن للموضوع ده.</p></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">الخطوط والشكل</h2><label class="f" for="d_f">الخط (عربي وإنجليزي)</label><select id="d_f"><option value="">الافتراضي (IBM Plex Sans Arabic)</option>${FONT_LIST.map(f=>`<option ${d.font===f?'selected':''}>${f}</option>`).join('')}</select>
+  <label class="f" for="d_r">استدارة الكروت والأزرار: <b id="d_rv">${d.radius==null?'افتراضي':d.radius}</b></label><input id="d_r" type="range" min="0" max="32" value="${d.radius==null?16:d.radius}" style="width:100%"><label class="chk1"><input type="checkbox" id="d_rd" ${d.radius==null?'checked':''}><span>استخدم الافتراضي</span></label>
+  <label class="f" for="d_w">أقصى عرض للمحتوى: <b id="d_wv">${d.width||'افتراضي'}</b></label><input id="d_w" type="range" min="960" max="1600" step="20" value="${d.width||1360}" style="width:100%"><label class="chk1"><input type="checkbox" id="d_wd" ${!d.width?'checked':''}><span>استخدم الافتراضي</span></label>
+  <label class="f" for="d_s">حجم نص الكروت: <b id="d_sv">${d.scale||100}%</b></label><input id="d_s" type="range" min="90" max="120" value="${d.scale||100}" style="width:100%"></div>
+  ${previewPane()}<div class="card sticky row" style="margin-top:14px"><button class="btn pri" id="d_sv2">حفظ</button><button class="btn" id="d_rs">رجوع للتصميم الافتراضي</button></div>`;
+  ['d_p','d_bg','d_ink'].forEach(bindColor);
+  const read=()=>{const o={primary:V('d_ph'),bg:V('d_bgh'),ink:V('d_inkh'),font:V('d_f')};if(!CK('d_rd'))o.radius=+V('d_r');if(!CK('d_wd'))o.width=+V('d_w');const s=+V('d_s');if(s!==100)o.scale=s;Object.keys(o).forEach(k=>{if(o[k]===''||o[k]==null)delete o[k]});return o};
+  const lab=()=>{$('#d_rv').textContent=CK('d_rd')?'افتراضي':V('d_r');$('#d_wv').textContent=CK('d_wd')?'افتراضي':V('d_w');$('#d_sv').textContent=V('d_s')+'%'};
+  $('#pane').addEventListener('input',(e)=>{if(e.target.id==='d_r')$('#d_rd').checked=false;if(e.target.id==='d_w')$('#d_wd').checked=false;lab()});
+  const draft=()=>{const x=SITE();x.design=read();return x};bindPreview(draft);
+  $('#d_sv2').onclick=async()=>{const o=read();if(!hexOk(o.primary||'')||!hexOk(o.bg||'')||!hexOk(o.ink||''))return bad('اللون لازم يكون زي #5b50d6');$('#d_sv2').disabled=true;await saveSite(c=>{c.design=o},'اتحفظ التصميم.')};
+  $('#d_rs').onclick=async()=>{if(confirm('ترجّع التصميم الافتراضي؟'))await saveSite(c=>{delete c.design},'اتعمل رجوع للتصميم الافتراضي.')}}
+
+// ---- home sections
+const HOME_ITEMS=[['hero','الهيرو (العنوان والبحث والإحصائيات)',1],['recent','استخدمته مؤخرًا',1],['foryou','مناسب لتخصصك',1],['top','الأكثر استخدامًا',1],['fresh','جديد',1],['cta','زرار تصفح كل التصنيفات',1],['about','مين وراء إنجزني؟',0]];
+function vHome(){const c=SITE(),h=c.home||{};let order=(h.order||[]).filter(x=>HOME_ITEMS.some(i=>i[0]===x));HOME_ITEMS.forEach(i=>{if(!order.includes(i[0]))order.push(i[0])});let hid=new Set(h.hidden||[]);
+  const draw=()=>{$('#hl').innerHTML=order.map((id,i)=>{const it=HOME_ITEMS.find(x=>x[0]===id);return `<div class="item" style="cursor:default"><span class="t"><b>${it[1]}</b><small>${it[2]?'':'بيفضل آخر الصفحة (ترتيبه ثابت)'}</small></span>${cbx('hv_'+id,'ظاهر',!hid.has(id))}${it[2]?`<button class="btn" data-up="${i}" aria-label="فوق">↑</button><button class="btn" data-dn="${i}" aria-label="تحت">↓</button>`:''}</div>`}).join('');
+    $('#hl').querySelectorAll('input[id^=hv_]').forEach(x=>x.onchange=()=>{const id=x.id.slice(3);x.checked?hid.delete(id):hid.add(id);S.tdirty=true;sendP()});
+    $('#hl').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>mv(+b.dataset.up,-1));$('#hl').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,1))};
+  const mv=(i,d)=>{let j=i+d;while(j>=0&&j<order.length&&!HOME_ITEMS.find(x=>x[0]===order[j])[2])j+=d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];S.tdirty=true;draw();sendP()};
+  const read=()=>({order:order.filter(id=>HOME_ITEMS.find(x=>x[0]===id)[2]),hidden:[...hid]});
+  $('#pane').innerHTML=`<div class="card"><h2 style="margin-top:0">أقسام الصفحة الرئيسية</h2><p class="hint">رتّب الأقسام بالأسهم وأخفي اللي مش عايزه. العنوان والنصوص نفسها من قسم "النصوص والصور". قسم "استخدمته مؤخرًا" و"مناسب لتخصصك" بيظهروا للزائر بس لو عنده بيانات.</p><div class="list" id="hl"></div></div>${previewPane()}<div class="card sticky row" style="margin-top:14px"><button class="btn pri" id="hm_sv">حفظ</button><button class="btn" id="hm_rs">رجوع للترتيب الأصلي</button></div>`;
+  const draft=()=>{const x=SITE();x.home=read();return x};const sendP=()=>{if(S.pvSend)S.pvSend()};draw();bindPreview(draft);
+  $('#hm_sv').onclick=async()=>{$('#hm_sv').disabled=true;await saveSite(c=>{c.home=read()},'اتحفظت أقسام الصفحة الرئيسية.')};
+  $('#hm_rs').onclick=async()=>{if(confirm('ترجّع الترتيب الأصلي وتظهر كل الأقسام؟'))await saveSite(c=>{delete c.home},'اتعمل رجوع للترتيب الأصلي.')}}
+
+// ---- banner
+function vBanner(){const c=SITE(),b=c.banner||{};
+  $('#pane').innerHTML=`<div class="card"><h2 style="margin-top:0">شريط إعلان أعلى الموقع</h2>${cbx('b_on','تشغيل الإعلان',b.on)}${tfld('b_tar','نص الإعلان بالعربي',b.textAr,200)}${tfld('b_ten','نص الإعلان بالإنجليزي',b.textEn,200)}${fld('b_url','رابط الزرار (https أو مسار داخل الموقع، اختياري)',b.url,{dir:1,max:500})}${fld('b_bar','اسم الزرار بالعربي',b.btnAr,{max:40})}${fld('b_ben','اسم الزرار بالإنجليزي',b.btnEn,{dir:1,max:40})}${colorFld('b_c','لون الخلفية',b.color,'#5146d9')}${colorFld('b_tc','لون النص',b.textColor,'#ffffff')}<div class="row"><div style="flex:1;min-width:140px">${fld('b_from','يبدأ من (اختياري)',b.from,{type:'date'})}</div><div style="flex:1;min-width:140px">${fld('b_to','ينتهي في (اختياري)',b.to,{type:'date'})}</div></div>${cbx('b_dis','الزائر يقدر يقفله',b.dismissible!==false)}<p class="hint">لو اتقفل عند الزائر مش بيرجع له بنفس النص. التوقيت بيتطبق عند الزائر حسب جهازه.</p></div>${previewPane()}<div class="card sticky row" style="margin-top:14px"><button class="btn pri" id="b_sv">حفظ</button><button class="btn" id="b_rs">مسح الإعلان</button></div>`;
+  ['b_c','b_tc'].forEach(bindColor);
+  const read=()=>({on:CK('b_on'),textAr:V('b_tar'),textEn:V('b_ten'),url:V('b_url'),btnAr:V('b_bar'),btnEn:V('b_ben'),color:V('b_ch'),textColor:V('b_tch'),from:V('b_from'),to:V('b_to'),dismissible:CK('b_dis')});
+  const draft=()=>{const x=SITE();x.banner=read();return x};bindPreview(draft);
+  $('#b_sv').onclick=async()=>{const o=read();if(!hexOk(o.color)||!hexOk(o.textColor))return bad('اللون لازم يكون زي #5b50d6');if(o.url&&!linkOk(o.url))return bad('الرابط لازم يبدأ بـ https:// أو /');if(o.on&&!o.textAr&&!o.textEn)return bad('اكتب نص الإعلان.');if(o.from&&o.to&&o.from>o.to)return bad('تاريخ البداية بعد النهاية.');$('#b_sv').disabled=true;await saveSite(c=>{c.banner=o},'اتحفظ الإعلان.')};
+  $('#b_rs').onclick=async()=>{if(confirm('تمسح الإعلان؟'))await saveSite(c=>{delete c.banner},'اتمسح الإعلان.')}}
+
+
+
+
+// ---- Users (read-only list from the accounts script; roles: only the owner is an admin)
+async function vUsers(){
+  $('#pane').innerHTML=skel();const r=await api('/api/admin/users');
+  if(!r.ok){$('#pane').innerHTML=`<div class="card"><div class="msg e">${esc(em(r.error))}</div><p class="hint">لحد ما السكربت يتحدّث، باقي اللوحة شغال عادي. تسجيل دخول المستخدمين مش متأثر.</p></div>`;return}
+  const us=r.users;const act=us.filter(u=>u.activeSessions>0).length;
+  $('#pane').innerHTML=`<div class="grid"><div class="stat"><b>${r.total}</b><small>حساب</small></div><div class="stat"><b>${act}</b><small>عندهم جلسة شغالة</small></div></div>
+  <div class="card" style="margin-top:14px"><p class="hint">قائمة للقراءة بس (من غير أي بيانات حساسة: مفيش باسوردات ولا أكواد استرجاع). الصلاحيات: الأدمن حاليًا حساب المالك بس، ومحدش غيره يقدر يدخل اللوحة. قفل/مسح الحسابات مش متاح من هنا عمدًا.</p>
+  <input id="uq" type="search" placeholder="دوّر باسم المستخدم (حتى لو فيه غلط إملائي)…"><div class="list" id="ul" style="margin-top:10px"></div></div>`;
+  const fd=(t)=>t?new Date(t).toLocaleString('ar-EG'):'—';
+  const draw=(q)=>{const L=q?sfilter(us,q,u=>u.username+' '+u.display,()=>'',u=>u.id):us;
+    $('#ul').innerHTML=L.map(u=>`<div class="item" style="cursor:default"><span class="t"><b>${esc(u.display||u.username)}</b><small dir="ltr" style="text-align:right">@${esc(u.username)} · سجّل ${fd(u.created)} · آخر ظهور ${fd(u.lastSeen)}</small></span>${u.locked?'<span class="badge h">مقفول مؤقتًا</span>':''}<span class="badge ${u.activeSessions?'':'n'}">${u.activeSessions} جلسة</span></div>`).join('')||'<p class="hint">مفيش نتايج.</p>'};
+  draw('');$('#uq').oninput=(e)=>draw(e.target.value.trim())}
+
+// ---- Site pages (custom pages: sections, draft/published/archived, preview, per-page SEO)
+const PG_TYPES={hero:'بانر رئيسي',heading:'عنوان',text:'نص',image:'صورة',button:'زرار',divider:'فاصل'};
+const pgAll=()=>{const v=S.ov.content&&S.ov.content.pages;return v&&Array.isArray(v.items)?JSON.parse(JSON.stringify(v.items)):[]};
+const pgSave=async(items)=>api('/api/admin/content/pages','PUT',{value:{items}});
+const pgBadge={draft:['مسودة','n'],published:['منشورة',''],archived:['مؤرشفة','h']};
+function pgRender(p){ // preview: same plain-text rules as the public renderer
+  const safe=(u)=>u&&(/^https:\/\//.test(u)||/^#\//.test(u)||/^\/api\/media\/\d+$/.test(u))?(u.startsWith('/')?API+u:u):'';
+  return '<div style="display:flex;flex-direction:column;gap:14px">'+p.sections.filter(x=>!x.hidden).map(x=>{const h=safe(x.url);const b=h&&x.label?`<a class="btn pri" href="${esc(h)}" target="_blank" rel="noopener">${esc(x.label)}</a>`:'';
+    if(x.type==='hero')return `<div style="padding:20px;border-radius:16px;background:var(--bg2,#f3f1ff)"><h1 style="margin:0 0 8px">${esc(x.title||p.title)}</h1><p style="white-space:pre-wrap;margin:0 0 8px">${esc(x.text||'')}</p>${b}</div>`;
+    if(x.type==='heading')return `<h2 style="margin:0">${esc(x.title||'')}</h2>`;
+    if(x.type==='text')return `<div>${x.title?`<h3 style="margin:0 0 6px">${esc(x.title)}</h3>`:''}<p style="white-space:pre-wrap;line-height:1.8;margin:0">${esc(x.text||'')}</p></div>`;
+    if(x.type==='image'){const i=safe(x.url);return i?`<img src="${esc(i)}" alt="${esc(x.alt||'')}" style="max-width:100%;border-radius:14px">`:'<p class="hint">(صورة من غير رابط)</p>'}
+    if(x.type==='button')return b||'<p class="hint">(زرار من غير رابط أو اسم)</p>';
+    return '<hr>'}).join('')+'</div>'}
+async function vPages(){
+  if(S.pg&&S.pg.cur!==undefined&&S.pg.draft)return pgEditor();
+  const items=pgAll();
+  $('#pane').innerHTML=`<div class="card"><div class="row"><span class="hint" style="flex:1">${items.length} صفحة. الصفحة المنشورة بتظهر على الرابط #/p/اسم-الصفحة وتقدر تحطه في الهيدر والفوتر. المسودة والمؤرشفة مش بتظهر للزوار.</span><button class="btn pri" id="pn">+ صفحة جديدة</button></div><input id="pq" type="search" placeholder="دوّر في الصفحات (حتى لو فيه غلط إملائي)…" style="margin-top:12px"><div class="list" id="pl" style="margin-top:10px"></div></div>`;
+  const draw=(q)=>{const L=q?sfilter(items,q,p=>p.title+' '+p.id,()=>'',p=>p.seoTitle||''):items;
+    $('#pl').innerHTML=L.map(p=>`<div class="item" data-id="${esc(p.id)}"><span class="t"><b>${esc(p.title||p.id)}</b><small dir="ltr" style="text-align:right">#/p/${esc(p.id)} · ${p.sections.length} قسم</small></span><span class="badge ${pgBadge[p.status][1]}">${pgBadge[p.status][0]}</span></div>`).join('')||'<p class="hint">مفيش صفحات لسه. دوس "صفحة جديدة".</p>';
+    $('#pl').querySelectorAll('.item').forEach(b=>b.onclick=()=>{S.pg={cur:b.dataset.id,draft:items.find(p=>p.id===b.dataset.id),items};vPages()})};
+  draw('');$('#pq').oninput=(e)=>draw(e.target.value.trim());
+  bpRender();
+
+  $('#pn').onclick=()=>{S.pg={cur:null,draft:{id:'',title:'',status:'draft',seoTitle:'',seoDesc:'',sections:[{id:'s'+Date.now().toString(36),type:'hero',title:'',text:'',label:'',url:'',hidden:false}]},items};vPages()}}
+async function pgEditor(){
+  const g=S.pg,d=g.draft,isNew=g.cur===null;let media=[];
+  const r=await api('/api/admin/media');if(r.ok)media=r.items||[];
+  const secHtml=(x,i)=>`<div class="card" data-s="${i}" style="margin-top:10px;${x.hidden?'opacity:.6':''}"><div class="row"><b style="flex:1">${PG_TYPES[x.type]}${x.hidden?' (مخفي)':''}</b><button class="btn" data-a="up" ${i===0?'disabled':''} aria-label="فوق">↑</button><button class="btn" data-a="dn" ${i===d.sections.length-1?'disabled':''} aria-label="تحت">↓</button><button class="btn" data-a="hd">${x.hidden?'إظهار':'إخفاء'}</button><button class="btn bad" data-a="rm">حذف</button></div>
+    ${x.type==='divider'?'':`<label class="f">${x.type==='text'||x.type==='hero'||x.type==='heading'?'العنوان':'العنوان / الشرح'}</label><input data-f="title" type="text" maxlength="160" value="${esc(x.title||'')}">`}
+    ${x.type==='text'||x.type==='hero'?`<label class="f">النص (نص عادي، بيحافظ على الأسطر)</label><textarea data-f="text" maxlength="4000">${esc(x.text||'')}</textarea>`:''}
+    ${x.type==='image'?`<label class="f">من المكتبة</label><select data-pick><option value="">اختار صورة…</option>${media.map(m=>`<option value="/api/media/${m.id}">${esc(m.name)}</option>`).join('')}</select><label class="f">أو رابط (https://…)</label><input data-f="url" type="text" dir="ltr" value="${esc(x.url||'')}"><label class="f">وصف الصورة</label><input data-f="alt" type="text" maxlength="160" value="${esc(x.alt||'')}">`:''}
+    ${x.type==='hero'||x.type==='button'?`<label class="f">اسم الزرار</label><input data-f="label" type="text" maxlength="60" value="${esc(x.label||'')}"><label class="f">رابط الزرار (https://… أو #/…)</label><input data-f="url" type="text" dir="ltr" value="${esc(x.url||'')}">`:''}</div>`;
+  $('#pane').innerHTML=`<div class="card"><div class="row"><button class="btn" id="pb">→ رجوع للصفحات</button><h2 style="margin:0;flex:1">${isNew?'صفحة جديدة':esc(d.title||d.id)}</h2></div><div id="pm"></div>
+  <label class="f" for="pg_t">عنوان الصفحة</label><input id="pg_t" type="text" maxlength="120" value="${esc(d.title)}">
+  <label class="f" for="pg_i">المعرّف في الرابط (إنجليزي صغير وأرقام وشرطة)</label><input id="pg_i" type="text" dir="ltr" maxlength="40" value="${esc(d.id)}" ${isNew?'':'disabled'}>
+  <label class="f" for="pg_s">الحالة</label><select id="pg_s"><option value="draft" ${d.status==='draft'?'selected':''}>مسودة (مخفية عن الزوار)</option><option value="published" ${d.status==='published'?'selected':''}>منشورة</option><option value="archived" ${d.status==='archived'?'selected':''}>مؤرشفة (مخفية)</option></select>
+  <label class="f" for="pg_st">عنوان SEO (اختياري)</label><input id="pg_st" type="text" maxlength="120" value="${esc(d.seoTitle||'')}"><label class="f" for="pg_sd">وصف SEO (اختياري)</label><input id="pg_sd" type="text" maxlength="300" value="${esc(d.seoDesc||'')}">
+  <h3>الأقسام</h3><div id="ps">${d.sections.map(secHtml).join('')}</div>
+  <div class="row" style="margin-top:12px"><select id="pa" style="width:auto">${Object.entries(PG_TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn" id="pad">+ ضيف قسم</button></div>
+  <div class="sticky row" style="margin-top:14px"><button class="btn pri" id="psv">حفظ</button><button class="btn" id="ppv">معاينة</button>${isNew?'':'<button class="btn bad" id="pdl">حذف الصفحة</button>'}</div></div>`;
+  const sync=()=>{d.title=$('#pg_t').value;if(isNew)d.id=$('#pg_i').value.trim();d.status=$('#pg_s').value;d.seoTitle=$('#pg_st').value;d.seoDesc=$('#pg_sd').value;$('#ps').querySelectorAll('[data-s]').forEach(c=>{const x=d.sections[+c.dataset.s];c.querySelectorAll('[data-f]').forEach(i=>{x[i.dataset.f]=i.value})})};
+  const rerender=()=>{sync();pgEditor()};
+  $('#pb').onclick=()=>{if(!confirm('رجوع من غير حفظ التغييرات الأخيرة؟'))return;S.pg=null;vPages()};
+  $('#pad').onclick=()=>{sync();d.sections.push({id:'s'+Date.now().toString(36)+d.sections.length,type:$('#pa').value,title:'',text:'',url:'',alt:'',label:'',hidden:false});pgEditor()};
+  $('#ps').querySelectorAll('[data-s]').forEach(c=>{const i=+c.dataset.s;
+    c.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sync();const a=b.dataset.a;if(a==='rm'){if(!confirm('تحذف القسم ده؟'))return;d.sections.splice(i,1)}else if(a==='hd')d.sections[i].hidden=!d.sections[i].hidden;else{const j=a==='up'?i-1:i+1;[d.sections[i],d.sections[j]]=[d.sections[j],d.sections[i]]}pgEditor()});
+    const pk=c.querySelector('[data-pick]');if(pk)pk.onchange=()=>{if(!pk.value)return;sync();d.sections[i].url=pk.value;pgEditor()}});
+  $('#ppv').onclick=()=>{sync();openDlg(`<h2>معاينة (مسودة، مش منشورة): ${esc(d.title)}</h2><div>${pgRender(d)}</div><div class="sticky row"><button class="btn" id="cl">إغلاق</button></div>`);$('#cl').onclick=closeDlg};
+  $('#psv').onclick=async()=>{sync();if(!d.title.trim()){$('#pm').innerHTML='<div class="msg e">اكتب عنوان للصفحة.</div>';return}
+    if(isNew&&!/^[a-z0-9][a-z0-9-]{0,39}$/.test(d.id)){$('#pm').innerHTML='<div class="msg e">المعرّف لازم يكون إنجليزي صغير وأرقام وشرطة.</div>';return}
+    const items=pgAll();if(isNew&&items.some(p=>p.id===d.id)){$('#pm').innerHTML='<div class="msg e">المعرّف ده مستخدم.</div>';return}
+    const k=items.findIndex(p=>p.id===d.id);if(k>=0)items[k]=d;else items.push(d);
+    $('#psv').disabled=true;const x=await pgSave(items);$('#psv').disabled=false;if(!x.ok){$('#pm').innerHTML='<div class="msg e">'+esc(em(x.error))+'</div>';return}
+    await loadAll();S.pg=null;S.msg={t:d.status==='published'?'اتحفظت واتنشرت: #/p/'+d.id+' (بتظهر خلال حوالي 30 ثانية).':'اتحفظت ('+pgBadge[d.status][0]+').'};render()};
+  if($('#pdl'))$('#pdl').onclick=async()=>{if(!confirm('تحذف الصفحة دي نهائيًا؟ (تقدر تسترجعها من سجل الأنشطة). لو عايز تخفيها بس اختار "مؤرشفة".'))return;const items=pgAll().filter(p=>p.id!==d.id);const x=await pgSave(items);if(!x.ok){$('#pm').innerHTML='<div class="msg e">'+esc(em(x.error))+'</div>';return}await loadAll();S.pg=null;S.msg={t:'اتحذفت.'};render()}}
+
+
+// ---- Original (built-in) pages: archive + own title/description (content key "bpages")
+const BP_LIST=[['home','الرئيسية',false],['cats','التصنيفات (وصفحات التصنيف)',true],['profs','التخصصات ("ليك")',true],['favs','المفضلة',true]];
+function bpRender(){
+  const cur=(S.ov.content&&S.ov.content.bpages)||{};
+  const host=document.createElement('div');host.className='card';host.style.marginTop='14px';host.id='bpc';
+  host.innerHTML=`<h2 style="margin:0 0 6px">الصفحات الأصلية للموقع</h2><p class="hint">تقدر تأرشف صفحة (بتتشال من القوايم ومن الرابط بتظهر "مش متاحة") وتغيّر عنوانها ووصفها لجوجل. مفيش حاجة بتتمسح، والرجوع بضغطة. الصفحة الرئيسية مينفعش تتأرشف. برومبت ليها زرار تشغيل/إيقاف في تابها.</p><div id="bpm"></div>`+BP_LIST.map(([id,n,can])=>{const c=cur[id]||{};return `<div class="card" data-bp="${id}" style="margin-top:10px;${c.off?'opacity:.7':''}"><div class="row"><b style="flex:1">${n}</b><span class="badge ${c.off?'h':''}">${c.off?'مؤرشفة':'ظاهرة'}</span></div>${can?`<label class="row" style="margin-top:6px"><input type="checkbox" data-f="off" ${c.off?'checked':''} style="width:20px;height:20px"><span>أرشفة الصفحة (إخفاء عن الزوار)</span></label>`:''}<label class="f">عنوان الصفحة في التبويب وجوجل (اختياري)</label><input type="text" data-f="seoTitle" maxlength="120" value="${esc(c.seoTitle||'')}"><label class="f">وصف (اختياري)</label><input type="text" data-f="seoDesc" maxlength="300" value="${esc(c.seoDesc||'')}"></div>`}).join('')+`<div class="row" style="margin-top:12px"><button class="btn pri" id="bpsv">حفظ الصفحات الأصلية</button></div>`;
+  $('#pane').appendChild(host);
+  $('#bpsv').onclick=async()=>{const v={};host.querySelectorAll('[data-bp]').forEach(c=>{const o={off:false,seoTitle:'',seoDesc:''};c.querySelectorAll('[data-f]').forEach(i=>{o[i.dataset.f]=i.type==='checkbox'?i.checked:i.value.trim()});v[c.dataset.bp]=o});
+    const off=BP_LIST.filter(([id])=>v[id]&&v[id].off).map(x=>x[1]);if(off.length&&!confirm('هتأرشف: '+off.join('، ')+'. الزوار مش هيلاقوها. متأكد؟'))return;
+    $('#bpsv').disabled=true;const x=await api('/api/admin/content/bpages','PUT',{value:v});$('#bpsv').disabled=false;
+    if(!x.ok){$('#bpm').innerHTML='<div class="msg e">'+esc(em(x.error))+'</div>';return}
+    await loadAll();S.msg={t:'اتحفظت. التغيير بيظهر في الموقع خلال حوالي 30 ثانية.'};render()}}
+
+// ---- Comments moderation (one shared section on the public site)
+const CM_ST={pending:['جديد (معلّق)','n'],published:['منشور',''],hidden:['مخفي','h'],deleted:['محذوف','h']};
+async function vComments(){
+  $('#pane').innerHTML=skel();const r=await api('/api/admin/comments');if(!r.ok){$('#pane').innerHTML=`<div class="msg e">${esc(em(r.error))}</div>`;return}
+  const all=r.items,cn=r.counts||{};S.cpend=cn.pending||0;
+  const f=S.cmf||(S.cmf={st:'pending',q:'',sort:'new'});
+  const chips=[['all','الكل',all.length],['pending','جديدة',cn.pending||0],['published','منشورة',cn.published||0],['hidden','مخفية',cn.hidden||0],['deleted','محذوفة',cn.deleted||0]];
+  $('#pane').innerHTML=`<div class="card"><div class="row" style="gap:16px;flex-wrap:wrap"><label class="row"><input type="checkbox" id="cm_on" ${r.cfg.on!==false?'checked':''} style="width:20px;height:20px"><span>تشغيل قسم التعليقات في الموقع</span></label><label class="row"><input type="checkbox" id="cm_auto" ${r.cfg.auto?'checked':''} style="width:20px;height:20px"><span>نشر مباشر بدون مراجعة (مش مفضّل: الافتراضي مراجعة قبل النشر)</span></label></div><div id="cm_m"></div>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap">${chips.map(([k,l,n])=>`<button class="btn ${f.st===k?'pri':''}" data-st="${k}">${l} (${n})</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><input id="cm_q" type="search" placeholder="دوّر باسم الكاتب أو محتوى التعليق (حتى لو فيه غلط إملائي)…" value="${esc(f.q)}" style="flex:1"><select id="cm_s" style="width:auto"><option value="new" ${f.sort==='new'?'selected':''}>الأحدث</option><option value="old" ${f.sort==='old'?'selected':''}>الأقدم</option></select></div><div id="cm_l" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"></div></div>`;
+  const msg=(t,e)=>{$('#cm_m').innerHTML=`<div class="msg ${e?'e':'o'}">${esc(t)}</div>`};
+  const draw=()=>{let L=all.filter(c=>f.st==='all'||c.status===f.st);
+    L=f.q?sfilter(L,f.q,c=>(c.name||'')+' '+c.text,()=>'',c=>c.reply||''):L;L=L.slice().sort((a,b)=>f.sort==='old'?a.ts-b.ts:b.ts-a.ts);
+    $('#cm_l').innerHTML=L.map(c=>`<div class="card" data-id="${c.id}" style="margin:0;${c.status==='deleted'?'opacity:.65':''}"><div class="row"><b>${esc(c.name||'زائر')}</b>${c.member?'<span class="badge">عضو</span>':''}<span class="badge ${CM_ST[c.status][1]}">${CM_ST[c.status][0]}</span>${c.pinned?'<span class="badge">⭐ مميز</span>':''}<small class="hint" style="margin-inline-start:auto">${new Date(c.ts).toLocaleString('ar-EG')}</small></div>
+    <p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;line-height:1.7">${esc(c.text)}</p>
+    ${c.reply?`<div style="padding:8px 12px;border-radius:12px;background:var(--bg2,#f3f1ff);margin-bottom:8px"><b>إنجزني | Engezny</b> <span class="badge">إدارة الموقع</span><p style="white-space:pre-wrap;margin:6px 0 0">${esc(c.reply)}</p></div>`:''}
+    <div class="row" style="flex-wrap:wrap;gap:6px">${c.status!=='published'&&c.status!=='deleted'?'<button class="btn pri" data-a="publish">نشر</button>':''}${c.status==='published'?'<button class="btn" data-a="hide">إخفاء</button>':''}${c.status==='deleted'?'<button class="btn" data-a="restore">استرجاع (كجديد)</button><button class="btn bad" data-a="purge">حذف نهائي</button>':'<button class="btn bad" data-a="delete">حذف</button>'}${c.status!=='deleted'?`<button class="btn" data-a="${c.pinned?'unpin':'pin'}">${c.pinned?'شيل التمييز':'تمييز ⭐'}</button><button class="btn" data-a="rp">${c.reply?'تعديل الرد':'رد'}</button>`:''}${c.reply?'<button class="btn bad" data-a="delreply">حذف الرد</button>':''}</div><div class="rp"></div></div>`).join('')||'<p class="hint">مفيش تعليقات هنا.</p>';
+    $('#cm_l').querySelectorAll('.card').forEach(card=>{const id=+card.dataset.id,c=all.find(x=>x.id===id);
+      card.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+        if(a==='rp'){card.querySelector('.rp').innerHTML=`<label class="f">الرد (هيظهر باسم إنجزني | Engezny مع شارة "إدارة الموقع")</label><textarea maxlength="1000" style="min-height:70px">${esc(c.reply||'')}</textarea><div class="row" style="margin-top:6px"><button class="btn pri" data-sr>حفظ الرد</button><button class="btn" data-cx>إلغاء</button></div>`;
+          const ta=card.querySelector('.rp textarea');ta.focus();card.querySelector('[data-cx]').onclick=()=>card.querySelector('.rp').innerHTML='';
+          card.querySelector('[data-sr]').onclick=async()=>{const t=ta.value.trim();if(!t)return msg('اكتب الرد الأول.',1);const x=await api('/api/admin/comments','POST',{id,action:'reply',text:t});if(!x.ok)return msg(em(x.error),1);msg('اتحفظ الرد وظهر في الموقع.');vComments()};return}
+        if(a==='delete'&&!confirm('تحذف التعليق ده؟ (هيفضل في "محذوفة" وتقدر تسترجعه)'))return;if(a==='purge'&&!confirm('حذف نهائي ومفيش رجوع. متأكد؟'))return;if(a==='delreply'&&!confirm('تحذف الرد؟'))return;
+        b.disabled=true;const x=await api('/api/admin/comments','POST',{id,action:a});if(!x.ok){b.disabled=false;return msg(em(x.error),1)}msg('تمام، اتنفذ. بيتحدث في الموقع خلال حوالي 20 ثانية.');vComments()})})};
+  draw();
+  $('#pane').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{f.st=b.dataset.st;vComments()});
+  $('#cm_q').oninput=(e)=>{f.q=e.target.value.trim();draw()};$('#cm_s').onchange=(e)=>{f.sort=e.target.value;draw()};
+  const sc=async()=>{const x=await api('/api/admin/content/ccfg','PUT',{value:{on:$('#cm_on').checked,auto:$('#cm_auto').checked}});if(!x.ok)return msg(em(x.error),1);msg('اتحفظ الإعداد.')};
+  $('#cm_on').onchange=sc;$('#cm_auto').onchange=()=>{if($('#cm_auto').checked&&!confirm('النشر المباشر معناه إن أي تعليق يظهر فورًا من غير مراجعتك. متأكد؟')){$('#cm_auto').checked=false;return}sc()}}
+
+// ---- Easter egg control (mirrors the public egg: on/off, own lines, AI lines on/off)
+const EGG_DEF={"ar": ["أنا اكتشفت سر خطير.. إنجزني بيحبك 💜", "إنجزني بيحبك أكتر من حبّ الشاي للنعناع 🍵", "إنجزني بيحبك حتى وإنت بتدوس على الحيطة 😄", "لو الحب أدوات، إنجزني كان فتحلك محل كامل 🏪", "إنجزني بيحبك أكتر من حبّه للويكند 😎", "سر بيني وبينك: إنجزني بيتخيّلك وهو بيجمع الأدوات 🤫", "إنجزني بيحبك.. بس مش هيسلّفك فلوس 😅", "كل ما تدوس، قلب إنجزني بيدقّ دقتين زيادة 💓", "إنجزني بيحبك أكتر من حبّ المصري للعيش السخن 🥖", "حتى لو سبتنا وفتحت موقع تاني، إنجزني هيسامحك 🥹", "إنجزني ماسك الخلفية من الشوق، متدوسش جامد ♥", "إنجزني بيحبك زي ما بيحب الواي فاي القوي 📶", "لو كان إنجزني بيعرف يتكسف، كان احمر دلوقتي 😳", "إنجزني عامل لك مكان في قلبه، والمفضلة كمان ❤️", "الخلفية دي كلها حب.. بس لازق شوية 😂", "إنجزني بيحبك من غير شروط وأحكام 📜💜", "لو دوست كمان مرة، إنجزني هيعيّط من الفرحة 🥲", "إنجزني بيقولك: إنت أحلى حاجة حصلت للإنترنت ✨", "إنجزني بيحبك حتى لو مبتقراش التعليمات 😉", "حبّ إنجزني ليك مش محتاج اشتراك شهري 💸💜", "إنجزني بيحبك أكتر من حبّ القطة للكرتونة 🐈", "اتفضل قلب من إنجزني.. ومفيهوش ضريبة 💝", "إنجزني بيحبك أكتر من حبّ المدرس للواجب المتسلّم بدري 📚", "إنجزني شايفك من هنا.. ومبسوط بيك 👀💜", "إنجزني بيقولك: خد نفس، وبعدين كمّل شغلك يا فنان 🎨", "ده مش إعلان.. ده حب صافي من إنجزني 🫶", "إنجزني لو كان قهوة، كان هيبقى ظبط 12 الضهر ☕", "كل أداة هنا بتتمنالك التوفيق، وإنجزني أولهم 🌟", "إنجزني بيحبك أكتر من حبّ الواد لآخر قطعة بيتزا 🍕", "إنجزني معاك في الزحمة وفي الشغل وفي الإجازة 🚗💼", "اضغط براحة.. إنجزني حساس شوية 🥺", "إنجزني فخور بيك، من غير ما يعرف السبب 😂💜"], "en": ["I just discovered a huge secret.. Engezny loves you 💜", "Engezny loves you more than tea loves mint 🍵", "Engezny loves you even when you poke the wall 😄", "If love were tools, Engezny would open a whole store for you 🏪", "Engezny loves you more than it loves the weekend 😎", "Between us: Engezny pictures you while collecting tools 🤫", "Engezny loves you.. but it will not lend you money 😅", "Every tap makes Engezny's heart skip two extra beats 💓", "Engezny loves you more than people love fresh bread 🥖", "Even if you open another site, Engezny will forgive you 🥹", "Engezny is holding the background out of longing, tap gently ♥", "Engezny loves you like it loves strong Wi-Fi 📶", "If Engezny could blush, it would be red right now 😳", "Engezny made room in its heart for you, and in favorites too ❤️", "This whole background is love.. just a bit clingy 😂", "Engezny loves you with no terms and conditions 📜💜", "Tap once more and Engezny will cry happy tears 🥲", "Engezny says: you are the best thing that happened to the internet ✨", "Engezny loves you even if you skip the instructions 😉", "Engezny's love needs no monthly subscription 💸💜", "Engezny loves you more than a cat loves a cardboard box 🐈", "Here, a heart from Engezny.. tax included 💝", "Engezny loves you more than a student loves an early-submitted assignment 📚", "Engezny can see you from here.. and it is happy 👀💜", "Engezny says: take a breath, then get back to it, artist 🎨", "This is not an ad.. it is pure love from Engezny 🫶", "If Engezny were a coffee, it would be perfectly brewed at noon ☕", "Every tool here wishes you luck, Engezny first 🌟", "Engezny loves you more than the last slice of pizza 🍕", "Engezny is with you in the rush, at work and on vacation 🚗💼", "Tap gently.. Engezny is a little sensitive 🥺", "Engezny is proud of you, without knowing why 😂💜"]};
+async function vEgg(){
+  const cur=(S.ov.content&&S.ov.content.egg)||null;
+  const st={on:cur?cur.on!==false:true,ai:cur?cur.ai!==false:true,ar:(cur&&cur.ar&&cur.ar.length?cur.ar:EGG_DEF.ar).slice(),en:(cur&&cur.en&&cur.en.length?cur.en:EGG_DEF.en).slice()};
+  const lst=(k)=>`<div class="list" id="el_${k}">${st[k].map((t,i)=>`<div class="item" style="cursor:default" data-i="${i}"><input type="text" data-e="${k}" data-i="${i}" maxlength="140" value="${esc(t)}" dir="auto" style="flex:1"><button class="btn bad" data-rm="${k}" data-i="${i}" aria-label="حذف">حذف</button></div>`).join('')||'<p class="hint">القايمة فاضية: هيستخدم السطور الأصلية.</p>'}</div><div class="row" style="margin-top:8px"><input id="en_${k}" type="text" maxlength="140" placeholder="سطر جديد (8 حروف على الأقل)" dir="auto" style="flex:1"><button class="btn" data-add="${k}">+ ضيف</button></div>`;
+  $('#pane').innerHTML=`<div class="card"><p class="hint">القفشة اللي بتظهر لما الزائر يدوس كذا مرة ورا بعض على خلفية الموقع الفاضية. التعديل بيظهر في الموقع خلال حوالي 30 ثانية.</p><div id="em2"></div>
+  <label class="row"><input type="checkbox" id="eg_on" ${st.on?'checked':''} style="width:20px;height:20px"><span>تشغيل الإيستر إيج</span></label>
+  <label class="row" style="margin-top:8px"><input type="checkbox" id="eg_ai" ${st.ai?'checked':''} style="width:20px;height:20px"><span>خلّي الـ AI يضيف أسطر معاك بالتبادل (الـ AI ساعات بيطلع سطر ركيك)</span></label>
+  <h3>أسطر عربي (${st.ar.length})</h3>${lst('ar')}<h3>English lines (${st.en.length})</h3>${lst('en')}
+  <div class="sticky row" style="margin-top:14px"><button class="btn pri" id="eg_sv">حفظ</button><button class="btn" id="eg_rs">رجوع للأسطر الأصلية</button></div></div>`;
+  const grab=()=>{st.on=$('#eg_on').checked;st.ai=$('#eg_ai').checked;$('#pane').querySelectorAll('[data-e]').forEach(i=>{st[i.dataset.e][+i.dataset.i]=i.value})};
+  $('#pane').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{grab();st[b.dataset.rm].splice(+b.dataset.i,1);vEggRe(st)});
+  $('#pane').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{grab();const k=b.dataset.add,v=$('#en_'+k).value.trim();if(v.length<8){$('#em2').innerHTML='<div class="msg e">السطر لازم 8 حروف على الأقل.</div>';return}st[k].push(v);vEggRe(st)});
+  S.egg=st;
+  $('#eg_sv').onclick=async()=>{grab();const clean=(a)=>a.map(x=>x.trim()).filter(Boolean);const val={on:st.on,ai:st.ai,ar:clean(st.ar),en:clean(st.en)};const r=await api('/api/admin/content/egg','PUT',{value:val});if(!r.ok){$('#em2').innerHTML='<div class="msg e">'+esc(r.error==='bad_value'?'فيه سطر قصير أو طويل (8 لـ 140 حرف) أو فيه رابط/رموز مش مسموحة.':em(r.error))+'</div>';return}await loadAll();toast('اتحفظ.');vEgg()};
+  $('#eg_rs').onclick=async()=>{if(!confirm('ترجّع الأسطر الأصلية وتشغيل كل حاجة؟ (تقدر تتراجع من سجل الأنشطة)'))return;const r=await api('/api/admin/content/egg','DELETE');if(!r.ok){toast(em(r.error),null,true);return}await loadAll();toast('رجعت للأصل.');vEgg()}}
+function vEggRe(st){ // redraw after add/remove without saving
+  const keep=S.ov.content;S.ov.content={...(keep||{}),egg:{on:st.on,ai:st.ai,ar:st.ar.slice(),en:st.en.slice()}};vEgg();S.ov.content=keep;$('#em2').innerHTML='<div class="msg">لسه ما اتحفظش. دوس "حفظ".</div>'}
+// ---- Media library (free D1, images only, compressed in the browser)
+const fmtKB=(n)=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function shrinkImg(file){ // WebP, max 1600px, aim for <= 300 KB, hard cap 500 KB
+  const bmp=await new Promise((res,rej)=>{const im=new Image();const u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>rej(new Error('bad'));im.src=u});
+  const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  let q=.85,d='';for(let i=0;i<6;i++){d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))throw new Error('nowebp');if(d.length*.75<=300000)break;q-=.12}
+  if(d.length*.75>500000)throw new Error('big');return d}
+async function vMedia(){
+  $('#pane').innerHTML='<div class="card"><p class="hint">بحمّل…</p></div>';
+  const r=await api('/api/admin/media');if(!r.ok){$('#pane').innerHTML='<div class="card"><div class="msg e">'+esc(em(r.error))+'</div></div>';return}
+  const items=r.items||[];
+  $('#pane').innerHTML=`<div class="card"><p class="hint">صور بس. بتتصغّر وبتتحوّل WebP في المتصفح (أقصى 1600px، حوالي 150 لـ 300 KB) وبتتخزن في قاعدة البيانات المجانية (D1) من غير كارت. الحد: ${r.max_items} صورة، 500 KB للصورة. مستخدم: ${items.length} صورة (${fmtKB(r.used)}).</p><div id="mm"></div>
+  <div class="row"><input id="mf" type="file" accept="image/*" multiple style="flex:1"><button class="btn pri" id="mu">رفع</button></div>
+  <input id="mq" type="search" placeholder="دوّر باسم الصورة (حتى لو فيه غلط إملائي)…" style="margin-top:12px">
+  <div class="list" id="ml" style="margin-top:10px"></div></div>`;
+  const draw=(q)=>{const L=q?sfilter(items,q,x=>x.name,()=>'',x=>String(x.id)):items;
+    $('#ml').innerHTML=L.map(x=>`<div class="item" style="cursor:default" data-id="${x.id}"><img class="logo" alt="" loading="lazy" src="${API}/api/media/${x.id}" style="width:48px;height:48px;object-fit:cover;border-radius:8px"><span class="t"><b>${esc(x.name)}</b><small dir="ltr" style="text-align:right">/api/media/${x.id} · ${fmtKB(x.size)}</small></span><button class="btn" data-cp="${x.id}">نسخ الرابط</button><button class="btn bad" data-rm="${x.id}">مسح</button></div>`).join('')||'<p class="hint">مفيش صور.</p>';
+    $('#ml').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const u=API+'/api/media/'+b.dataset.cp;try{await navigator.clipboard.writeText(u);toast('اتنسخ الرابط.')}catch{prompt('انسخ الرابط:',u)}});
+    $('#ml').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('تمسح الصورة دي؟ لو مستخدمة في مكان هتختفي منه.'))return;const x=await api('/api/admin/media/'+b.dataset.rm,'DELETE');if(!x.ok){toast(em(x.error),null,true);return}toast('اتمسحت.');vMedia()})};
+  draw('');$('#mq').oninput=(e)=>draw(e.target.value.trim());
+  $('#mu').onclick=async()=>{const fs=[...$('#mf').files];if(!fs.length){$('#mm').innerHTML='<div class="msg e">اختار صورة الأول.</div>';return}
+    $('#mu').disabled=true;let ok=0,bad=[];for(const f of fs){try{if(!f.type.startsWith('image/'))throw new Error('type');const d=await shrinkImg(f);const x=await api('/api/admin/media','POST',{name:f.name.replace(/\.[^.]+$/,''),data:d});if(x.ok)ok++;else bad.push(f.name+': '+em(x.error))}catch(e){bad.push(f.name+': الصورة مش مقبولة أو كبيرة أوي')}}
+    $('#mu').disabled=false;if(bad.length){toast(ok+' اترفعت، '+bad.length+' فشلوا: '+bad[0],null,true)}else toast(ok+' صورة اتضافت.');vMedia()}}
+// ---- Prompt tool (mirrors the public "برومبت" page: on/off, texts, shortcut, target tools)
+const PG_ELIG=new Set(['ai','imagegen','imageedit','upscale','bgremove','video','audio','voice','writing','thumbs','logo','three','landing','subtitles','streaming']);
+const PG_RE=/\bai\b|a\.i|ذكاء|gpt|llm|copilot|generat|توليد|prompt/i;
+const pgEligible=(t)=>((t.cats&&t.cats.length?t.cats:[t.cat]).some(c=>PG_ELIG.has(c))||PG_RE.test((t.name||'')+' '+(t.desc||'')));
+// code and study categories: only AI tools count (same rule as the public page); hosting, docs and flashcard apps are not prompt targets
+function vPrompt(){const c=SITE(),p=c.prompt||{};let ex=new Set((p.excluded||[]).filter(x=>typeof x==='number'));let q='';
+  const all=mergedTools().filter(t=>!t._hidden);const el=all.filter(pgEligible);
+  $('#pane').innerHTML=`<div class="card"><h2 style="margin-top:0">أداة برومبت (مولد البرومبتات)</h2><p class="hint">صفحة مستقلة على الموقع وزرار اختصار فوق البحث في الرئيسية. الموقع بيحفظ مفيش أي برومبت ولا طلب، ومفيش هنا أي سجل للبرومبتات. المجالات المدعومة: صور وفيديو وصوت وكتابة وتصميم وبرمجة ومذاكرة وتلخيص ومحادثة. في البرمجة والمذاكرة بتظهر بس أدوات الذكاء الاصطناعي (مش الاستضافة ولا مواقع الدروس). الحد اليومي 5 برومبتات لكل شخص (محسوب على قد الحصة المجانية للذكاء الاصطناعي)، والعداد الكبير فوق الأداة بييجي من السيرفر وبيتجدد كل 24 ساعة من أول برومبت. الرقم ثابت في الكود مش بيتغير من هنا.</p>${cbx('p_on','الأداة شغالة (لو اتقفلت، الاختصار بيختفي والصفحة بتقول إنها متوقفة)',p.on!==false)}</div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">نصوص الصفحة</h2><p class="hint">سيبها فاضية عشان تفضل النصوص الأصلية.</p>${fld('p_pta','عنوان الصفحة بالعربي',p.pageTitleAr,{max:60,ph:'برومبت'})}${fld('p_pte','عنوان الصفحة بالإنجليزي',p.pageTitleEn,{dir:1,max:60,ph:'Prompt'})}${tfld('p_psa','وصف الصفحة بالعربي',p.pageSubAr,300)}${tfld('p_pse','وصف الصفحة بالإنجليزي',p.pageSubEn,300)}</div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">الاختصار في الرئيسية</h2>${fld('p_sta','عنوان الاختصار بالعربي',p.shortcutTitleAr,{max:60,ph:'برومبت'})}${fld('p_ste','عنوان الاختصار بالإنجليزي',p.shortcutTitleEn,{dir:1,max:60,ph:'Prompt'})}${tfld('p_sda','وصف الاختصار بالعربي',p.shortcutDescAr,260)}${tfld('p_sde','وصف الاختصار بالإنجليزي',p.shortcutDescEn,260)}<p class="hint">نص الخصوصية ثابت ومش بيتغير من هنا.</p></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">الأدوات اللي تظهر في القايمة</h2><p class="hint">القايمة بتتبني تلقائي من أدوات الموقع الشغالة (الذكاء الاصطناعي، الصور، الفيديو، الصوت، الكتابة…). أي أداة جديدة بتتضاف بتظهر لوحدها. هنا تقدر تخفي أدوات معينة من القايمة بس.</p><div class="row"><b id="p_cnt"></b></div><input id="p_q" type="search" placeholder="دور على أداة" aria-label="دور على أداة" style="margin:8px 0"><div id="p_list" class="list" style="max-height:340px;overflow:auto"></div></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">المرفقات في أداة برومبت (اختياري للزائر)</h2><p class="hint">الزائر يقدر يرفع صور أو ملفات أو فيديو مع وصف الطلب. الملفات بتتقرا على جهازه ومحتواها بيتبعت للذكاء الاصطناعي للتحليل بس ومش بيتحفظ. الحدود: 5 مرفقات، صورة لحد 15MB، ملف لحد 10MB، فيديو لحد 300MB (بيتاخد منه لقطات من غير صوت)، ونص الملف لحد 12 ألف حرف. الإيقاف الكامل أو إيقاف الصور والملفات بيتطبق في السيرفر. إيقاف الفيديو لوحده بيتطبق في الموقع، وإيقاف الصور بيوقف الفيديو برضه.</p>${cbx('p_aon','المرفقات شغالة',(p.attachments||{}).on!==false)}${cbx('p_aim','الصور',(p.attachments||{}).images!==false)}${cbx('p_avd','الفيديو (لقطات)',(p.attachments||{}).videos!==false)}${cbx('p_afl','الملفات (PDF, DOCX, نصوص)',(p.attachments||{}).files!==false)}</div>
+  <div class="card sticky row" style="margin-top:14px"><button class="btn pri" id="p_sv">حفظ</button><button class="btn" id="p_rs">رجوع للافتراضي</button></div>`;
+  const draw=()=>{const n=q.trim().toLowerCase();const rows=(n?sfilter(all,n,t=>t.name,t=>t.desc||'',t=>t.url||''):el).slice(0,150);
+    $('#p_cnt').textContent=(el.length-[...ex].filter(id=>el.some(t=>t.id===id)).length)+' أداة ظاهرة من '+el.length;
+    $('#p_list').innerHTML=rows.map(t=>`<label class="item" style="cursor:pointer"><span class="t"><b dir="auto">${esc(t.name)}</b><small>${pgEligible(t)?'':'(مش من النوع التلقائي، بتظهر لو اتشالت من الإخفاء)'}</small></span><span class="chk1"><input type="checkbox" data-ex="${t.id}" ${ex.has(t.id)?'':'checked'}><span>ظاهرة</span></span></label>`).join('')||'<p class="hint">مفيش نتيجة.</p>';
+    $('#p_list').querySelectorAll('[data-ex]').forEach(x=>x.onchange=()=>{const id=+x.dataset.ex;x.checked?ex.delete(id):ex.add(id);S.tdirty=true;$('#p_cnt').textContent=(el.length-[...ex].filter(i=>el.some(t=>t.id===i)).length)+' أداة ظاهرة من '+el.length})};
+  draw();$('#p_q').oninput=()=>{q=$('#p_q').value;draw()};$('#pane').addEventListener('input',()=>{S.tdirty=true});
+  const read=()=>{const o={on:CK('p_on'),pageTitleAr:V('p_pta'),pageTitleEn:V('p_pte'),pageSubAr:V('p_psa'),pageSubEn:V('p_pse'),shortcutTitleAr:V('p_sta'),shortcutTitleEn:V('p_ste'),shortcutDescAr:V('p_sda'),shortcutDescEn:V('p_sde'),excluded:[...ex].sort((a,b)=>a-b),attachments:{on:CK('p_aon'),images:CK('p_aim'),videos:CK('p_avd'),files:CK('p_afl')}};return o};
+  $('#p_sv').onclick=async()=>{const o=read();if(!o.on&&!confirm('ده هيقفل أداة برومبت عن كل الزوار ويشيل الاختصار. متأكد؟'))return;$('#p_sv').disabled=true;await saveSite(c=>{c.prompt=o},'اتحفظت إعدادات أداة برومبت.')};
+  $('#p_rs').onclick=async()=>{if(confirm('ترجّع أداة برومبت للإعدادات الافتراضية (شغالة، النصوص الأصلية، كل الأدوات ظاهرة)؟'))await saveSite(c=>{delete c.prompt},'اتعمل رجوع للافتراضي.')}}
+
+async function vLog(){$('#pane').innerHTML=skel();const r=await api('/api/admin/audit');if(!r.ok){$('#pane').innerHTML=`<div class="msg e">${esc(em(r.error))}</div>`;return}
+  const A={create:'إضافة',edit:'تعديل',hide:'إخفاء',show:'إظهار',restore:'رجوع للأصل',delete:'حذف',content:'تعديل نص/صورة',content_reset:'رجوع نص/صورة للأصل',undo:'استرجاع',reorder:'ترتيب التصنيفات',cats:'نقل تصنيفات',media_add:'رفع صورة',media_delete:'مسح صورة',denied_login:'محاولة دخول مرفوضة',login:'تسجيل دخول'};
+  const T={tools:'أداة',cats:'تصنيف',profs:'تخصص'};
+  const nm=(t)=>{const [k,id]=String(t||'').split(/:(.*)/s);if(k==='tools'){const o=(S.cat.tools.find(x=>String(x.id)===id)||ovRow('tools',id));return 'أداة: '+(o&&o.name?o.name:id)}if(k==='cats')return 'تصنيف: '+catName(id);if(k==='profs')return 'تخصص: '+id;return t||''};
+  const rows=r.rows;
+  $('#pane').innerHTML=`<div class="card"><p class="hint">آخر ${rows.length} حدث. على أي تعديل تقدر تشوف قبل/بعد وترجّعه لحالته القديمة. الرجوع نفسه بيتسجل وينفع يتراجع عنه. الترتيب الجماعي والنقل الجماعي ليهم زرار "تراجع" وقت التنفيذ بس.</p><div id="lm"></div><input id="lq" type="search" placeholder="دوّر في السجل (حتى لو فيه غلط إملائي)…"><div class="list" id="ll" style="margin-top:10px"></div></div>`;
+  const draw=(q)=>{const L=q?sfilter(rows,q,x=>(A[x.action]||x.action)+' '+nm(x.target),x=>x.detail||'',x=>x.target||''):rows;
+    $('#ll').innerHTML=L.map(x=>`<div class="item" style="cursor:default;flex-wrap:wrap" data-id="${x.id}"><span class="t"><b>${A[x.action]||esc(x.action)} · ${esc(nm(x.target))}</b><small>${new Date(x.ts).toLocaleString('ar-EG')} ${esc(x.detail||'')}</small></span>${x.r?`<button class="btn" data-df="${x.id}">قبل/بعد</button><button class="btn bad" data-rs="${x.id}">استرجاع القديم</button>`:''}<div data-dv="${x.id}" style="flex-basis:100%" hidden></div></div>`).join('')||'<p class="hint">مفيش سجل لسه.</p>';
+    $('#ll').querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{const box=$('#ll').querySelector('[data-dv="'+b.dataset.df+'"]');if(!box.hidden){box.hidden=true;return}box.hidden=false;box.innerHTML='<p class="hint">بحمّل…</p>';const d=await api('/api/admin/audit/'+b.dataset.df);if(!d.ok){box.innerHTML='<div class="msg e">'+esc(em(d.error))+'</div>';return}box.innerHTML=diffHtml(d.row)});
+    $('#ll').querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{const x=rows.find(y=>String(y.id)===b.dataset.rs);if(!confirm('هترجّع '+nm(x.target)+' لحالته قبل التغيير ده. أي تعديل بعده على نفس العنصر هيتلغي. متأكد؟'))return;b.disabled=true;const u=await api('/api/admin/restore','POST',{id:x.id});if(!u.ok){toast(em(u.error),null,true);b.disabled=false;return}await loadAll();toast('اتسترجع.');vLog()})};
+  draw('');$('#lq').oninput=(e)=>draw(e.target.value.trim())}
+function diffHtml(x){const pj=(v)=>{if(v==null||v===''||v==='BIG')return null;if(v==='-')return{__none:1};try{return JSON.parse(v)}catch{return null}};
+  const flat=(v)=>{if(!v)return null;if(v.__none)return{};if(v.data!==undefined&&typeof v.data==='string'){let d={};try{d=JSON.parse(v.data)}catch{};return{...d,hidden:!!v.hidden}}return typeof v==='object'&&!Array.isArray(v)?v:{value:v}};
+  const a=flat(pj(x.before)),b=flat(pj(x.after));if(!a||!b)return '<p class="hint">التفاصيل مش متاحة (كبيرة).</p>';
+  const sh=(v)=>{if(v===undefined)return '—';let t=typeof v==='string'?v:JSON.stringify(v);return esc(t.length>90?t.slice(0,90)+'…':t)};
+  const ks=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]));
+  if(!ks.length)return '<p class="hint">مفيش فرق ظاهر.</p>';
+  return '<div style="overflow:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><tr><th>الحقل</th><th>قبل</th><th>بعد</th></tr>'+ks.slice(0,30).map(k=>`<tr><td>${esc(k)}</td><td dir="auto" style="color:#b3402a">${sh(a[k])}</td><td dir="auto" style="color:#1f7a4a">${sh(b[k])}</td></tr>`).join('')+'</table></div>'}
+(async()=>{try{const s=JSON.parse(sessionStorage.getItem('eg.admin')||'null');if(s&&s.exp>Date.now()){S.sess=s.sess;S.who=s.who;hashRead();S.loading=true;render();await loadAll();S.loading=false;loadDash()}}catch{S.loading=false}render()})();
+</script>
+</body>
+</html>

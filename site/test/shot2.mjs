@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const p = await (await br.createBrowserContext()).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); });
+await p.setViewport({ width: 1280, height: 900 }); await p.goto('https://engezny.pages.dev/', { waitUntil: 'networkidle0' }); await new Promise(r=>setTimeout(r,800));
+await p.click('.eg-wel-go'); await new Promise(r=>setTimeout(r,500)); await p.click('.eg-pf-pop .eg-link'); await new Promise(r=>setTimeout(r,400));
+await p.evaluate(()=>{const b=[...document.querySelectorAll('.eg-links button')].find(x=>/التصنيفات/.test(x.textContent)); b.click();}); await new Promise(r=>setTimeout(r,900));
+const n=await p.$$eval('.fv-cc-t b',e=>e.map(x=>x.textContent)); console.log(n.length, n.slice(-12).join(' | ')); console.log('errors',JSON.stringify(errs.filter(e=>!/gstatic|favicon|net::ERR|Failed to load resource/.test(e))));
+await p.evaluate(()=>{const b=[...document.querySelectorAll('.fv-cc')].find(x=>/الثامبنيل|الإعلانات/.test(x.textContent)); b.click();}); await new Promise(r=>setTimeout(r,1200));
+await p.screenshot({path:'shots/newcat-live.png'}); await br.close();

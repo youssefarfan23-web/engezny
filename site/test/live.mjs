@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const sleep = (t) => new Promise(r => setTimeout(r, t));
+const p = await br.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('requestfailed', r => errs.push('REQFAIL ' + r.url()));
+await p.evaluateOnNewDocument(() => { try { localStorage.setItem('engezny.lang.v1', '"ar"'); } catch (e) {} });
+await p.setViewport({ width: 1280, height: 900 });
+await p.goto('https://engezny.pages.dev/', { waitUntil: 'networkidle2' }); await sleep(1500); await p.evaluate(() => document.querySelector('.eg-wel-x')?.click()); await sleep(300); await p.keyboard.press('Escape'); await sleep(300);
+await p.evaluate(() => document.querySelector('.eg-mode button')?.click()); await sleep(300);
+console.log('cta', !!(await p.$('.pg-cta')));
+await p.screenshot({ path: 'shots/live-home.png' });
+await p.evaluate(() => document.querySelector('.pg-cta').click()); await sleep(500);
+await p.click('#pg-tool'); await p.type('.pg-pop input', 'claude'); await sleep(200); await p.keyboard.press('Enter');
+await p.type('#pg-req', 'عايز أكتب إيميل لمدير الشركة أطلب فيه إجازة يومين الأسبوع الجاي بشكل مهذب');
+await p.click('.pg-go'); await p.waitForSelector('.pg-res, .pg-err', { timeout: 60000 });
+console.log('res', !!(await p.$('.pg-res')), errs.filter(e => !/hit|fonts|google/.test(e)).join('|'));
+await p.screenshot({ path: 'shots/live-prompt.png' });
+await br.close(); process.exit(0);

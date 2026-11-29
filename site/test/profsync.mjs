@@ -1,0 +1,30 @@
+import puppeteer from 'puppeteer-core'; import { start } from './server.mjs';
+const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+let fail = 0; const ok = (m, c) => { console.log((c ? 'ok' : 'FAIL') + ' - ' + m); if (!c) fail++; }; const sleep = (t) => new Promise(r => setTimeout(r, t));
+const type = async (p, sel, v) => { await p.$eval(sel, (e) => { e.scrollIntoView({ block: 'center' }); e.focus(); e.select(); }); await p.keyboard.press('Backspace'); await p.type(sel, v); };
+const mk = async () => { const cx = await br.createBrowserContext(); const p = await cx.newPage(); await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); }); await p.setViewport({ width: 1280, height: 900 }); await p.goto('http://localhost:18080/', { waitUntil: 'networkidle0' }); await sleep(800); await p.click('.eg-wel-go'); await sleep(600); return p; };
+const A = await mk();
+await A.evaluate(() => { const b = [...document.querySelectorAll('.eg-pf-chip')]; b[2].click(); b[3].click(); }); await sleep(200);
+await A.click('.eg-pf-pop .eg-wel-go'); await sleep(800);
+await A.evaluate(() => [...document.querySelectorAll('.eg-loginbtn')].find((b) => b.offsetParent).click()); await sleep(400);
+await A.evaluate(() => [...document.querySelectorAll('.eg-alt .eg-link')].find(x => /إنشاء حساب/.test(x.textContent)).click()); await sleep(400);
+await type(A, '#au', 'ProfUser'); await sleep(900); await type(A, '#ap', 'Blue-Falcon-2026'); await type(A, '#ap2', 'Blue-Falcon-2026'); await A.click('button[type=submit]');
+await A.waitForSelector('.eg-codes', { timeout: 20000 }); await A.click('.eg-modal .eg-check input'); await A.click('.eg-modal .eg-btn:not(.is-ghost)'); await sleep(1500);
+const row = () => srv.B.sheets.Users.rows.find((r) => r[1] === 'ProfUser');
+const d = () => JSON.parse(row()[9]);
+ok('guest profession choice was stored in the account (server): ' + JSON.stringify(d().profs), Array.isArray(d().profs) && d().profs.join() === 'creator,photo');
+// change on A while logged in
+await A.evaluate(() => { const b = [...document.querySelectorAll('.eg-links button')].find(x => /تخصصي|أدواتك/.test(x.textContent)); b.click(); }); await sleep(500); await A.click('.eg-page .eg-block-head .eg-link'); await sleep(500);
+await A.evaluate(() => { const c = [...document.querySelectorAll('.eg-pf-chip')]; c[4].click(); }); await A.evaluate(() => [...document.querySelectorAll('.eg-pf-page .eg-wel-go')][0].click()); await sleep(2500);
+ok('profession edit while logged in synced to server: ' + JSON.stringify(d().profs), d().profs.length === 3 && d().profs.includes('mediabuyer'));
+// device B: clean browser, login
+const Bp = await mk();
+ok('device B (guest) shows popup', !!(await Bp.$('.eg-pf-pop')));
+await Bp.click('.eg-pf-pop .eg-link'); await sleep(400);
+await Bp.evaluate(() => [...document.querySelectorAll('.eg-loginbtn')].find((b) => b.offsetParent).click()); await sleep(400);
+await type(Bp, '#au', 'ProfUser'); await type(Bp, '#ap', 'Blue-Falcon-2026'); await Bp.click('button[type=submit]'); await sleep(4500);
+await Bp.evaluate(() => { const b = [...document.querySelectorAll('.eg-links button')].find(x => /الرئيسية/.test(x.textContent)); b && b.click(); }); await sleep(800);
+const n = await Bp.$$eval('.eg-pf-home .eg-card', e => e.length);
+ok('device B after login shows Tools For You from account professions (' + n + ' cards)', n === 8);
+await Bp.evaluate(() => { const b = [...document.querySelectorAll('.eg-links button')].find(x => /أدواتك|تخصصي/.test(x.textContent)); b.click(); }); await sleep(500);
+console.log(fail ? 'FAILED ' + fail : 'profession sync checks passed'); await br.close(); srv.close(); process.exit(0);

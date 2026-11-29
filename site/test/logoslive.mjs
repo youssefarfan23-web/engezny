@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core'; 
+ const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const p = await br.newPage(); await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); });
+await p.setViewport({ width: 390, height: 1100, isMobile: true, hasTouch: true });
+await p.goto('https://engezny.pages.dev/', { waitUntil: 'networkidle0' }); await new Promise(r=>setTimeout(r,800));
+await p.click('.eg-wel-go').catch(()=>{});
+await new Promise(r=>setTimeout(r,500));
+await p.evaluate(()=>{ const i=document.querySelector('input[type=search],input'); });
+const st = await p.evaluate(()=>({cards:document.querySelectorAll('.eg-card').length, logos:document.querySelectorAll('.eg-logo').length}));
+console.log(JSON.stringify(st));
+await new Promise(r=>setTimeout(r,3000));
+console.log(JSON.stringify(await p.evaluate(()=>({on:document.querySelectorAll('.eg-logo.is-on').length,imgs:document.querySelectorAll('.eg-logo').length,letters:document.querySelectorAll('.eg-mono').length}))));
+await p.evaluate(()=>window.scrollTo(0,700)); await new Promise(r=>setTimeout(r,2500));
+await p.screenshot({ path: 'shots/logos-live-390.png' });
+await br.close();  process.exit(0);

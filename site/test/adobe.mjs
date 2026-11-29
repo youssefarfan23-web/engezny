@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core'; import { start } from './server.mjs';
+const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const p = await br.newPage(); await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); });
+await p.setViewport({ width: 1280, height: 900 });
+await p.goto('http://localhost:18080/', { waitUntil: 'networkidle0' }); await new Promise(r=>setTimeout(r,800));
+await p.click('.eg-wel-go').catch(()=>{});
+await new Promise(r=>setTimeout(r,400));
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>/^\s*برامج التصميم/.test(x.textContent)||/Design Software/.test(x.textContent)); b&&b.click();});
+await new Promise(r=>setTimeout(r,1500));
+const names=await p.$$eval('.eg-card-link',e=>e.map(a=>a.textContent.trim()));
+const adobe=names.filter(n=>/adobe/i.test(n)); console.log('cards',names.length,'adobe',adobe.length, adobe.join(' | '));
+await p.evaluate(()=>{const i=document.querySelector('.eg-search input'); });
+await p.screenshot({path:'shots/adobe-software.png'});
+await br.close(); srv.close(); process.exit(0);

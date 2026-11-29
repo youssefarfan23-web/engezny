@@ -1,0 +1,26 @@
+import puppeteer from 'puppeteer-core'; import crypto from 'crypto'; import { start } from './server.mjs';
+const pl = Buffer.from(JSON.stringify({ u: 'youssefarfanofficial', exp: Date.now() + 3600e3 })).toString('base64url');
+const TOK = pl + '.' + crypto.createHmac('sha256', 'testsecret').update(pl).digest('base64url');
+const api = (m, u, b) => fetch('http://localhost:8799' + u, { method: m, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + TOK, 'x-session': TOK }, body: b ? JSON.stringify(b) : undefined }).then(r => r.json());
+let fail = 0; const ok = (m, c) => { console.log((c ? 'ok' : 'FAIL') + ' - ' + m); if (!c) fail++; }; const sleep = (t) => new Promise(r => setTimeout(r, t));
+await api('PUT', '/api/admin/content/pages', { value: { items: [{ id: 'about-us', title: 'عنا', status: 'published', seoTitle: 'عنوان سيو', sections: [{ type: 'hero', title: 'أهلا بيك', text: '<b>x</b> سطر', label: 'ادخل', url: 'https://example.com' }, { type: 'text', title: 'ن', text: 'hidden-text', hidden: true }, { type: 'divider' }, { type: 'text', title: 'قسم', text: 'نص ظاهر' }] }, { id: 'dr', title: 'مسودة', status: 'draft', sections: [{ type: 'text', title: 'D', text: 'draft-x' }] }] } });
+const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const mk = async () => { const p = await br.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.setCacheEnabled(false); await p.setRequestInterception(true);
+  p.on('request', r => { const u = r.url(); if (u.includes('engezny-api.youssefarfan23.workers.dev')) r.continue({ url: u.replace('https://engezny-api.youssefarfan23.workers.dev', 'http://localhost:8799') }); else r.continue(); });
+  await p.setViewport({ width: 1280, height: 800 }); await p.evaluateOnNewDocument(() => { try { localStorage.setItem('engezny.lang.v1', '"ar"'); localStorage.removeItem('engezny.overlay.v1'); } catch (e) {} }); p.errs = errs; return p; };
+let p = await mk(); await p.goto('http://localhost:18080/#/p/about-us', { waitUntil: 'networkidle0' }); await sleep(2500);
+let t = await p.evaluate(() => document.body.innerText); ok('page renders hero + text', t.includes('أهلا بيك') && t.includes('نص ظاهر'));
+ok('hidden section not shown', !t.includes('hidden-text')); ok('html shown as plain text', t.includes('<b>x</b>'));
+ok('seo title applied', (await p.title()) === 'عنوان سيو'); await p.screenshot({ path: 'shots/site-cpage.png' });
+await p.goto('http://localhost:18080/#/p/dr', { waitUntil: 'networkidle0' }); await sleep(2000); t = await p.evaluate(() => document.body.innerText); ok('draft page = 404, no leak', t.includes('404') && !t.includes('draft-x'));
+// egg off
+console.log('PUT0', JSON.stringify(await api('PUT', '/api/admin/content/egg', { value: { on: false, ai: false, ar: ['سطر أدمن للاختبار 💜'], en: ['Admin test line here 💜'] } })));
+const tap = async (p) => { const pt = await p.evaluate(() => { for (let y = 300; y < 780; y += 20) for (const x of [4, 8, innerWidth - 4, innerWidth - 8, 20]) { const e = document.elementFromPoint(x, y); if (e && /^(eg-app|eg-shell)/.test(e.className || '') || e === document.body || e?.tagName === 'MAIN') return [x, y]; } return null; }); console.log('PT', JSON.stringify(pt), await p.evaluate(() => document.querySelector('.eg-app')?.getAttribute('lang'))); for (let i = 0; i < 6; i++) { await p.mouse.click(pt[0], pt[1]); await sleep(150); } await sleep(500); };
+p = await mk(); await p.goto('http://localhost:18080/#/', { waitUntil: 'networkidle0' }); await sleep(2500); await p.evaluate(() => document.querySelector('.eg-wel-x')?.click()); await sleep(300); await p.evaluate(() => document.querySelector('.eg-pf-pop')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))); await sleep(300); await tap(p); console.log('EGGS', await p.evaluate(() => document.querySelectorAll('.eg-egg').length));
+ok('egg off: no bubble', (await p.$('.eg-egg')) === null);
+console.log('PUT', JSON.stringify(await api('PUT', '/api/admin/content/egg', { value: { on: true, ai: false, ar: ['سطر أدمن للاختبار 💜'], en: ['Admin test line here 💜'] } })));
+p = await mk(); await p.goto('http://localhost:18080/#/', { waitUntil: 'networkidle0' }); await sleep(2500); await p.evaluate(() => document.querySelector('.eg-wel-x')?.click()); await sleep(300); await p.evaluate(() => document.querySelector('.eg-pf-pop')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))); await sleep(300); await tap(p); console.log('EGGS', await p.evaluate(() => document.querySelectorAll('.eg-egg').length));
+console.log('DBG', await p.evaluate(async () => JSON.stringify((await (await fetch(window.ENGEZNY_CONFIG.CONTENT_URL + '/api/public')).json()).content.egg)), await p.evaluate(() => document.querySelectorAll('.eg-egg').length));
+const b = await p.$eval('.eg-egg', e => e.textContent).catch(() => null); ok('egg on with admin line: ' + b, b === 'سطر أدمن للاختبار 💜');
+ok('no page errors', p.errs.length === 0 && true);
+console.log('FAILS', fail); await br.close(); process.exit(0);

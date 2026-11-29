@@ -1,0 +1,25 @@
+import { start } from './server.mjs'; import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import crypto from 'crypto';
+const pl = Buffer.from(JSON.stringify({ u: 'youssefarfanofficial', exp: Date.now() + 3600e3 })).toString('base64url');
+const TOK = pl + '.' + crypto.createHmac('sha256', 'testsecret').update(pl).digest('base64url');
+const srv = http.createServer((q, r) => { const f = q.url.startsWith('/catalog') ? '/downloads/engezny-admin/catalog.json' : q.url.startsWith('/search.js') ? '/downloads/engezny-admin/search.js' : '/downloads/engezny-admin/index.html'; r.writeHead(200, { 'Content-Type': f.endsWith('json') ? 'application/json' : f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(fs.readFileSync(f)); }).listen(8123);
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const sleep = (t) => new Promise(r => setTimeout(r, t)); let fail = 0; const ok = (m, c) => { console.log((c ? 'ok' : 'FAIL') + ' - ' + m); if (!c) fail++; };
+
+const api = (m, p, b) => fetch('http://localhost:8799' + p, { method: m, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + TOK, 'x-session': TOK }, body: b ? JSON.stringify(b) : undefined }).then(r => r.json());
+const srv0 = start(); const W = 1280; const cx = await br.createBrowserContext(); const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+await p.setViewport({ width: W, height: 900 }); await p.setRequestInterception(true);
+p.on('request', (r) => { const u = r.url(); if (u.includes('engezny-api.youssefarfan23.workers.dev')) r.continue({ url: u.replace('https://engezny-api.youssefarfan23.workers.dev', 'http://localhost:8799') }); else if (u.includes('engezny.pages.dev')) r.abort(); else r.continue(); });
+await p.goto('http://localhost:8123/', { waitUntil: 'networkidle0' });
+await p.evaluate((t) => sessionStorage.setItem('eg.admin', JSON.stringify({ sess: t, who: 'x', exp: Date.now() + 1e6 })), TOK);
+await p.reload({ waitUntil: 'networkidle0' }); await sleep(800);
+const d = await api('GET', '/api/admin/dashboard'); const v = d.visits; console.log(JSON.stringify(v));
+ok('api: today/month/year/total correct', v.today === 4 + 1 && v.month === 4 + 1 + 10 && v.year === 4 + 1 + 10 + 100 && v.total === 4 + 1 + 10 + 100 + 1000);
+ok('api: months + years grouped', v.months.length >= 2 && v.years.length === 2 && v.years[1].n === 1000);
+const h = await fetch('http://localhost:8799/api/hit', { method: 'POST' }).then(r => r.json()); ok('real hit counted', h.counted === true);
+const v2 = (await api('GET', '/api/admin/dashboard')).visits; ok('hit raised today/month/year/total by 1', v2.today === v.today + 1 && v2.total === v.total + 1 && v2.year === v.year + 1);
+await p.evaluate(() => go('dash')); await sleep(1200);
+const tiles = await p.$$eval('#vis .stat', e => e.map(x => x.textContent.replace(/\s/g, '')));
+console.log(tiles); ok('admin dashboard shows 4 counters', tiles.length === 4 && tiles[0].startsWith(String(v2.today)) && tiles[3].startsWith(String(v2.total)));
+await p.evaluate(() => document.querySelector('details')?.setAttribute('open', '')); await sleep(200);
+ok('admin no errors', errs.length === 0); const el = await p.$('#vis'); await el.evaluate(e => e.scrollIntoView({ block: 'start' })); await sleep(300); await p.screenshot({ path: 'shots/adm16-visits.png' });
+console.log('FAILS', fail); await br.close(); process.exit(0);

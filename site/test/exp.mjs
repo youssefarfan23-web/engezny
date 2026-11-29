@@ -1,0 +1,9 @@
+import puppeteer from 'puppeteer-core'; import { start } from './server.mjs';
+const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const sleep = (t) => new Promise(r => setTimeout(r, t));
+const cx = await br.createBrowserContext(); const p = await cx.newPage(); await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); });
+const c = await p.createCDPSession(); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await p.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true });
+await p.goto('http://localhost:18080/', { waitUntil: 'load' }); await sleep(1000); await p.click('.eg-wel-go').catch(() => {}); await sleep(500); const s = await p.$('.eg-pf-pop .eg-link'); if (s) await s.click(); await sleep(500);
+const V = [['base','*{}'],['mob_lite','.eg-aur,.eg-shape,.eg-dots,.eg-orb{display:none!important}'],['mob_lite+nobf','.eg-aur,.eg-shape,.eg-dots,.eg-orb{display:none!important}*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'],['mesh_only_static','.eg-aur,.eg-shape,.eg-dots,.eg-orb{display:none!important}.eg-bg::before{animation:none!important}'],['orbs_only','.eg-aur,.eg-shape,.eg-dots{display:none!important}.eg-bg::before,.eg-bg::after{animation:none!important}'],['mesh_anim_only','.eg-aur,.eg-shape,.eg-dots,.eg-orb{display:none!important}']];
+for (const [k, css] of V) { const h = await p.addStyleTag({ content: css }); await sleep(700); const a = await p.metrics(); await sleep(2500); const b = await p.metrics(); console.log(k.padEnd(14), Math.round((b.TaskDuration - a.TaskDuration) * 1000), 'ms/2.5s style', Math.round((b.RecalcStyleDuration - a.RecalcStyleDuration) * 1000)); if (k !== 'base') await p.evaluate((el) => el.remove(), h); }
+await br.close(); srv.close(); process.exit(0);

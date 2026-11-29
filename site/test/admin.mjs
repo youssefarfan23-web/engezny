@@ -1,0 +1,30 @@
+import puppeteer from 'puppeteer-core';
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const sleep = (t) => new Promise(r => setTimeout(r, t)); let fail = 0; const ok = (m, c) => { console.log((c ? 'ok' : 'FAIL') + ' - ' + m); if (!c) fail++; };
+const calls = [];
+for (const W of [320, 390, 1280]) {
+  const cx = await br.createBrowserContext(); const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.setViewport({ width: W, height: 900, isMobile: W < 700 });
+  await p.setRequestInterception(true);
+  p.on('request', (r) => { const u = r.url(); if (u.includes('engezny-api')) { calls.push(r.method() + ' ' + u.split('workers.dev')[1]); const h = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' }; if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: h }); const j = u.endsWith('/all') ? { ok: true, tools: [{ id: 3, builtin: true, name: 'Edited Three' }, { id: 4, builtin: true, hidden: true }, { id: 10001, builtin: false, name: 'My New Tool', url: 'https://example.com', cat: 'ai', cats: ['ai'], free: true }], cats: [], profs: [], content: {} } : u.endsWith('/audit') ? { ok: true, rows: [{ ts: Date.now(), action: 'edit', target: 'tools:3', detail: 'name' }] } : u.includes('/session') ? { ok: false, error: 'not_admin' } : { ok: true, id: 10002 }; r.respond({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify(j) }); } else r.continue(); });
+const ovf = async (n) => { const o = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth, [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && !e.closest('.tabs')).slice(0,3).map(e => e.tagName + '#' + e.id + '.' + e.className)]); ok(W + ' ' + n + ' no overflow ' + o[0] + '/' + o[1] + ' ' + o[2].join(','), o[0] <= o[1]); };
+  await p.goto('https://engezny-admin.pages.dev/', { waitUntil: 'networkidle0' });
+  await p.screenshot({ path: `shots/admin-login-${W}.png` });
+  ok(W + ' login form shown', !!(await p.$('#lf')));
+  await p.evaluate(() => sessionStorage.setItem('eg.admin', JSON.stringify({ sess: 'x.y', who: 'يوسف', exp: Date.now() + 1e6 })));
+  await p.reload({ waitUntil: 'networkidle0' }); await sleep(600);
+  const n = await p.$$eval('.item', e => e.length); ok(W + ' tools list rendered (' + n + ' rows)', n >= 60);
+  ok(W + ' overlay badges (edited / hidden / new)', await p.evaluate(() => /معدّلة/.test(document.body.innerText) && /مخفية/.test(document.body.innerText) && /جديدة/.test(document.body.innerText)));
+  await p.screenshot({ path: `shots/admin-tools-${W}.png` });
+  await p.evaluate(() => document.querySelector('.item').click()); await sleep(500); ok(W + ' edit dialog opens', await p.evaluate(() => document.querySelector('#dlg').open));
+  await p.screenshot({ path: `shots/admin-edit-${W}.png` });
+  await p.evaluate(() => { document.querySelector('#f_name').value = 'Changed'; }); await p.click('#sv'); await sleep(700);
+  ok(W + ' save sends PUT to /api/admin/tools/<id>', calls.some(c => /^PUT \/api\/admin\/tools\/\d+$/.test(c)));
+  await p.evaluate(() => [...document.querySelectorAll('[data-t]')].find(b => b.dataset.t === 'texts').click()); await sleep(400); await ovf('texts'); await p.screenshot({ path: `shots/admin-texts-${W}.png` });
+  await p.evaluate(() => [...document.querySelectorAll('[data-t]')].find(b => b.dataset.t === 'cats').click()); await sleep(400); await ovf('cats'); ok(W + ' categories list', (await p.$$eval('.item', e => e.length)) >= 33);
+  await p.evaluate(() => [...document.querySelectorAll('[data-t]')].find(b => b.dataset.t === 'profs').click()); await sleep(400); await ovf('profs'); ok(W + ' professions list', (await p.$$eval('.item', e => e.length)) >= 33);
+  await p.evaluate(() => [...document.querySelectorAll('[data-t]')].find(b => b.dataset.t === 'log').click()); await sleep(500); ok(W + ' log tab', /تعديل/.test(await p.evaluate(() => document.body.innerText)));
+  const ov = await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth); ok(W + ' no horizontal overflow', !ov);
+  ok(W + ' no page errors', errs.length === 0); await cx.close();
+}
+await br.close(); process.exit(fail ? 1 : 0);

@@ -1,0 +1,27 @@
+import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import crypto from 'crypto';
+const pl = Buffer.from(JSON.stringify({ u: 'youssefarfanofficial', exp: Date.now() + 3600e3 })).toString('base64url');
+const TOK = pl + '.' + crypto.createHmac('sha256', 'testsecret').update(pl).digest('base64url');
+const srv = http.createServer((q, r) => { const f = q.url.startsWith('/catalog') ? '/downloads/engezny-admin/catalog.json' : q.url.startsWith('/search.js') ? '/downloads/engezny-admin/search.js' : '/downloads/engezny-admin/index.html'; r.writeHead(200, { 'Content-Type': f.endsWith('json') ? 'application/json' : f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(fs.readFileSync(f)); }).listen(8123);
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' });
+const sleep = (t) => new Promise(r => setTimeout(r, t)); let fail = 0; const ok = (m, c) => { console.log((c ? 'ok' : 'FAIL') + ' - ' + m); if (!c) fail++; };
+const pub = async () => (await (await fetch('http://localhost:8799/api/public')).json()).content.site || {};
+const api = (m, p, b) => fetch('http://localhost:8799' + p, { method: m, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + TOK, 'x-session': TOK }, body: b ? JSON.stringify(b) : undefined }).then(r => r.json());
+const W = 1280; const cx = await br.createBrowserContext(); const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+await p.setViewport({ width: W, height: 900 }); await p.setRequestInterception(true);
+p.on('request', (r) => { const u = r.url(); if (u.includes('engezny-api.youssefarfan23.workers.dev')) r.continue({ url: u.replace('https://engezny-api.youssefarfan23.workers.dev', 'http://localhost:8799') }); else if (u.includes('engezny.pages.dev')) r.abort(); else r.continue(); });
+await p.goto('http://localhost:8123/', { waitUntil: 'networkidle0' });
+await p.evaluate((t) => sessionStorage.setItem('eg.admin', JSON.stringify({ sess: t, who: 'x', exp: Date.now() + 1e6 })), TOK);
+await p.reload({ waitUntil: 'networkidle0' }); await sleep(800);
+
+const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#e91e63'; x.fillRect(0, 0, 64, 64); return c.toDataURL('image/png'); });
+let r = await api('POST', '/api/admin/media', { name: 'شعار تجربة', data: png }); ok('media uploaded', r.ok);
+await p.evaluate(() => document.querySelector('[data-t=texts]').click()); await sleep(1800);
+const opts = await p.$$eval('#lgf + select option', e => e.length); ok('library select next to logo input ' + opts, opts === 2);
+await p.select('#lgf + select', String(r.id)); await sleep(300);
+ok('logo preview updated + save enabled', await p.evaluate(() => /api\/media\//.test(document.getElementById('lg').src) && !document.getElementById('slg').disabled));
+await p.evaluate(() => document.getElementById('slg').click()); await sleep(2000);
+const pj = await (await fetch('http://localhost:8799/api/public')).json(); ok('logo saved as library URL', /\/api\/media\/\d+$/.test(pj.content.logo || ''));
+const ph = await p.$$eval('#phf + select', e => e.length); ok('library select next to owner photo', ph === 1);
+await p.screenshot({ path: 'shots/adm14-mediapick.png' });
+ok('no page errors ' + errs.join('|'), errs.length === 0);
+console.log('FAILS', fail); await br.close(); srv.close(); process.exit(0);

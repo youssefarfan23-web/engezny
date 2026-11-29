@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer-core';
+const url = process.argv[2], rate = Number(process.argv[3] || 4), label = process.argv[4] || '';
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = (t) => new Promise(r => setTimeout(r, t));
+const cx = await br.createBrowserContext(); const p = await cx.newPage(); const cdp = await p.createCDPSession();
+await p.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+let bytes = 0, reqs = 0, imgs = 0; await cdp.send('Network.enable'); cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; reqs++; });
+await cdp.send('Emulation.setCPUThrottlingRate', { rate }); await cdp.send('Performance.enable');
+const t0 = Date.now(); await p.goto(url, { waitUntil: 'load' }); const tl = Date.now() - t0;
+await p.waitForSelector('.eg-app', { timeout: 30000 }); const tapp = Date.now() - t0;
+await sleep(2500);
+const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
+const a = await m();
+const info = await p.evaluate(() => ({ nodes: document.querySelectorAll('*').length, imgs: document.images.length, lazy: [...document.images].filter(i => i.loading === 'lazy').length, h: document.documentElement.scrollHeight, fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime | 0 }));
+await p.evaluate(() => document.querySelector('.eg-wel-x,.eg-wel-go')?.click()); await sleep(1000);
+// scroll test: 30 steps down the page, count long frames
+const sc = await p.evaluate(async () => { const fr = []; let last = performance.now(); let on = true; const t = () => { const n = performance.now(); fr.push(n - last); last = n; if (on) requestAnimationFrame(t); }; requestAnimationFrame(t);
+  const H = document.documentElement.scrollHeight; for (let y = 0; y < Math.min(H, 12000); y += 160) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } on = false; fr.sort((x, y) => x - y); return { n: fr.length, p95: fr[Math.floor(fr.length * .95)] | 0, max: fr[fr.length - 1] | 0, long: fr.filter(x => x > 50).length }; });
+const b = await m();
+console.log(`${label} x${rate}: load=${tl}ms app=${tapp}ms fcp=${info.fcp}ms nodes=${info.nodes} imgs=${info.imgs}(lazy ${info.lazy}) pageH=${info.h} reqs=${reqs} bytes=${(bytes/1024)|0}KB scrollFrames p95=${sc.p95}ms max=${sc.max}ms >50ms:${sc.long}/${sc.n} scripts=${((b.ScriptDuration)).toFixed(2)}s`);
+await br.close(); process.exit(0);

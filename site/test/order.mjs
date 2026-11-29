@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core'; import { start } from './server.mjs';
+const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = (t) => new Promise(r => setTimeout(r, t));
+let fail = 0; const ok = (c, m) => { console.log((c ? 'ok' : 'FAIL') + ' - ' + m); if (!c) fail++; };
+const cx = await br.createBrowserContext(); const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); });
+await p.setViewport({ width: 390, height: 900, isMobile: true, hasTouch: true }); await p.goto('http://localhost:18080/', { waitUntil: 'load' }); await sleep(800);
+await p.click('.eg-wel-go').catch(() => {}); await sleep(500);
+await p.evaluate(() => { const b = [...document.querySelectorAll('button,a')].find(x => /التصنيفات|تصفح كل/.test(x.innerText)); b && b.click(); }); await sleep(800);
+const cats = await p.$$eval('.fv-cc', e => e.map(x => x.innerText.replace(/\s+/g, ' ').slice(0, 28))); console.log(cats.slice(0, 12).join(' | '));
+ok(cats.length === 35, 'categories ' + cats.length); ok(/الذكاء/.test(cats[0]), 'first category is AI: ' + cats[0]);
+await p.screenshot({ path: 'shots/order-cats-390.png' });
+await p.evaluate(() => { const b = [...document.querySelectorAll('.fv-cc')].find(x => /الذكاء/.test(x.innerText)); b.click(); }); await sleep(900);
+const names = await p.$$eval('.eg-card', e => e.slice(0, 10).map(x => x.innerText.split('\n')[0])); console.log(names.join(' | '));
+ok(names.length >= 8, 'ai tools shown'); ok(errs.length === 0, 'no console errors'); await p.screenshot({ path: 'shots/order-ai-390.png' });
+console.log(fail ? 'FAILED ' + fail : 'all passed'); await br.close(); srv.close(); process.exit(0);
