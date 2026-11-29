@@ -1,0 +1,6 @@
+import puppeteer from 'puppeteer-core'; const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = (t) => new Promise(r => setTimeout(r, t));
+const mk = async (u) => { const p = await br.newPage(); const e = []; p.on('console', m => /Content Security|Refused|frame/i.test(m.text()) && e.push(m.text().slice(0, 200))); await p.goto(u, { waitUntil: 'load' }); await sleep(3000); return { p, e }; };
+let { p, e } = await mk('https://csptest.engezny-admin.pages.dev/frame.html'); const fr = p.frames().map(f => f.url()); console.log('allowed-origin frame:', fr, await Promise.all(p.frames().slice(1).map(f => f.evaluate(() => document.querySelectorAll('.eg-app').length).catch(() => 'err'))), e);
+({ p, e } = await mk('https://csptest.engezny-admin.pages.dev/index.html')); 
+const q = await br.newPage(); await q.setContent('<iframe id=f src="https://csptest.engezny.pages.dev/"></iframe>'); await sleep(2500); const f2 = q.frames()[1]; console.log('foreign-origin frame (about:blank parent) loaded app?', f2 ? await f2.evaluate(() => document.querySelectorAll('.eg-app').length).catch(() => 'blocked/err') : 'no frame');
+await br.close(); process.exit(0);

@@ -1,4 +1,4 @@
-const J = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...h } });
+const J = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...h } });
 const normUser = (u) => String(u || '').normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').trim();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -25,6 +25,7 @@ async function hk(env, s) { const b = new TextEncoder().encode((env.SESSION_SECR
 // Rate limiting never stores a raw IP: the key is "prefix:" + salted hash, and rows older than a day are deleted.
 // Free allowance 10,000 neurons per day; measured about 200 neurons per request (10,353 neurons over the day's real calls); 85% budget = 8,500; 42 requests; shared by about 8 daily users = 5 each.
 const DAILY_PER_PERSON = 5;
+const SITE_PROMPTS_PER_DAY = 36; // 36 x ~200 neurons = ~7,200, plus up to 6 love lines (~150 each); stays under 10,000
 async function dailyPeek(env, ipk) {
   const key = 'prd:' + (await hk(env, ipk)); const t = now(); const row = await env.DB.prepare('SELECT n, win FROM ratelimit WHERE k=?').bind(key).first();
   if (!row || t - row.win > 86400000) return { left: DAILY_PER_PERSON, max: DAILY_PER_PERSON, reset_in: 0 };
@@ -258,7 +259,7 @@ export default {
         const b = await req.json().catch(() => ({})); const en = b && b.lang === 'en';
         if (!env.AI) return R({ ok: false, error: 'no_ai' }, 503);
         if (await limited(env, 'love:' + ip, 6, 600000)) return R({ ok: false, error: 'rate_limited' }, 429);
-        if (await limited(env, 'loveday:' + new Date().toISOString().slice(0, 10), 250, 86400000)) return R({ ok: false, error: 'daily_cap' }, 429);
+        if (await limited(env, 'loveday:' + new Date().toISOString().slice(0, 10), 6, 86400000)) return R({ ok: false, error: 'daily_cap' }, 429);
         const themes = ['food and tea', 'football and cafes', 'the internet and wifi', 'school and exams', 'cats and pets', 'sleep and mornings', 'phones and battery', 'weddings and family', 'traffic and microbuses', 'shopping and discounts', 'movies and series', 'gym and diets', 'weather and summer', 'friends and gossip', 'money and salary'];
         const pick = themes.sort(() => Math.random() - 0.5).slice(0, 4).join(', ');
         const exAr = ['إنجزني بيحبك أكتر من حبّ الشاي للنعناع 🍵', 'لو الحب أدوات، إنجزني كان فتحلك محل كامل 🏪', 'إنجزني بيحبك.. بس مش هيسلّفك فلوس 😅', 'إنجزني بيحبك زي ما بيحب الواي فاي القوي 📶', 'لو كان إنجزني بيعرف يتكسف، كان احمر دلوقتي 😳', 'إنجزني بيحبك من غير شروط وأحكام 📜'];
@@ -308,7 +309,8 @@ export default {
         if (!env.AI) return R({ ok: false, error: 'no_ai' }, 503, nostore);
         const ipk = await ipHash(req.headers.get('CF-Connecting-IP') || 'x');
         { const dwait = await limitedWait(env, 'prd:' + ipk, DAILY_PER_PERSON, 86400000); if (dwait) return R({ ok: false, error: 'daily_cap', retry_after: dwait, left: 0, max: DAILY_PER_PERSON, reset_in: dwait }, 429, nostore); const wait = await limitedWait(env, 'pr:' + ipk, 30, 600000); if (wait) return R({ ok: false, error: 'rate_limited', retry_after: wait }, 429, nostore); }
-        if (await limited(env, 'prday:' + new Date().toISOString().slice(0, 10), 2500, 86400000)) return R({ ok: false, error: 'daily_cap' }, 429, nostore);
+        // Site-wide ceiling under the free 10,000-neuron/day allowance (about 200 neurons per prompt): going over makes Cloudflare block the whole account for about 24h, so we stop earlier and say so honestly.
+        if (await limited(env, 'prday:' + new Date().toISOString().slice(0, 10), SITE_PROMPTS_PER_DAY, 86400000)) { await dailyRefund(env, ipk); return R({ ok: false, error: 'ai_quota' }, 503, nostore); }
         const visual = /صور[ةه]?|رسم|لوجو|شعار|تصميم|فيديو|فيلم|مشهد|انيميشن|image|photo|picture|logo|draw|illustrat|video|clip|animation|poster|banner/i.test(request);
         // Optional attachments: images (and video frames) go to a vision model, documents arrive as extracted text. Memory only, never stored.
         let attachCtx = '';

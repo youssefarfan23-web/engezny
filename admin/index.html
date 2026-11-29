@@ -420,7 +420,7 @@ function initLinks(id,arr,onChange){let L=(arr||[]).map(x=>({ar:x.ar||'',en:x.en
 let PVT=null;
 function previewPane(getDraft,w0){return `<div class="card" style="margin-top:14px"><div class="row"><b style="flex:1">معاينة مباشرة قبل الحفظ</b><select id="pvw" style="width:auto"><option value="390">موبايل</option><option value="820">تابلت</option><option value="1280" ${w0==='d'?'selected':''}>كمبيوتر</option></select></div><div id="pvbox" style="overflow:hidden;margin-top:10px;border:1px solid var(--line);border-radius:14px"><iframe id="pv" title="معاينة الموقع" src="${SITEURL}?preview=1" style="border:0;background:#fff;transform-origin:top right"></iframe></div><p class="hint">المعاينة بتعرض الموقع الحقيقي بالتعديلات اللي لسه ما اتحفظتش. مفيش حاجة بتتغير للزوار غير لما تدوس حفظ.</p></div>`}
 function bindPreview(getDraft){const f=$('#pv');if(!f)return;const fit=()=>{const w=+$('#pvw').value,box=$('#pvbox'),s=Math.min(1,box.clientWidth/w);f.style.width=w+'px';f.style.height=Math.round(560/s)+'px';f.style.transform='scale('+s+')';box.style.height=Math.round(560)+'px'};
-  const send=()=>{try{f.contentWindow.postMessage({type:'eg-preview',conf:getDraft()},'*')}catch{}};
+  const send=()=>{try{f.contentWindow.postMessage({type:'eg-preview',conf:getDraft()},'https://engezny.pages.dev')}catch{}};
   f.onload=()=>{send();setTimeout(send,600)};$('#pvw').onchange=()=>{fit();setTimeout(send,200)};fit();addEventListener('resize',fit);
   $('#pane').addEventListener('input',()=>{S.tdirty=true;clearTimeout(PVT);PVT=setTimeout(send,250)});$('#pane').addEventListener('change',()=>{clearTimeout(PVT);PVT=setTimeout(send,250)});S.pvSend=send}
 
