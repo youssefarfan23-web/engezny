@@ -35,5 +35,7 @@ let b3 = JSON.parse(JSON.stringify(base)); b3[0].learn[0].lists[0].d = ''; conso
 let b4 = JSON.parse(JSON.stringify(base)); b4[0].learn[0].programs[0].url = 'javascript:alert(1)'; console.log('js url rejected', await bad(b4));
 console.log('no auth', (await fetch(API, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: '{}' })).status);
 await fetch(API, { method: 'DELETE', headers: HH });
+const V = JSON.parse(JSON.stringify(base)); V[0].learn[0].lists[0].v = 5000; console.log('views without date rejected', await bad(V)); V[0].learn[0].lists[0].vd = '2026-11-29'; console.log('views with date ok', await bad(V)); V[0].learn[0].programs[0].alts = [1,2,3,4,5,6,7]; console.log('7 alts rejected', await bad(V));
+console.log('alts kept', JSON.stringify(pub.content.paths[0].learn[0].programs[0].alts));
 console.log('errs', JSON.stringify(errs));
 await br.close(); process.exit(0);

@@ -146,8 +146,8 @@ export function FreeLine({ id }: { id: number }) {
 
 /** Learning paths: ordered free tools plus where to learn (YouTube playlists, program download pages, free and paid routes). Every link must be https; playlist links must be YouTube. */
 export type PRoute = { k: 'free' | 'paid' | 'unk'; ar: string; en: string; url: string; d: string };
-export type PProg = { name: string; url: string; ar: string; en: string; routes: PRoute[] };
-export type PList = { t: string; url: string; lang: 'ar' | 'en'; d: string };
+export type PProg = { name: string; url: string; ar: string; en: string; routes: PRoute[]; alts: number[] };
+export type PList = { t: string; url: string; lang: 'ar' | 'en'; d: string; v: number; vd: string };
 export type PLearn = { ar: string; en: string; programs: PProg[]; lists: PList[] };
 export type LPath = { id: string; ar: string; en: string; steps: { ar: string; en: string; dar: string; den: string; tools: number[] }[]; learn: PLearn[] };
 const okHttps = (u: unknown): string => (typeof u === 'string' && /^https:\/\/[^\s<>"']{4,300}$/.test(u) ? u : '');
@@ -163,8 +163,8 @@ export function pathsList(): LPath[] {
         const steps = (Array.isArray(s.steps) ? s.steps : []).map((st: any) => ({ ar: String(st?.ar || ''), en: String(st?.en || st?.ar || ''), dar: String(st?.dar || ''), den: String(st?.den || st?.dar || ''), tools: (Array.isArray(st?.tools) ? st.tools : []).map(Number).filter((n: number) => tools.some((t) => t.id === n)).slice(0, 12) })).filter((st: any) => st.ar && st.tools.length);
         const learn: PLearn[] = (Array.isArray(s.learn) ? s.learn : []).map((g: any) => ({
             ar: String(g?.ar || ''), en: String(g?.en || g?.ar || ''),
-            programs: (Array.isArray(g?.programs) ? g.programs : []).map((p: any) => ({ name: String(p?.name || ''), url: okHttps(p?.url), ar: String(p?.ar || ''), en: String(p?.en || p?.ar || ''), routes: (Array.isArray(p?.routes) ? p.routes : []).map((r: any) => { const url = okHttps(r?.url); const k = ['free', 'paid', 'unk'].includes(r?.k) ? r.k : 'unk'; return { k: url ? k : 'unk', ar: String(r?.ar || ''), en: String(r?.en || r?.ar || ''), url, d: url ? okD(r?.d) : '' } as PRoute; }) })).filter((p: PProg) => p.name),
-            lists: (Array.isArray(g?.lists) ? g.lists : []).map((l: any) => ({ t: String(l?.t || ''), url: okYt(l?.url), lang: l?.lang === 'en' ? 'en' : 'ar', d: okD(l?.d) } as PList)).filter((l: PList) => l.t && l.url && l.d),
+            programs: (Array.isArray(g?.programs) ? g.programs : []).map((p: any) => ({ name: String(p?.name || ''), url: okHttps(p?.url), ar: String(p?.ar || ''), en: String(p?.en || p?.ar || ''), routes: (Array.isArray(p?.routes) ? p.routes : []).map((r: any) => { const url = okHttps(r?.url); const k = ['free', 'paid', 'unk'].includes(r?.k) ? r.k : 'unk'; return { k: url ? k : 'unk', ar: String(r?.ar || ''), en: String(r?.en || r?.ar || ''), url, d: url ? okD(r?.d) : '' } as PRoute; }), alts: (Array.isArray(p?.alts) ? p.alts : []).map(Number).filter((n: number) => tools.some((t) => t.id === n)).slice(0, 6) })).filter((p: PProg) => p.name),
+            lists: (Array.isArray(g?.lists) ? g.lists : []).map((l: any) => ({ t: String(l?.t || ''), url: okYt(l?.url), lang: l?.lang === 'en' ? 'en' : 'ar', d: okD(l?.d), v: Number.isInteger(l?.v) && l.v > 0 && l.v < 1e11 && okD(l?.vd) ? l.v : 0, vd: okD(l?.vd) } as PList)).filter((l: PList) => l.t && l.url && l.d),
         })).filter((g: PLearn) => g.programs.length || g.lists.length);
         if (steps.length || learn.length) out.push({ id: s.id, ar: s.ar, en: String(s.en || s.ar), steps, learn });
     }
@@ -201,12 +201,13 @@ export function PathPage({ id, onBack, render }: { id: string; onBack: () => voi
                     {g.programs.length > 0 && <><div className="x-lh">{tr('x_ln_prog')}</div><div className="x-progs">{g.programs.map((p, pi) => <div className="x-prog" key={pi}>
                         <div className="x-prog-h"><b lang="en">{p.name}</b>{p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">{tr('x_ln_dl')}</a>}</div>
                         {(ar ? p.ar : p.en) && <p>{ar ? p.ar : p.en}</p>}
+                        {p.alts.length > 0 && <div className="x-palts"><b>{tr('x_ln_alts')}</b> {p.alts.map((id) => { const t = tools.find((x) => x.id === id); return t ? <a key={id} className="x-palt" href={t.url} target="_blank" rel="noopener noreferrer" lang="en">{t.name}</a> : null; })}</div>}
                         <div className="x-routes">{p.routes.map((r, ri) => <div key={ri} className={'x-route x-route-' + r.k}><b>{tr(RLAB[r.k])}</b> <span>{ar ? r.ar : r.en}</span>{r.url && <> <a href={r.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{r.d ? <small className="x-ok"> {tr('x_fl_on', { d: r.d })}</small> : null}</div>)}</div>
                     </div>)}</div></>}
-                    {g.lists.length > 0 && <><div className="x-lh">{tr('x_ln_lists')}</div><ul className="x-pls">{[...g.lists].sort((a, b) => (a.lang === b.lang ? 0 : a.lang === 'ar' ? -1 : 1)).map((l, li) => <li key={li}>
+                    {g.lists.length > 0 && <><div className="x-lh">{tr('x_ln_lists')}</div><ul className="x-pls">{[...g.lists].map((x, ix) => ({ x, ix })).sort((a, b) => (a.x.lang === b.x.lang ? (b.x.v - a.x.v) || (a.ix - b.ix) : a.x.lang === 'ar' ? -1 : 1)).map((o) => o.x).map((l, li) => <li key={li}>
                         <span className={'x-lang x-lang-' + l.lang}>{l.lang === 'ar' ? tr('x_ln_ar') : tr('x_ln_en')}</span>
                         <a href={l.url} target="_blank" rel="noopener noreferrer" dir="auto">{l.t}</a>
-                        <small className="x-ok">{tr('x_ln_chk', { d: l.d })}</small>
+                        {l.v > 0 && <small className="x-views">👁 {l.v.toLocaleString(ar ? 'ar-EG' : 'en-US')} {tr('x_ln_views')} ({l.vd})</small>}<small className="x-ok">{tr('x_ln_chk', { d: l.d })}</small>
                     </li>)}</ul></>}
                 </div>)}
                 <p className="x-sub">{tr('x_ln_note')}</p>

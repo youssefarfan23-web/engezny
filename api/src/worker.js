@@ -253,13 +253,15 @@ function cleanPaths(v) { // learning paths: plain text only, https links only, p
           if (r.k !== 'unk' && (!ru || !rd)) return null;
           routes.push({ k: r.k, ar: ra, en: re, url: ru, d: ru ? rd : '' });
         }
-        programs.push({ name, url: url || '', ar: pa, en: pe, routes });
+        const alts = []; if (p.alts !== undefined) { if (!Array.isArray(p.alts) || p.alts.length > 6) return null; for (const x of p.alts) { const n = Number(x); if (!Number.isInteger(n) || n < 1 || n > 999999) return null; alts.push(n); } }
+        programs.push({ name, url: url || '', ar: pa, en: pe, routes, alts });
       }
       const lists = [];
       for (const l of g.lists) {
         if (!l || typeof l !== 'object') return null; const t = str(l.t, 160), u = yt(l.url), d = day(l.d);
         if (!t || !u || !d || !['ar', 'en'].includes(l.lang)) return null; // every playlist needs a title, a YouTube link and a checked date
-        lists.push({ t, url: u, lang: l.lang, d });
+        let v = 0, vd = ''; if (l.v !== undefined && l.v !== null && l.v !== '') { v = Number(l.v); vd = day(l.vd); if (!Number.isInteger(v) || v < 0 || v > 1e10 || (v > 0 && !vd)) return null; if (v === 0) vd = ''; } // a views number needs the date it was read
+        lists.push({ t, url: u, lang: l.lang, d, v, vd: vd || '' });
       }
       learn.push({ ar: ga, en: ge, programs, lists });
     }

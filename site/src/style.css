@@ -1056,3 +1056,8 @@ html[data-theme="night"] .x-prog, html[data-theme="night"] .x-pls li, .eg-app[da
 html[data-theme="night"] .x-route, .eg-app[data-theme="night"] .x-route { color: #f1eefc; }
 html[data-theme="night"] .x-prog a, html[data-theme="night"] .x-pls a, html[data-theme="night"] .x-route a, .eg-app[data-theme="night"] .x-prog a, .eg-app[data-theme="night"] .x-pls a, .eg-app[data-theme="night"] .x-route a { color: #b9b0ff; }
 html[data-theme="night"] .x-lh, .eg-app[data-theme="night"] .x-lh { color: #cfcaf0; }
+
+.x-palts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font-size: 12.5px; }
+.x-palt { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(40,170,110,.55); background: rgba(40,170,110,.12); text-decoration: none; min-height: 28px; display: inline-flex; align-items: center; }
+.x-views { color: var(--ink2); font-weight: 700; }
+html[data-theme="night"] .x-views, .eg-app[data-theme="night"] .x-views { color: #d9d4f5; }
