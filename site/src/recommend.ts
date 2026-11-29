@@ -1,4 +1,5 @@
 import { cats, tools, type Tool } from './tools';
+import { freeOf } from './ext';
 
 export const norm = (s: string) => s.toLowerCase().replace(/[ً-ٰٟ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 
@@ -29,6 +30,19 @@ const INTENTS: Intent[] = [
   I('textures', 'تكستشر وباترن وفرش', ['تكستشر', 'texture', 'باترن', 'pattern', 'فرشه', 'فرش', 'brush', 'خامه', 'grain', 'نويز', 'خلفيه نقوش']),
 ];
 
+const EXTRA: Record<string, string[]> = {
+  upscale: ['اكبر', 'كبر', 'تكبير', 'وضح', 'اوضح', 'واضح', 'جوده', '4k', 'hd', 'مهزوز', 'ضبابي', 'باهت', 'ترميم', 'صوره صغيره'],
+  bgremove: ['ازال', 'شيل خلفي', 'امسح خلفي', 'احذف خلفي', 'فصل الخلفي', 'قص الصور', 'قص صوره'],
+  logo: ['لوجو', 'شعار', 'علامه تجاريه'], fonts: ['خط', 'حروف', 'تايبو'],
+  video: ['ريل', 'ريلز', 'مونتاج', 'قص فيديو', 'ركب فيديو', 'فيديو', 'تيك', 'شورت', 'shorts'],
+  audio: ['تعليق صوتي', 'سجل صوت', 'صوت', 'اغاني', 'موسيق', 'ميوزك', 'فويس'],
+  ai: ['ترجم', 'لخص', 'تلخيص', 'اكتب', 'كتابه', 'نص', 'شات', 'اشرح', 'ايميل', 'محتوي', 'كابشن', 'ملخص'],
+  templates: ['بوستر', 'سوشيال', 'بوست', 'انستا', 'فيسبوك', 'ستوري', 'بانر', 'دعوه', 'فلاير', 'cv', 'سيره ذاتيه'],
+  productivity: ['جدول', 'مهام', 'تنظيم', 'اوفيس', 'وورد', 'اكسل', 'word', 'excel'],
+  three: ['3d', 'مجسم', 'ثلاثي'], icons: ['ايقون', 'ايكون'],
+};
+for (const it of INTENTS) for (const x of EXTRA[it.cat] || []) { const n = norm(x); if (!it.pats.includes(n)) it.pats.push(n); }
+
 export type Pick = { t: Tool; score: number; why: string };
 export type Rec = { understood: string[]; understoodCats: string[]; best: Pick | null; alts: Pick[]; steps: { label: string; t: Tool }[]; wantsPaid: boolean; wantsFree: boolean; empty: boolean };
 
@@ -36,6 +50,15 @@ const WORD = /[^a-z0-9ء-ي+]+/;
 const STOP = new Set(['انا', 'عايز', 'عاوز', 'عايزه', 'اعمل', 'اعمله', 'هعمل', 'بيه', 'موقع', 'مواقع', 'ادوات', 'اداه', 'استخدم', 'استخدمه', 'استخدمها', 'عشان', 'علشان', 'ايه', 'اي', 'في', 'من', 'علي', 'عن', 'الي', 'مع', 'او', 'ده', 'دي', 'هو', 'لو', 'يعني', 'لي', 'لا', 'بس', 'كمان', 'احسن', 'افضل', 'ممكن', 'محتاج', 'محتاجه', 'رشحلي', 'اقترح', 'للـ', 'ال', 'the', 'a', 'to', 'for', 'i', 'want', 'need', 'and', 'of', 'tool', 'website', 'site']);
 
 const toolText = (t: Tool) => norm([t.name, t.desc, t.kw].join(' '));
+/** One typo allowed (a letter added, dropped or changed) for words of 5+ letters. */
+const near = (a: string, b: string): boolean => {
+  if (a === b) return true; if (a.length < 5 || b.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+};
+const wordsCache = new Map<number, string[]>();
+const wordsOf = (t: Tool) => { let w = wordsCache.get(t.id); if (!w) { w = toolText(t).split(WORD).filter((x) => x.length >= 5); wordsCache.set(t.id, w); } return w; };
 const catAr = (id: string) => cats.find((c) => c.id === id)?.ar || id;
 
 export function recommend(query: string): Rec {
@@ -45,26 +68,29 @@ export function recommend(query: string): Rec {
   const tokens = q.split(WORD).filter((w) => w.length > 1 && !STOP.has(w));
   const hits = INTENTS.map((it) => {
     let n = 0;
-    for (const p of it.pats) if (q.includes(p)) n += p.length > 3 ? 2 : 1;
+    for (const p of it.pats) { if (q.includes(p)) n += p.length > 3 ? 2 : 1; else if (p.length >= 5 && !p.includes(' ') && tokens.some((w) => near(w, p))) n += 1; }
     return { it, n };
   }).filter((h) => h.n > 0).sort((a, b) => b.n - a.n).slice(0, 4);
   const catW: Record<string, number> = {};
   hits.forEach((h, i) => { catW[h.it.cat] = 14 - i * 3 + Math.min(h.n, 4); });
   const scored: Pick[] = tools.map((t) => {
     const tt = toolText(t);
-    let s = Math.max(0, ...t.cats.map((c) => catW[c] || 0));
+    const catB = Math.max(0, ...t.cats.map((c) => catW[c] || 0)) + (catW[t.cat] ? 3 : 0);
     let m = 0;
-    for (const w of tokens) if (tt.includes(w)) m++;
-    s += m * 3;
-    if (norm(t.name).length > 2 && q.includes(norm(t.name))) s += 8;
-    if (s > 0) { if (t.top) s += 2; if (t.fresh) s += 0.5; }
+    for (const w of tokens) { if (tt.includes(w)) m++; else if (w.length >= 5 && wordsOf(t).some((x) => near(w, x))) m += 0.6; }
+    const named = norm(t.name).length > 2 && q.includes(norm(t.name));
+    let s = catB + Math.min(m, 3) * 3 + (named ? 8 : 0);
+    // with a clear job in the question, a tool must belong to that job or be named or match several words
+    if (hits.length ? !(catB > 0 || named || m >= 2) : s < 3) return { t, score: 0, why: '' };
+    if (t.top) s += 3; if (t.fresh) s += 0.5;
+    { const fl = freeOf(t.id); if (fl && !wantsPaid) s += fl.s === 'free' ? 2.5 : fl.s === 'limited' ? 1 : fl.s === 'paid' ? -4 : 0; }
     if (t.paid) s += wantsPaid ? 3 : -7;
     else if (t.free) s += wantsPaid ? 0 : wantsFree ? 3 : 1.5;
     else if (wantsFree) s -= 1;
     return { t, score: s, why: '' };
   }).filter((p) => p.score > 3).sort((a, b) => b.score - a.score || a.t.id - b.t.id);
   const mk = (p: Pick): Pick => {
-    const badge = p.t.paid ? 'مدفوع' : p.t.free ? 'مجاني بالكامل' : 'مجاني بحدود';
+    const fl = freeOf(p.t.id); const badge = fl && fl.s !== 'unk' ? (fl.s === 'free' ? 'مجاني ✓ اتأكدنا' : fl.s === 'limited' ? 'مجاني بحدود ✓ اتأكدنا' : 'مدفوع ✓ اتأكدنا') : p.t.paid ? 'مدفوع' : p.t.free ? 'مجاني بالكامل' : 'مجاني بحدود';
     return { ...p, why: `${catAr(p.t.cat)} · ${badge}. ${p.t.desc}` };
   };
   const top = scored.slice(0, 7).map(mk);
