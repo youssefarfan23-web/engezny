@@ -46,7 +46,7 @@ function restorePos() {
   try { const r = sessionStorage.getItem(POS); sessionStorage.removeItem(POS); st = r ? JSON.parse(r) : null; } catch { /* ignore */ }
   if (!st || Date.now() - st.t > 30000 || st.h !== location.hash) return;
   const segs = Array.isArray(st.segs) ? st.segs : [];
-  const y = st.y < 20 ? 0 : st.y; let stop = false; const t0 = Date.now(); const halt = () => { stop = true; };
+  const y = Number.isFinite(Number(st.y)) && Number(st.y) >= 20 ? Math.min(Number(st.y), 1e6) : 0; let stop = false; const t0 = Date.now(); const halt = () => { stop = true; };
   for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, halt, { once: true, passive: true });
   let segDone = false;
   const step = () => {
