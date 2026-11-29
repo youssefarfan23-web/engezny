@@ -986,3 +986,5 @@ html[data-theme="night"] .x-stk, .eg-app[data-theme="night"] .x-stk { background
 .x-collect { padding: 14px; border: 1px dashed var(--line); border-radius: 16px; background: rgba(255,255,255,.7); } .x-collect p { margin: 6px 0 10px; line-height: 1.7; }
 .x-bar { height: 8px; border-radius: 99px; background: rgba(120,120,160,.2); overflow: hidden; } .x-bar i { display: block; height: 100%; background: var(--pri); }
 .x-fine { margin-top: 18px; font-size: 12px; opacity: .75; line-height: 1.7; }
+
+.x-fl-unk { background: transparent; border: 1.5px dashed rgba(120,120,160,.55); } .x-fl-unk b { opacity: .85; } .x-guess { opacity: .9; font-style: italic; }

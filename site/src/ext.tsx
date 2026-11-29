@@ -129,13 +129,14 @@ export function freeOf(id: number): FreeL | null {
     const e = Object.prototype.hasOwnProperty.call(ov, String(id)) ? ov[String(id)] : sd[String(id)];
     if (!e || typeof e !== 'object' || !['free', 'limited', 'paid', 'unk'].includes(e.s)) return null;
     const url = /^https:\/\//.test(String(e.url || '')) ? String(e.url) : '';
-    if (!url && e.s !== 'unk') return { s: 'unk', ar: '', en: '', url: '', d: '' }; // no official page, no claim
+    if (e.s === 'unk') return { s: 'unk', ar: String(e.ar || ''), en: String(e.en || e.ar || ''), url: '', d: '' }; // best-known note, always shown as unconfirmed, never with a source link
+    if (!url) return { s: 'unk', ar: '', en: '', url: '', d: '' }; // no official page, no verified claim
     return { s: e.s, ar: String(e.ar || ''), en: String(e.en || e.ar || ''), url: /^https:\/\//.test(String(e.url || '')) ? String(e.url) : '', d: String(e.d || '') };
 }
 export function FreeLine({ id }: { id: number }) {
     const f = freeOf(id); if (!f) return null;
     const txt = curLang() === 'ar' ? (f.ar || f.en) : (f.en || f.ar);
-    return <div className={'x-fl x-fl-' + f.s}><b>{tr('x_fl_' + f.s)}</b>{f.s !== 'unk' && txt ? <span> {txt}</span> : null}{f.url && <> <a href={f.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{f.d && <small> {tr('x_fl_on', { d: f.d })}</small>}</div>;
+    return <div className={'x-fl x-fl-' + f.s}><b>{tr('x_fl_' + f.s)}</b>{f.s === 'unk' ? (txt ? <span className="x-guess"> {tr('x_fl_guess')} {txt}</span> : null) : (txt ? <span> {txt}</span> : null)}{f.url && <> <a href={f.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{f.d && <small> {tr('x_fl_on', { d: f.d })}</small>}</div>;
 }
 
 /** Shareable favorites: only the tool ids go to the server (no account, no IP stored). */

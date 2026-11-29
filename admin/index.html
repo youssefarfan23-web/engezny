@@ -675,7 +675,7 @@ async function vFreel(){
   const LB={free:'مجاني فعلًا',limited:'مجاني بحدود',paid:'مدفوع',unk:'السعر مش مؤكد'};
   const today=new Date().toISOString().slice(0,10);
   const draw=(sel)=>{
-    $('#pane').innerHTML=`<div class="card"><p class="hint">سطر "المجاني فعلًا" بيظهر على كارت الأداة. اكتبه بس بعد ما تتأكد من صفحة الأداة الرسمية وحط رابطها. لو مش متأكد اختار "السعر مش مؤكد". (${Object.keys(map).length} أداة معلّمة)</p><div id="fm"></div>
+    $('#pane').innerHTML=`<div class="card"><p class="hint">سطر "المجاني فعلًا" بيظهر على كارت الأداة. اكتبه بس بعد ما تتأكد من صفحة الأداة الرسمية وحط رابطها. لو مش متأكد اختار "السعر مش مؤكد" واكتب اللي تعرفه بصيغة "غالبًا..." (هيظهر للزائر بشكل منفصل ومكتوب إنه من غير تأكيد، من غير لينك). (${Object.keys(map).length} أداة معلّمة)</p><div id="fm"></div>
     <input type="search" id="fq" placeholder="دوّر على أداة" dir="auto"><div id="fr"></div>
     ${sel?`<div class="card" style="margin:10px 0"><h3>${esc(nm(sel))}</h3><label class="f">الحالة</label><select id="f_s">${Object.entries(LB).map(([k,v])=>`<option value="${k}" ${((map[sel]||{}).s||'unk')===k?'selected':''}>${v}</option>`).join('')}</select>
     <label class="f">سطر عربي (اللي بيتحسب مجاني وإيه الحدود)</label><input type="text" id="f_ar" maxlength="200" dir="auto" value="${esc((map[sel]||{}).ar||'')}"><label class="f">English line</label><input type="text" id="f_en" maxlength="200" dir="ltr" value="${esc((map[sel]||{}).en||'')}">
