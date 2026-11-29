@@ -30,6 +30,7 @@ export function addedText(added?: string): string {
 
 type Go = (v: any) => void;
 const I = (p: string) => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={p} /></svg>;
+export const ICON_TOP = 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2';
 export const ICON_STK = 'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5 M3 17.5l9 5 9-5';
 export const ICON_NEW = 'M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z';
 
@@ -38,6 +39,7 @@ export function EntryRow({ go, hasNew }: { go: Go; hasNew: boolean }) {
     return <nav className="x-row" aria-label={tr('x_row_aria')}>
         {stacksList().length > 0 && <button type="button" onClick={() => go({ page: 'stacks' })}><span className="x-ico">{I(ICON_STK)}</span><b><span>{tr('x_stk_a')}</span><span>{tr('x_stk_b')}</span></b></button>}
         <button type="button" onClick={() => go({ page: 'newest' })}><span className="x-ico">{I(ICON_NEW)}{hasNew && <u aria-label={tr('b_new')} />}</span><b><span>{tr('x_new_a')}</span><span>{tr('x_new_b')}</span></b></button>
+        <button type="button" onClick={() => go({ page: 'top' })}><span className="x-ico">{I(ICON_TOP)}</span><b><span>{tr('x_top_a')}</span><span>{tr('x_top_b')}</span></b></button>
     </nav>;
 }
 
@@ -183,5 +185,31 @@ export function SharedFavPage({ code, onBack, onAdd, render, have }: { code: str
             {list.length > 0 && <div className="x-sh-add"><button type="button" className="eg-btn" disabled={fresh.length === 0 || added > 0} onClick={() => { onAdd(fresh.map((t) => t.id)); setAdded(fresh.length); }}>{added > 0 ? tr('x_sh_added', { n: added }) : fresh.length === 0 ? tr('x_sh_have') : tr('x_sh_add', { n: fresh.length })}</button></div>}
             {list.length ? render(list) : <p className="x-empty">{tr('x_sh_gone')}</p>}
         </>}
+    </section>;
+}
+
+/** Most used: counts a tool open per visitor per day on the server, only for visitors in Egypt. No cookies, no visitor ids. */
+if (typeof window !== 'undefined') {
+    window.addEventListener('eg-open', (e) => {
+        const id = Number((e as CustomEvent).detail); if (!id) return;
+        try { const k = 'engezny.clk.' + id; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch { /* private mode: the server still caps per day */ }
+        const base = apiBase(); if (!base) return;
+        fetch(base + '/api/click', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }), keepalive: true }).catch(() => {});
+    });
+}
+export function TopPage({ onBack, render }: { onBack: () => void; render: (list: Tool[], extra: (t: Tool) => React.ReactNode) => React.ReactNode }) {
+    const [d, setD] = React.useState<{ ready: boolean; total: number; need: number; items: { id: number; n: number }[] } | null>(null); const [err, setErr] = React.useState(false);
+    React.useEffect(() => { let dead = false; fetch(apiBase() + '/api/top', { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (!dead && j && j.ok) setD(j); else if (!dead) setErr(true); }).catch(() => !dead && setErr(true)); return () => { dead = true; }; }, []);
+    const list = d && d.ready ? d.items.map((x) => tools.find((t) => t.id === x.id)).filter(Boolean) as Tool[] : [];
+    const nOf = (id: number) => (d ? d.items.find((x) => x.id === id)?.n : 0) || 0;
+    return <section className="eg-page">
+        <button type="button" className="eg-back" onClick={onBack}>{tr('back_home')}</button>
+        <div className="eg-block-head"><h1>{tr('x_top_title')}</h1></div>
+        <p className="x-sub">{tr('x_top_sub')}</p>
+        {err && <p className="x-empty">{tr('x_sh_fail')}</p>}
+        {!err && !d && <p className="x-sub">{tr('x_sh_loading')}</p>}
+        {d && !d.ready && <div className="x-collect" role="status"><b>{tr('x_top_collect')}</b><p>{tr('x_top_collect_t', { n: d.total, need: d.need })}</p><div className="x-bar" aria-hidden="true"><i style={{ width: Math.min(100, Math.round((d.total / d.need) * 100)) + '%' }} /></div></div>}
+        {d && d.ready && (list.length ? render(list, (t) => <div className="x-date">{tr('x_top_n', { n: nOf(t.id) })}</div>) : <div className="x-collect" role="status"><b>{tr('x_top_collect')}</b><p>{tr('x_top_few')}</p></div>)}
+        <p className="x-fine">{tr('x_top_priv')}</p>
     </section>;
 }

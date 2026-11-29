@@ -12,7 +12,7 @@ await p.evaluate((t) => sessionStorage.setItem('eg.admin', JSON.stringify({ sess
 await p.reload({ waitUntil: 'networkidle0' }); await sleep(800);
 
 await p.evaluate(() => document.querySelector('[data-t=tools]').click()); await sleep(900);
-await p.evaluate(() => document.querySelector('[data-t=dash]').click()); await sleep(1200); console.log('dash', await p.evaluate(() => document.querySelector('#pane').innerText.includes('لينكات المفضلة المشاركة')), await p.evaluate(() => S.dash && S.dash.shares)); await p.screenshot({path:'shots/x5-admin.png'});
+await p.evaluate(() => document.querySelector('[data-t=dash]').click()); await sleep(1200); console.log('dash', await p.evaluate(() => document.querySelector('#pane').innerText.includes('لينكات المفضلة المشاركة')), await p.evaluate(() => S.dash && S.dash.shares)); await p.screenshot({path:'shots/x6-admin.png', fullPage:true}); console.log('top card', await p.evaluate(() => document.querySelector('#pane').innerText.includes('الأكثر استخدامًا')));
 await p.evaluate(() => document.querySelector('[data-t=freel]').click()); await sleep(800);
 await p.type('#fq', 'Photoshop'); await sleep(500); await p.evaluate(() => document.querySelector('[data-pk]').click()); await sleep(400);
 await p.evaluate(() => { document.querySelector('#f_s').value = 'paid'; document.querySelector('#f_ar').value = 'مدفوع بالاشتراك'; document.querySelector('#f_en').value = 'Subscription'; document.querySelector('#f_u').value = 'https://www.adobe.com/products/photoshop.html'; });

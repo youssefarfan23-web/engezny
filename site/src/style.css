@@ -982,3 +982,7 @@ html[data-theme="night"] .x-stk, .eg-app[data-theme="night"] .x-stk { background
 
 .x-sh-note { flex-basis: 100%; margin: 6px 0 0; font-size: 12.5px; line-height: 1.6; } .x-sh-note input { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 12.5px; background: rgba(255,255,255,.9); color: var(--ink); } .x-sh-note.is-err { color: #b3261e; }
 .x-sh-add { margin: 8px 0 12px; }
+
+.x-collect { padding: 14px; border: 1px dashed var(--line); border-radius: 16px; background: rgba(255,255,255,.7); } .x-collect p { margin: 6px 0 10px; line-height: 1.7; }
+.x-bar { height: 8px; border-radius: 99px; background: rgba(120,120,160,.2); overflow: hidden; } .x-bar i { display: block; height: 100%; background: var(--pri); }
+.x-fine { margin-top: 18px; font-size: 12px; opacity: .75; line-height: 1.7; }

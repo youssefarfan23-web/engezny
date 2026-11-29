@@ -13,7 +13,7 @@ let p = await page(base);
 p = await page(base);
 ok(await p.evaluate(() => { location.hash = '#/'; return true; }), 'home'); await sleep(800);
 const btns = await p.$$eval('.x-row button', e => e.map(b => b.innerText.replace(/\s+/g, ' ').trim())); console.log(btns.join(' | '));
-ok(btns.length === 2 && btns[0].includes('ستاكات'), 'home row has the stacks button + new');
+ok(btns.length === 3 && btns[0].includes('ستاكات'), 'home row has the stacks button + new');
 await p.screenshot({ path: 'shots/x3-home.png', clip: { x: 0, y: 0, width: 390, height: 420 } });
 await p.click('.x-row button'); await sleep(900); ok((await p.evaluate(() => location.hash)) === '#/stacks', 'button opens #/stacks');
 const ns = await p.$$eval('.x-stk', e => e.length); ok(ns === 5, '5 built-in stacks listed: ' + ns);

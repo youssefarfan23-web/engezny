@@ -175,6 +175,16 @@ function promptSystem(kind, lang, outLang) {
 }
 let shareReady = false;
 async function ensureShare(env) { if (shareReady) return; await env.DB.prepare('CREATE TABLE IF NOT EXISTS shares (code TEXT PRIMARY KEY, ids TEXT NOT NULL, title TEXT NOT NULL DEFAULT \'\', ts INTEGER NOT NULL)').run(); shareReady = true; }
+let clickReady = false;
+async function ensureClicks(env) { if (clickReady) return; await env.DB.prepare('CREATE TABLE IF NOT EXISTS clicks (day TEXT NOT NULL, id INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, id))').run(); clickReady = true; }
+const cairoDay = (off = 0) => new Date(Date.now() + 2 * 3600 * 1000 - off * 86400000).toISOString().slice(0, 10);
+const TOP_MIN_TOTAL = 50, TOP_MIN_EACH = 2; // below this the site says "collecting data": no ranking from a handful of clicks
+async function topClicks(env, days = 7) {
+  await ensureClicks(env); const since = cairoDay(days - 1);
+  const tot = (await env.DB.prepare('SELECT COALESCE(SUM(n),0) AS n FROM clicks WHERE day >= ?').bind(since).first()).n;
+  const rows = (await env.DB.prepare('SELECT id, SUM(n) AS n FROM clicks WHERE day >= ? GROUP BY id ORDER BY n DESC, id ASC LIMIT 30').bind(since).all()).results;
+  return { total: tot, items: rows.map((r) => ({ id: r.id, n: r.n })) };
+}
 async function ipHash(ip) { const b = new TextEncoder().encode('prompt|' + ip); const h = await crypto.subtle.digest('SHA-256', b); return [...new Uint8Array(h)].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join(''); }
 const SNAPMAX = 30000;
 async function snapRow(env, tbl, id) { const r = await env.DB.prepare(`SELECT data, hidden, builtin FROM ${tbl} WHERE id=?`).bind(tbl === 'tools' ? Number(id) : id).first(); if (!r) return '-'; const j = JSON.stringify({ data: r.data, hidden: r.hidden, builtin: r.builtin }); return j.length > SNAPMAX ? 'BIG' : j; }
@@ -422,6 +432,23 @@ export default {
         await env.DB.prepare('INSERT INTO comments (name,text,status,pinned,member,ts,h) VALUES (?,?,?,?,?,?,?)').bind(name || '', text, st, 0, member, now(), h).run();
         return R({ ok: true, status: st });
       }
+      if (p === '/api/click' && req.method === 'POST') { // per-tool open counter for visitors in Egypt: a number per tool per day, no cookies, no ids of visitors
+        const ip = req.headers.get('CF-Connecting-IP') || 'x';
+        const country = (req.headers.get('CF-IPCountry') || (env.ALLOW_LOCAL ? req.headers.get('X-Test-Country') : '') || '').toUpperCase();
+        let b = null; try { b = await req.json(); } catch { return R({ ok: false, error: 'bad_value' }, 400); }
+        const id = Number(b && b.id); if (!Number.isInteger(id) || id < 1 || id > 999999) return R({ ok: false, error: 'bad_value' }, 400);
+        if (country !== 'EG') return R({ ok: true, counted: false });
+        if (await limited(env, 'clkall:' + ip, 80, 86400000)) return R({ ok: true, counted: false });
+        if (await limited(env, 'clk' + id + ':' + ip, 1, 86400000)) return R({ ok: true, counted: false });
+        await ensureClicks(env); const day = cairoDay();
+        await env.DB.prepare('INSERT INTO clicks (day, id, n) VALUES (?,?,1) ON CONFLICT(day,id) DO UPDATE SET n = n + 1').bind(day, id).run();
+        if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM clicks WHERE day < ?').bind(cairoDay(60)).run();
+        return R({ ok: true, counted: true });
+      }
+      if (p === '/api/top' && req.method === 'GET') {
+        const t = await topClicks(env, 7); const ready = t.total >= TOP_MIN_TOTAL;
+        return R({ ok: true, ready, total: t.total, need: TOP_MIN_TOTAL, items: ready ? t.items.filter((x) => x.n >= TOP_MIN_EACH).slice(0, 20) : [] });
+      }
       if (p === '/api/share' && req.method === 'POST') { // shareable favorites link: stores only the tool ids and a short title, no IP, no account
         const ip = req.headers.get('CF-Connecting-IP') || 'x';
         if (await limited(env, 'share:' + ip, 10, 3600000)) return R({ ok: false, error: 'rate_limited' }, 429);
@@ -496,7 +523,8 @@ export default {
         const denied = (await q('SELECT COUNT(*) n FROM audit WHERE action=\'denied_login\' AND ts > ' + (Date.now() - 7 * 86400000))).n;
         let acc = { ok: false, ms: 0 }; { const a0 = Date.now(); try { const r = await fetch(env.ACCOUNTS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'me', token: 'health' }), redirect: 'follow' }); const j = await r.json(); acc = { ok: typeof j === 'object' && j !== null, ms: Date.now() - a0 }; } catch { acc = { ok: false, ms: Date.now() - a0 }; } }
         let shares = 0; try { await ensureShare(env); shares = (await env.DB.prepare('SELECT COUNT(*) n FROM shares').first()).n; } catch { /* optional */ }
-        return R({ ok: true, shares, counts: c, stats, visits, stats_since: first, last, denied_7d: denied, health: { api: true, d1, d1ms, accounts: acc, ai: !!env.AI } });
+        let top = { total: 0, items: [] }; try { top = await topClicks(env, 7); } catch { /* optional */ }
+        return R({ ok: true, shares, top: { total: top.total, items: top.items.slice(0, 10), need: TOP_MIN_TOTAL }, counts: c, stats, visits, stats_since: first, last, denied_7d: denied, health: { api: true, d1, d1ms, accounts: acc, ai: !!env.AI } });
       }
       if (p === '/api/admin/users' && req.method === 'GET') { // read-only user list from the accounts script (needs the script updated + ADMIN_KEY secret)
         if (!env.ADMIN_KEY) return R({ ok: false, error: 'users_not_configured' }, 503);
