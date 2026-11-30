@@ -1,7 +1,7 @@
 import puppeteer from 'puppeteer-core'; import fs from 'fs'; import { start } from './server.mjs';
 const seed = JSON.parse(fs.readFileSync('src/ext-seed.json', 'utf8')); const paths = JSON.parse(JSON.stringify(seed.paths));
 const g = paths[0].learn[0]; // photoshop group: set views on 2 lists
-const idx = g.lists.findIndex(l => l.lang === 'ar' && l.t.includes('2025')); g.lists[idx].v = 120000; g.lists[idx].vd = '2026-11-29';
+const idx = g.lists.findIndex(l => l.lang === 'ar' && l.t.includes('Nour Design')); g.lists[idx].v = 120000; g.lists[idx].vd = '2026-11-29';
 const en = g.lists.findIndex(l => l.lang === 'en'); g.lists[en].v = 900000; g.lists[en].vd = '2026-11-29';
 const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = t => new Promise(r => setTimeout(r, t));
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok - ' : 'FAIL - ') + m); if (!c) fail++; };

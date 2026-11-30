@@ -1060,4 +1060,10 @@ html[data-theme="night"] .x-lh, .eg-app[data-theme="night"] .x-lh { color: #cfca
 .x-palts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font-size: 12.5px; }
 .x-palt { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(40,170,110,.55); background: rgba(40,170,110,.12); text-decoration: none; min-height: 28px; display: inline-flex; align-items: center; }
 .x-views { color: var(--ink2); font-weight: 700; }
+.x-kind { display: inline-block; margin-inline: 4px; padding: 0 6px; border-radius: 6px; background: var(--chip, #ece9fb); color: var(--ink2); font-weight: 700; }
+.x-srcs { display: inline-flex; gap: 4px; align-items: center; margin-inline: 4px; color: var(--ink2); font-weight: 700; }
+.x-srcs a { display: inline-block; min-width: 18px; text-align: center; border-radius: 6px; background: var(--chip, #ece9fb); text-decoration: none; }
+html[data-theme="night"] .x-kind, .eg-app[data-theme="night"] .x-kind, html[data-theme="night"] .x-srcs a, .eg-app[data-theme="night"] .x-srcs a { background: #3a3560; color: #fff; }
+html[data-theme="night"] .x-srcs, .eg-app[data-theme="night"] .x-srcs { color: #d9d4f5; }
 html[data-theme="night"] .x-views, .eg-app[data-theme="night"] .x-views { color: #d9d4f5; }
+.x-pls small.x-kind, .x-pls small.x-srcs { width: auto; }
