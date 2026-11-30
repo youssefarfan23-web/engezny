@@ -222,15 +222,8 @@ export function PathPage({ id, onBack, render }: { id: string; onBack: () => voi
 }
 
 /** Visitor reports: counts of owner-approved reports per tool, loaded once; nothing identifying is sent or kept. */
-let repCache: Record<string, { paid?: number; broken?: number }> | null = null; let repLoading = false; const repSubs = new Set<() => void>();
-function loadReports() {
-    if (repCache || repLoading) return; const base = apiBase(); if (!base) return; repLoading = true;
-    fetch(base + '/api/reports', { cache: 'no-store', credentials: 'omit' }).then((r) => r.json()).then((j) => { repCache = j && j.ok && j.items && typeof j.items === 'object' ? j.items : {}; repSubs.forEach((f) => f()); }).catch(() => { repLoading = false; });
-}
 export function ReportBox({ id, name }: { id: number; name: string }) {
-    const [, force] = React.useReducer((x: number) => x + 1, 0); const [open, setOpen] = React.useState(false); const [kind, setKind] = React.useState('paid'); const [note, setNote] = React.useState(''); const [st, setSt] = React.useState<'' | 'busy' | 'ok' | string>('');
-    React.useEffect(() => { repSubs.add(force); loadReports(); return () => { repSubs.delete(force); }; }, []);
-    const seen = repCache ? repCache[String(id)] : null;
+    const [open, setOpen] = React.useState(false); const [kind, setKind] = React.useState('paid'); const [note, setNote] = React.useState(''); const [st, setSt] = React.useState<'' | 'busy' | 'ok' | string>('');
     const send = async () => {
         if (kind === 'other' && note.trim().length < 3) { setSt('x_rp_short'); return; }
         setSt('busy'); const base = apiBase();
@@ -242,8 +235,7 @@ export function ReportBox({ id, name }: { id: number; name: string }) {
         } catch { setSt('x_rp_err'); }
     };
     return <div className="x-rp">
-        {seen && (seen.paid || seen.broken) ? <div className="x-rp-seen" role="note">{seen.paid ? <span>⚑ {seen.paid} {tr('x_rp_seen_paid')}</span> : null}{seen.broken ? <span>⚑ {seen.broken} {tr('x_rp_seen_broken')}</span> : null}</div> : null}
-        {st === 'ok' ? <div className="x-rp-ok" role="status">{tr('x_rp_ok')}</div> : !open ? <button type="button" className="x-rp-btn" onClick={() => setOpen(true)} aria-label={tr('x_rp_t') + ': ' + name}><span aria-hidden="true">⚑</span> {tr('x_rp_q')}</button> : <div className="x-rp-form" role="group" aria-label={tr('x_rp_t')}>
+        {st === 'ok' ? <div className="x-rp-ok" role="status">{tr('x_rp_ok')}</div> : !open ? <button type="button" className="x-rp-btn" onClick={() => setOpen(true)} aria-label={tr('x_rp_t') + ': ' + name}><span aria-hidden="true">⚑</span> {tr('x_rp_q')}</button> : <div className="x-rp-form" role="group" aria-label={tr('x_rp_t')}><div className="x-rp-for"><b>{tr('x_rp_t')}:</b> <span dir="auto">{name}</span></div>
             <div className="x-rp-kinds">{['paid', 'broken', 'other'].map((k) => <label key={k} className={kind === k ? 'on' : ''}><input type="radio" name={'rp' + id} checked={kind === k} onChange={() => setKind(k)} /> {tr('x_rp_' + k)}</label>)}</div>
             <input className="x-rp-note" type="text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr('x_rp_note')} aria-label={tr('x_rp_note')} />
             <div className="x-rp-priv">{tr('x_rp_priv')}</div>

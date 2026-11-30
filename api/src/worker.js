@@ -511,12 +511,6 @@ export default {
         if (Math.random() < 0.03) await env.DB.prepare("DELETE FROM reports WHERE (status!='approved' AND ts<?) OR ts<?").bind(now() - 60 * 86400000, now() - 365 * 86400000).run();
         return R({ ok: true });
       }
-      if (p === '/api/reports' && req.method === 'GET') { // only owner-approved reports of the last 45 days, as counts per tool
-        await ensureReports(env);
-        const r = await env.DB.prepare("SELECT tool, kind, COUNT(*) n, MAX(ts) t FROM reports WHERE status='approved' AND ts>? GROUP BY tool, kind").bind(now() - 45 * 86400000).all();
-        const items = {}; for (const x of r.results) { if (x.kind === 'other') continue; (items[x.tool] = items[x.tool] || {})[x.kind] = x.n; }
-        return R({ ok: true, items }, 200, { 'Cache-Control': 'public, max-age=60' });
-      }
       if (p === '/api/click' && req.method === 'POST') { // per-tool open counter for visitors in Egypt: a number per tool per day, no cookies, no ids of visitors
         const ip = req.headers.get('CF-Connecting-IP') || 'x';
         const country = (req.headers.get('CF-IPCountry') || (env.ALLOW_LOCAL ? req.headers.get('X-Test-Country') : '') || '').toUpperCase();

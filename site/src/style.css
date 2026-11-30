@@ -1011,7 +1011,8 @@ html[data-theme="night"] .x-chg, .eg-app[data-theme="night"] .x-chg { background
 
 /* Stage 4: visitor reports */
 .x-rp { margin: 6px 0 2px; font-size: 12.5px; }
-.x-rp-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 12px; border-radius: 999px; border: 1px dashed rgba(229,160,40,.8); background: rgba(229,160,40,.1); color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
+.x-rp-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(229,160,40,.8); background: rgba(229,160,40,.1); color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
+.x-rp-for { font-size: 12.5px; margin-bottom: 6px; }
 .x-rp-btn:hover { background: rgba(229,160,40,.2); }
 .x-rp-seen { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; padding: 6px 10px; border-radius: 12px; background: rgba(229,160,40,.14); border: 1px solid rgba(229,160,40,.6); color: var(--ink); line-height: 1.5; }
 .x-rp-form { display: flex; flex-direction: column; gap: 7px; padding: 9px; border-radius: 14px; border: 1px solid var(--line, rgba(128,128,160,.35)); background: rgba(128,128,160,.08); }

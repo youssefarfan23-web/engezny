@@ -19,7 +19,7 @@ console.log('html escaped', await p.evaluate(() => !document.querySelector('#rl 
 await p.type('#rq', 'ابسكايل'); await sleep(500); console.log('search upscayl', await p.evaluate(() => [...document.querySelectorAll('#rl [data-id] b')].map(x => x.innerText).join(',')));
 await p.evaluate(() => { const i = document.querySelector('#rq'); i.value = ''; i.dispatchEvent(new Event('input')); }); await sleep(400);
 await p.screenshot({ path: 'shots/s4-admin.png' });
-await p.evaluate(() => document.querySelector('#rl [data-a=approve]').click()); await sleep(900);
+await p.evaluate(() => document.querySelector('#rl [data-a=dismiss]').click()); await sleep(900);
 console.log('after approve cards pending', await p.evaluate(() => document.querySelectorAll('#rl [data-id]').length));
 console.log('public', JSON.stringify(await (await fetch('http://localhost:8799/api/reports')).json()));
 console.log('errs', JSON.stringify(errs));
