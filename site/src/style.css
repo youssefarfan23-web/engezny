@@ -1010,7 +1010,7 @@ html[data-theme="night"] .x-fl .x-ok, .eg-app[data-theme="night"] .x-fl .x-ok { 
 html[data-theme="night"] .x-chg, .eg-app[data-theme="night"] .x-chg { background: rgba(255,110,115,.16); border-color: rgba(255,130,135,.6); color: #ffeaea; }
 
 /* Stage 4: visitor reports */
-.x-rp { margin: 6px 0 2px; font-size: 12.5px; }
+.x-rp { position: relative; z-index: 3; margin: 6px 0 2px; font-size: 12.5px; }
 .x-rp-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(229,160,40,.8); background: rgba(229,160,40,.1); color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
 .x-rp-for { font-size: 12.5px; margin-bottom: 6px; }
 .x-rp-btn:hover { background: rgba(229,160,40,.2); }
