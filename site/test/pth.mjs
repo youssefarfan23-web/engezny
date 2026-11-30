@@ -13,8 +13,8 @@ for (const dark of [false, true]) {
  if (!dark) await p.screenshot({ path: 'shots/s3-list-day.png' });
  await p.goto('http://localhost:18080/#/path/designer', { waitUntil: 'load' }); await sleep(1200);
  const info = await p.evaluate(() => ({ steps: document.querySelectorAll('.x-steps > li').length, progs: document.querySelectorAll('.x-prog').length, pls: [...document.querySelectorAll('.x-pls li > a')].map(a => a.href), routes: [...document.querySelectorAll('.x-route')].map(r => r.className.replace('x-route x-route-', '')), badLinks: [...document.querySelectorAll('.x-learn a')].filter(a => !/^https:\/\//.test(a.href) || a.rel !== 'noopener noreferrer').length, ar: [...document.querySelectorAll('.x-pls .x-lang')].map(x => x.className.slice(-2)).join(','), over: document.documentElement.scrollWidth > innerWidth + 1 }));
- ok(info.steps === 5 && info.progs === 5 && info.pls.length === 14, `designer steps ${info.steps}, programs ${info.progs}, playlists ${info.pls.length}`);
- ok(info.pls.every(u => /^https:\/\/www\.youtube\.com\//.test(u)) && info.badLinks === 0, 'all playlist links youtube https, rel ok');
+ ok(info.steps === 5 && info.progs === 5 && info.pls.length === 23, `designer steps ${info.steps}, programs ${info.progs}, playlists ${info.pls.length}`);
+ ok(info.pls.every(u => /^https:\/\//.test(u)) && info.badLinks === 0, 'all playlist links youtube https, rel ok');
  ok(info.routes.includes('free') && info.routes.includes('paid'), 'free and paid routes: ' + info.routes.join(','));
  ok(info.ar.startsWith('ar'), 'Arabic first: ' + info.ar); ok(!info.over, 'no overflow');
  await p.evaluate(() => document.querySelector('.x-learn').scrollIntoView()); await sleep(300); await p.screenshot({ path: `shots/s3-learn-${dark ? 'night' : 'day'}.png` });

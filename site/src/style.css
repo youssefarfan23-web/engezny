@@ -1067,3 +1067,4 @@ html[data-theme="night"] .x-kind, .eg-app[data-theme="night"] .x-kind, html[data
 html[data-theme="night"] .x-srcs, .eg-app[data-theme="night"] .x-srcs { color: #d9d4f5; }
 html[data-theme="night"] .x-views, .eg-app[data-theme="night"] .x-views { color: #d9d4f5; }
 .x-pls small.x-kind, .x-pls small.x-srcs { width: auto; }
+.x-pls small.x-sprice { width: auto; margin-inline: 4px; }

@@ -1295,6 +1295,214 @@
        "d": "2026-11-30",
        "v": 0,
        "vd": ""
+      },
+      {
+       "t": "Nazemly - كورسات تصميم مجانية",
+       "url": "https://nazemly.com/learning_hub",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "free",
+       "pu": "https://nazemly.com/learning_hub",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "أكاديمية Nour Design",
+       "url": "https://www.nourdesigns.net/",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Udemy",
+       "url": "https://www.udemy.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 7,
+       "src": [
+        {
+         "name": "bestcoursesindigitalworld.com",
+         "url": "https://bestcoursesindigitalworld.com/blogs/course-matchup/coursera-vs-udemy-vs-skillshare-for-graphic-design"
+        },
+        {
+         "name": "madegooddesigns.com",
+         "url": "https://madegooddesigns.com/best-graphic-design-courses/"
+        },
+        {
+         "name": "preply.com",
+         "url": "https://preply.com/en/blog/best-online-graphic-design-classes/"
+        },
+        {
+         "name": "review.mrenglishkj.com",
+         "url": "https://review.mrenglishkj.com/best-graphic-design-courses-for-beginner-professional-2026/"
+        },
+        {
+         "name": "tinyworkshops.com",
+         "url": "https://tinyworkshops.com/online-course-platforms/"
+        },
+        {
+         "name": "courseduck.com",
+         "url": "https://www.courseduck.com/best-graphic-design-courses"
+        },
+        {
+         "name": "domestika.org",
+         "url": "https://www.domestika.org/en/blog/14972-the-best-online-graphic-design-courses-based-on-your-goals"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Coursera",
+       "url": "https://www.coursera.org/",
+       "lang": "en",
+       "kind": "site",
+       "n": 7,
+       "src": [
+        {
+         "name": "bestcoursesindigitalworld.com",
+         "url": "https://bestcoursesindigitalworld.com/blogs/course-matchup/coursera-vs-udemy-vs-skillshare-for-graphic-design"
+        },
+        {
+         "name": "madegooddesigns.com",
+         "url": "https://madegooddesigns.com/best-graphic-design-courses/"
+        },
+        {
+         "name": "maharat-syria.com",
+         "url": "https://maharat-syria.com/resources/design/"
+        },
+        {
+         "name": "preply.com",
+         "url": "https://preply.com/en/blog/best-online-graphic-design-classes/"
+        },
+        {
+         "name": "review.mrenglishkj.com",
+         "url": "https://review.mrenglishkj.com/best-graphic-design-courses-for-beginner-professional-2026/"
+        },
+        {
+         "name": "tinyworkshops.com",
+         "url": "https://tinyworkshops.com/online-course-platforms/"
+        },
+        {
+         "name": "domestika.org",
+         "url": "https://www.domestika.org/en/blog/14972-the-best-online-graphic-design-courses-based-on-your-goals"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Skillshare",
+       "url": "https://www.skillshare.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 6,
+       "src": [
+        {
+         "name": "bestcoursesindigitalworld.com",
+         "url": "https://bestcoursesindigitalworld.com/blogs/course-matchup/coursera-vs-udemy-vs-skillshare-for-graphic-design"
+        },
+        {
+         "name": "madegooddesigns.com",
+         "url": "https://madegooddesigns.com/best-graphic-design-courses/"
+        },
+        {
+         "name": "preply.com",
+         "url": "https://preply.com/en/blog/best-online-graphic-design-classes/"
+        },
+        {
+         "name": "review.mrenglishkj.com",
+         "url": "https://review.mrenglishkj.com/best-graphic-design-courses-for-beginner-professional-2026/"
+        },
+        {
+         "name": "tinyworkshops.com",
+         "url": "https://tinyworkshops.com/online-course-platforms/"
+        },
+        {
+         "name": "domestika.org",
+         "url": "https://www.domestika.org/en/reports/online-learning-platforms-and-courses"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Domestika",
+       "url": "https://www.domestika.org/",
+       "lang": "en",
+       "kind": "site",
+       "n": 4,
+       "src": [
+        {
+         "name": "madegooddesigns.com",
+         "url": "https://madegooddesigns.com/best-graphic-design-courses/"
+        },
+        {
+         "name": "preply.com",
+         "url": "https://preply.com/en/blog/best-online-graphic-design-classes/"
+        },
+        {
+         "name": "review.mrenglishkj.com",
+         "url": "https://review.mrenglishkj.com/best-graphic-design-courses-for-beginner-professional-2026/"
+        },
+        {
+         "name": "tinyworkshops.com",
+         "url": "https://tinyworkshops.com/online-course-platforms/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "LinkedIn Learning",
+       "url": "https://www.linkedin.com/learning/",
+       "lang": "en",
+       "kind": "site",
+       "n": 4,
+       "src": [
+        {
+         "name": "madegooddesigns.com",
+         "url": "https://madegooddesigns.com/best-graphic-design-courses/"
+        },
+        {
+         "name": "preply.com",
+         "url": "https://preply.com/en/blog/best-online-graphic-design-classes/"
+        },
+        {
+         "name": "tinyworkshops.com",
+         "url": "https://tinyworkshops.com/online-course-platforms/"
+        },
+        {
+         "name": "domestika.org",
+         "url": "https://www.domestika.org/en/blog/14972-the-best-online-graphic-design-courses-based-on-your-goals"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
       }
      ]
     },
@@ -1437,6 +1645,54 @@
          "url": "https://www.designiscope.com/post/top-13-youtube-channels-for-illustrator-tutorials-tips-tricks"
         }
        ],
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "أكاديمية البابلي - كورس اليستريتور",
+       "url": "https://elbabley.com/course/illustrator-free/",
+       "lang": "ar",
+       "kind": "site",
+       "n": 1,
+       "src": [
+        {
+         "name": "maharat-syria.com",
+         "url": "https://maharat-syria.com/resources/design/"
+        }
+       ],
+       "pk": "free",
+       "pu": "https://elbabley.com/course/illustrator-free/",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Domestika",
+       "url": "https://www.domestika.org/",
+       "lang": "en",
+       "kind": "site",
+       "n": 4,
+       "src": [
+        {
+         "name": "madegooddesigns.com",
+         "url": "https://madegooddesigns.com/best-graphic-design-courses/"
+        },
+        {
+         "name": "preply.com",
+         "url": "https://preply.com/en/blog/best-online-graphic-design-classes/"
+        },
+        {
+         "name": "review.mrenglishkj.com",
+         "url": "https://review.mrenglishkj.com/best-graphic-design-courses-for-beginner-professional-2026/"
+        },
+        {
+         "name": "tinyworkshops.com",
+         "url": "https://tinyworkshops.com/online-course-platforms/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
        "d": "2026-11-30",
        "v": 0,
        "vd": ""
@@ -1860,6 +2116,124 @@
        "d": "2026-11-30",
        "v": 0,
        "vd": ""
+      },
+      {
+       "t": "Udemy",
+       "url": "https://www.udemy.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 3,
+       "src": [
+        {
+         "name": "capcut.com",
+         "url": "https://www.capcut.com/resource/best-video-editing-classes"
+        },
+        {
+         "name": "classcentral.com",
+         "url": "https://www.classcentral.com/report/best-adobe-premiere-courses/"
+        },
+        {
+         "name": "courseduck.com",
+         "url": "https://www.courseduck.com/programming/video-editing-and-animation/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Skillshare",
+       "url": "https://www.skillshare.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 3,
+       "src": [
+        {
+         "name": "capcut.com",
+         "url": "https://www.capcut.com/resource/best-video-editing-classes"
+        },
+        {
+         "name": "classcentral.com",
+         "url": "https://www.classcentral.com/report/best-adobe-premiere-courses/"
+        },
+        {
+         "name": "coursera.org",
+         "url": "https://www.coursera.org/courses?query=video+editing"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "LinkedIn Learning",
+       "url": "https://www.linkedin.com/learning/",
+       "lang": "en",
+       "kind": "site",
+       "n": 2,
+       "src": [
+        {
+         "name": "capcut.com",
+         "url": "https://www.capcut.com/resource/best-video-editing-classes"
+        },
+        {
+         "name": "classcentral.com",
+         "url": "https://www.classcentral.com/report/best-adobe-premiere-courses/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Video School",
+       "url": "https://www.videoschool.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 1,
+       "src": [
+        {
+         "name": "courseduck.com",
+         "url": "https://www.courseduck.com/programming/video-editing-and-animation/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Adobe Learn - Premiere Pro",
+       "url": "https://www.adobe.com/learn/premiere-pro",
+       "lang": "en",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "DaVinci Resolve Training - Blackmagic",
+       "url": "https://www.blackmagicdesign.com/products/davinciresolve/training",
+       "lang": "en",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
       }
      ]
     },
@@ -2210,6 +2584,199 @@
        "d": "2026-11-30",
        "v": 0,
        "vd": ""
+      },
+      {
+       "t": "إيهاب فايز - مسار UX/UI",
+       "url": "https://ehabfayez.com/learn",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "يوسف علي - كورسات UI/UX وفيجما",
+       "url": "https://yousefuiux.com/ar/courses",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "أكاديمية مصر 24 - مسار UI/UX",
+       "url": "https://eg-24.com/courses/paths/ui-ux-design/",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "free",
+       "pu": "https://eg-24.com/courses/paths/ui-ux-design/",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Coursera",
+       "url": "https://www.coursera.org/",
+       "lang": "en",
+       "kind": "site",
+       "n": 6,
+       "src": [
+        {
+         "name": "designlab.com",
+         "url": "https://designlab.com/blog/best-figma-courses-online"
+        },
+        {
+         "name": "ehabfayez.com",
+         "url": "https://ehabfayez.com/learn/best-ux-courses"
+        },
+        {
+         "name": "misbaar.community",
+         "url": "https://misbaar.community/best-ux-courses-arabic"
+        },
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/ux-design-courses/"
+        },
+        {
+         "name": "scrimba.com",
+         "url": "https://scrimba.com/articles/best-ui-design-courses/"
+        },
+        {
+         "name": "dzinsights.com",
+         "url": "https://www.dzinsights.com/blog/best-platform-to-learn-ui-ux-design-in-2025"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Interaction Design Foundation",
+       "url": "https://www.interaction-design.org/",
+       "lang": "en",
+       "kind": "site",
+       "n": 5,
+       "src": [
+        {
+         "name": "ehabfayez.com",
+         "url": "https://ehabfayez.com/learn/best-ux-courses"
+        },
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/ux-design-courses/"
+        },
+        {
+         "name": "scrimba.com",
+         "url": "https://scrimba.com/articles/best-ui-design-courses/"
+        },
+        {
+         "name": "uxbeginner.com",
+         "url": "https://uxbeginner.com/top-ux-design-learning-platforms-reviewed/"
+        },
+        {
+         "name": "dzinsights.com",
+         "url": "https://www.dzinsights.com/blog/best-platform-to-learn-ui-ux-design-in-2025"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Skillshare",
+       "url": "https://www.skillshare.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 4,
+       "src": [
+        {
+         "name": "scrimba.com",
+         "url": "https://scrimba.com/articles/best-ui-design-courses/"
+        },
+        {
+         "name": "uxbeginner.com",
+         "url": "https://uxbeginner.com/top-ux-design-learning-platforms-reviewed/"
+        },
+        {
+         "name": "coursera.org",
+         "url": "https://www.coursera.org/courses?query=figma"
+        },
+        {
+         "name": "dzinsights.com",
+         "url": "https://www.dzinsights.com/blog/best-platform-to-learn-ui-ux-design-in-2025"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Udemy",
+       "url": "https://www.udemy.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 3,
+       "src": [
+        {
+         "name": "designlab.com",
+         "url": "https://designlab.com/blog/best-figma-courses-online"
+        },
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/ux-design-courses/"
+        },
+        {
+         "name": "uxbeginner.com",
+         "url": "https://uxbeginner.com/top-ux-design-learning-platforms-reviewed/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Designlab",
+       "url": "https://designlab.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 3,
+       "src": [
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/ux-design-courses/"
+        },
+        {
+         "name": "scrimba.com",
+         "url": "https://scrimba.com/articles/best-ui-design-courses/"
+        },
+        {
+         "name": "dzinsights.com",
+         "url": "https://www.dzinsights.com/blog/best-platform-to-learn-ui-ux-design-in-2025"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
       }
      ]
     }
@@ -2407,6 +2974,149 @@
          "url": "https://www.alltubers.com/blender-3d-animation-youtube-channels/"
         }
        ],
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "بلندر للعرب",
+       "url": "https://blender4arab.com/",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Udemy",
+       "url": "https://www.udemy.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 5,
+       "src": [
+        {
+         "name": "learn-blender.org",
+         "url": "https://learn-blender.org/courses"
+        },
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/3d-modeling-courses/"
+        },
+        {
+         "name": "blenderbasecamp.com",
+         "url": "https://www.blenderbasecamp.com/what-is-the-best-course-for-learning-blender/"
+        },
+        {
+         "name": "cgcookie.com",
+         "url": "https://www.cgcookie.com/pages/udemy-vs-cg-cookie"
+        },
+        {
+         "name": "classcentral.com",
+         "url": "https://www.classcentral.com/report/best-blender-courses/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Skillshare",
+       "url": "https://www.skillshare.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 4,
+       "src": [
+        {
+         "name": "learn-blender.org",
+         "url": "https://learn-blender.org/courses"
+        },
+        {
+         "name": "blenderbasecamp.com",
+         "url": "https://www.blenderbasecamp.com/what-is-the-best-course-for-learning-blender/"
+        },
+        {
+         "name": "cgcookie.com",
+         "url": "https://www.cgcookie.com/pages/udemy-vs-cg-cookie"
+        },
+        {
+         "name": "classcentral.com",
+         "url": "https://www.classcentral.com/report/best-blender-courses/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "CG Cookie - Free Blender Basics",
+       "url": "https://www.cgcookie.com/courses/blender-basics-an-introduction-to-blender-3d-4-5-lts",
+       "lang": "en",
+       "kind": "site",
+       "n": 3,
+       "src": [
+        {
+         "name": "learn-blender.org",
+         "url": "https://learn-blender.org/courses"
+        },
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/3d-modeling-courses/"
+        },
+        {
+         "name": "blenderbasecamp.com",
+         "url": "https://www.blenderbasecamp.com/what-is-the-best-course-for-learning-blender/"
+        }
+       ],
+       "pk": "free",
+       "pu": "https://www.cgcookie.com/courses/blender-basics-an-introduction-to-blender-3d-4-5-lts",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Blender Studio - Training",
+       "url": "https://studio.blender.org/training/",
+       "lang": "en",
+       "kind": "site",
+       "n": 2,
+       "src": [
+        {
+         "name": "learn-blender.org",
+         "url": "https://learn-blender.org/courses"
+        },
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/3d-modeling-courses/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Blender Guru Academy",
+       "url": "https://www.blenderguru.com/academy",
+       "lang": "en",
+       "kind": "site",
+       "n": 1,
+       "src": [
+        {
+         "name": "learn-blender.org",
+         "url": "https://learn-blender.org/courses"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
        "d": "2026-11-30",
        "v": 0,
        "vd": ""
@@ -2625,6 +3335,159 @@
        "d": "2026-11-30",
        "v": 0,
        "vd": ""
+      },
+      {
+       "t": "ZAKWORKS - دروس مجانية",
+       "url": "https://zakworks.academy/tutorials/",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "free",
+       "pu": "https://zakworks.academy/tutorials/",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Nazemly - موشن وتصميم مجاني",
+       "url": "https://nazemly.com/learning_hub",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "free",
+       "pu": "https://nazemly.com/learning_hub",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Domestika - Motion Graphics",
+       "url": "https://www.domestika.org/en/courses/area/5-motion-graphics",
+       "lang": "en",
+       "kind": "site",
+       "n": 3,
+       "src": [
+        {
+         "name": "skillscouter.com",
+         "url": "https://skillscouter.com/online-after-effects-courses/"
+        },
+        {
+         "name": "classcentral.com",
+         "url": "https://www.classcentral.com/report/best-adobe-after-effects-courses/"
+        },
+        {
+         "name": "miracamp.com",
+         "url": "https://www.miracamp.com/learn/motion-graphics/best-courses"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Udemy",
+       "url": "https://www.udemy.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 2,
+       "src": [
+        {
+         "name": "skillscouter.com",
+         "url": "https://skillscouter.com/online-after-effects-courses/"
+        },
+        {
+         "name": "classcentral.com",
+         "url": "https://www.classcentral.com/report/best-adobe-after-effects-courses/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "School of Motion",
+       "url": "https://www.schoolofmotion.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 2,
+       "src": [
+        {
+         "name": "skillscouter.com",
+         "url": "https://skillscouter.com/online-after-effects-courses/"
+        },
+        {
+         "name": "miracamp.com",
+         "url": "https://www.miracamp.com/learn/motion-graphics/best-courses"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Coursera",
+       "url": "https://www.coursera.org/",
+       "lang": "en",
+       "kind": "site",
+       "n": 2,
+       "src": [
+        {
+         "name": "skillscouter.com",
+         "url": "https://skillscouter.com/online-after-effects-courses/"
+        },
+        {
+         "name": "classcentral.com",
+         "url": "https://www.classcentral.com/report/best-adobe-after-effects-courses/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "LinkedIn Learning",
+       "url": "https://www.linkedin.com/learning/",
+       "lang": "en",
+       "kind": "site",
+       "n": 2,
+       "src": [
+        {
+         "name": "classcentral.com",
+         "url": "https://www.classcentral.com/report/best-adobe-after-effects-courses/"
+        },
+        {
+         "name": "miracamp.com",
+         "url": "https://www.miracamp.com/learn/motion-graphics/best-courses"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Adobe Learn - After Effects",
+       "url": "https://www.adobe.com/learn/after-effects",
+       "lang": "en",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
       }
      ]
     }
@@ -2681,6 +3544,55 @@
          "url": "https://www.dal4you.com/%d9%82%d9%86%d9%88%d8%a7%d8%aa-%d9%8a%d9%88%d8%aa%d9%8a%d9%88%d8%a8-%d9%84%d8%aa%d8%b9%d9%84%d9%85-%d8%a7%d9%84%d8%ae%d8%b7-%d8%a7%d9%84%d8%b9%d8%b1%d8%a8%d9%8a/"
         }
        ],
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "منصة الخطاط",
+       "url": "https://alkhattat.net/ar/courses",
+       "lang": "ar",
+       "kind": "site",
+       "n": 1,
+       "src": [
+        {
+         "name": "freecoursesandbooks.net",
+         "url": "https://freecoursesandbooks.net/29333/%D8%AA%D8%B9%D9%84%D9%85-%D8%A7%D9%84%D8%AE%D8%B7-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "مشق Mashq",
+       "url": "https://studio.mashq.ae/ar/learn",
+       "lang": "ar",
+       "kind": "site",
+       "n": 1,
+       "src": [
+        {
+         "name": "vmc1.mans.edu.eg",
+         "url": "https://vmc1.mans.edu.eg/courses/course-v1:Mansoura_University+Pub_AC_101+2023_T1/about"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "محمد أبو الليل - كورس خط الرقعة",
+       "url": "https://abuelleel.com/course",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "free",
+       "pu": "https://abuelleel.com/course",
        "d": "2026-11-30",
        "v": 0,
        "vd": ""
@@ -2822,6 +3734,97 @@
          "url": "https://www.epidemicsound.com/blog/best-youtubers-to-help-grow-your-youtube-channel/"
         }
        ],
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "ماستركلاس صناعة المحتوى - أحمد أبو زيد (droos.academy)",
+       "url": "https://droos.academy/",
+       "lang": "ar",
+       "kind": "site",
+       "n": 0,
+       "src": [],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Coursera",
+       "url": "https://www.coursera.org/",
+       "lang": "en",
+       "kind": "site",
+       "n": 4,
+       "src": [
+        {
+         "name": "allpros.io",
+         "url": "https://allpros.io/subcategory/content-creation"
+        },
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/content-creation-courses/"
+        },
+        {
+         "name": "studyshoot.com",
+         "url": "https://studyshoot.com/11-beginners-content-creation-online-courses/"
+        },
+        {
+         "name": "tomooh-go.com",
+         "url": "https://www.tomooh-go.com/2025/01/Content%20-Writing.html?m=1"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "Udemy",
+       "url": "https://www.udemy.com/",
+       "lang": "en",
+       "kind": "site",
+       "n": 3,
+       "src": [
+        {
+         "name": "allpros.io",
+         "url": "https://allpros.io/subcategory/content-creation"
+        },
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/content-creation-courses/"
+        },
+        {
+         "name": "tomooh-go.com",
+         "url": "https://www.tomooh-go.com/2025/01/Content%20-Writing.html?m=1"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
+       "d": "2026-11-30",
+       "v": 0,
+       "vd": ""
+      },
+      {
+       "t": "LinkedIn Learning",
+       "url": "https://www.linkedin.com/learning/",
+       "lang": "en",
+       "kind": "site",
+       "n": 2,
+       "src": [
+        {
+         "name": "allpros.io",
+         "url": "https://allpros.io/subcategory/content-creation"
+        },
+        {
+         "name": "onlinecourseing.com",
+         "url": "https://onlinecourseing.com/content-creation-courses/"
+        }
+       ],
+       "pk": "unk",
+       "pu": "",
        "d": "2026-11-30",
        "v": 0,
        "vd": ""
