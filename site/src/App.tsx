@@ -15,7 +15,7 @@ import { recommend, EXAMPLES, type Rec } from './recommend';
 import { FxLayer, FxToast } from './fx';
 import { Sortable } from './sortable';
 import { prepare as prepSearch, scoreTool, searchList } from './search';
-import { ReportBox, EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage, StacksPage, StackPage, ICON_STK, stacksList, PathsPage, PathPage, ICON_PATH, pathsList, FreeLine, ShareBtn, SharedFavPage, TopPage, ICON_TOP } from './ext';
+import { AdSlot, ReportBox, EntryRow, NewPage, newSplit, ICON_NEW, hasAlts, AltBtn, AltPage, StacksPage, StackPage, ICON_STK, stacksList, PathsPage, PathPage, ICON_PATH, pathsList, FreeLine, ShareBtn, SharedFavPage, TopPage, ICON_TOP } from './ext';
 import { tr, setCurrentLang, getCurrentLang, detectLang, isLang, dirOf, LANGS, CAT_DESC_EN, examplesFor, type Lang } from './i18n';
 
 const isAr = () => getCurrentLang() === 'ar';
@@ -247,7 +247,7 @@ const Card = memo(function Card({ t, fav, onFav, showCat = true, handle, classNa
 });
 
 function Grid({ list, favs, onFav, showCat, extra }: { list: Tool[]; favs: number[]; onFav: (id: number) => void; showCat?: boolean; extra?: (t: Tool) => React.ReactNode }) {
-    return <ul className="eg-grid">{list.map((t) => <Card key={t.id} t={t} fav={favs.includes(t.id)} onFav={onFav} showCat={showCat} extra={extra ? extra(t) : undefined} />)}</ul>;
+    return <ul className="eg-grid">{list.map((t, i) => <React.Fragment key={t.id}>{i === 8 && list.length > 12 && <AdSlot name="list" />}<Card t={t} fav={favs.includes(t.id)} onFav={onFav} showCat={showCat} extra={extra ? extra(t) : undefined} /></React.Fragment>)}</ul>;
 }
 
 const FY_STEP = 12;
@@ -817,6 +817,7 @@ export function App() {
                 <section className="eg-block eg-pf-home">{psel.length > 0 ? <><div className="eg-block-head"><h2>{tr('pf_for')}</h2><button type="button" className="eg-link" onClick={() => go({ page: 'foryou' })}>{tr('pf_all')} ({forYou.length})</button></div><Grid list={forYou.slice(0, 8)} favs={favs} onFav={stable} /></> : aiOnly ? <button type="button" className="eg-cat fv-cta" style={{ '--h': 252 } as React.CSSProperties} onClick={() => go({ page: 'cat', id: 'ai' })}><span className="fv-cc-t"><b>{tr('pf_ai_go')}</b></span><span className="fv-cc-d">{tr('pf_ai_d')}</span></button> : <button type="button" className="eg-cat fv-cta" style={{ '--h': 160 } as React.CSSProperties} onClick={() => go({ page: 'profs' })}><span className="fv-cc-t"><b>{tr('pf_nav')}</b></span><span className="fv-cc-d">{tr('pf_cta')}</span></button>}</section>
                 <section className="eg-block eg-b-top"><div className="eg-block-head"><h2>{tr('top_used')}</h2></div>
                     <Grid list={top} favs={favs} onFav={stable} /></section>
+                <AdSlot name="home" />
                 <section className="eg-block eg-b-fresh"><div className="eg-block-head"><h2>{tr('fresh')}</h2></div><Grid list={fresh} favs={favs} onFav={stable} /></section>
                 {!bpOff('cats') && <section className="eg-block eg-b-cta"><button type="button" className="eg-cat fv-cta" style={{ '--h': 252 } as React.CSSProperties} onClick={() => go({ page: 'cats' })}><span className="eg-cat-ico" aria-hidden="true"><CatIcon id="templates" /></span><span className="eg-cat-text"><b>{tr('cats_cta')}</b><small>{tr('cats_cta_s', { n: cats.length })}</small></span><Chev dir="left" /></button></section>}
             </>}
@@ -835,6 +836,7 @@ export function App() {
             <Egg /><div className="eg-shell">{side}<main><VisitorBanner onSignup={() => go({ page: 'auth', mode: 'signup' })} />{view.page === 'home' && <GreetCard wel={welPrefs[0]} profs={aiOnly ? [AI_ONLY] : psel} />}<div className="fv-pg" key={view.page + (view.page === 'cat' ? view.id : '')}>{body}</div></main></div>
             {view.page === 'home' && <AboutOwner />}
             <Comments user={acct.user} />
+            <AdSlot name="bottom" />
             <footer className="eg-foot"><b><Wordmark plain /></b><button type="button" className="eg-link eg-wel-again" onClick={() => { setSession('open'); setTimeout(() => document.querySelector('.eg-wel')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30); }}>{tr('wel_again')}</button><span>{tr('footer')}</span></footer>
             <BackToTop />
         </div>

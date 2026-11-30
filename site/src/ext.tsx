@@ -320,3 +320,13 @@ export function TopPage({ onBack, render }: { onBack: () => void; render: (list:
         <p className="x-fine">{tr('x_top_priv')}</p>
     </section>;
 }
+
+
+/** Ad places (saved and ready, but OFF). Nothing renders and no Google script exists in the site until the owner decides: it also needs the privacy text, a consent banner and a CSP change first. Places: 'home' (between home sections), 'list' (inside long lists, after the 8th card), 'bottom' (above the footer). Never next to buttons, menus or the report form. */
+export const ADS_LIVE = false;
+export function AdSlot({ name }: { name: 'home' | 'list' | 'bottom' }) {
+    if (!ADS_LIVE) return null;
+    const a = (content && (content as any).ads) || {};
+    if (!a.on || !a.ack || !a.client || !(a.slots && a.slots[name])) return null;
+    return null;
+}
