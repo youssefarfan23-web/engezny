@@ -33,7 +33,7 @@ const sx = () => (sIdx && sIdx.size === tools.length ? sIdx : (sIdx = prepSearch
 const searchText = (t: Tool) => norm([t.name, t.desc, ...t.cats.flatMap((c) => [catById[c].ar, catById[c].en]), t.kw].join(' '));
 
 type View = { page: 'home' } | { page: 'profs' } | { page: 'foryou' } | { page: 'cats' } | { page: 'cat'; id: string } | { page: 'favs' } | { page: 'newest' } | { page: 'stacks' } | { page: 'paths' } | { page: 'path'; id: string } | { page: 'top' } | { page: 'sfav'; code: string } | { page: 'stack'; id: string } | { page: 'alt'; id: number } | { page: 'prompt' } | { page: 'auth'; mode: 'login' | 'signup' | 'recover' } | { page: 'settings'; tab: string } | { page: 'cpage'; id: string };
-const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'stacks' ? '#/stacks' : v.page === 'paths' ? '#/paths' : v.page === 'path' ? '#/path/' + encodeURIComponent(v.id) : v.page === 'top' ? '#/top' : v.page === 'sfav' ? '#/f/' + v.code : v.page === 'stack' ? '#/stack/' + encodeURIComponent(v.id) : v.page === 'alt' ? '#/alt/' + v.id : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
+const viewToHash = (v: View): string => v.page === 'home' ? '#/' : v.page === 'newest' ? '#/new' : v.page === 'stacks' ? '#/stacks' : v.page === 'paths' ? '#/learn' : v.page === 'path' ? '#/learn/' + encodeURIComponent(v.id) : v.page === 'top' ? '#/top' : v.page === 'sfav' ? '#/f/' + v.code : v.page === 'stack' ? '#/stack/' + encodeURIComponent(v.id) : v.page === 'alt' ? '#/alt/' + v.id : v.page === 'cat' ? '#/cat/' + encodeURIComponent(v.id) : v.page === 'auth' ? '#/auth/' + v.mode : v.page === 'settings' ? '#/settings/' + encodeURIComponent(v.tab) : v.page === 'cpage' ? '#/p/' + encodeURIComponent(v.id) : '#/' + v.page;
 const hashToView = (h: string): View => {
     const p = (h || '').replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
     switch (p[0]) {
@@ -41,7 +41,7 @@ const hashToView = (h: string): View => {
         case 'new': return { page: 'newest' };
         case 'stacks': return { page: 'stacks' };
         case 'paths': return { page: 'paths' };
-        case 'path': return p[1] ? { page: 'path', id: decodeURIComponent(p[1]) } : { page: 'paths' };
+        case 'learn': case 'path': case 'skill': return p[1] ? { page: 'path', id: decodeURIComponent(p[1]) } : { page: 'paths' };
         case 'top': return { page: 'top' };
         case 'f': return /^[a-z0-9]{8}$/.test(p[1] || '') ? { page: 'sfav', code: p[1] } : { page: 'home' };
         case 'stack': return p[1] ? { page: 'stack', id: decodeURIComponent(p[1]) } : { page: 'stacks' };
@@ -640,7 +640,7 @@ export function App() {
     const [view, setView] = useState<View>(() => (typeof location !== 'undefined' ? hashToView(location.hash) : { page: 'home' }));
     const viewRef = useRef(view); viewRef.current = view;
     useEffect(() => { const h = viewToHash(view); if (location.hash !== h && !(view.page === 'home' && (location.hash === '' || location.hash === '#'))) { try { history.pushState(null, '', h); } catch { location.hash = h; } } }, [view]);
-    useEffect(() => { const f = () => { const n = hashToView(location.hash); if (viewToHash(n) !== viewToHash(viewRef.current)) setView(n); }; window.addEventListener('hashchange', f); window.addEventListener('popstate', f); return () => { window.removeEventListener('hashchange', f); window.removeEventListener('popstate', f); }; }, []);
+    useEffect(() => { const f = () => { const n = hashToView(location.hash); if (viewToHash(n) !== viewToHash(viewRef.current)) setView(n); else if ((n.page === 'paths' || n.page === 'path') && location.hash !== viewToHash(n)) { try { history.replaceState(null, '', viewToHash(n)); } catch { /* keep the old link */ } } }; window.addEventListener('hashchange', f); window.addEventListener('popstate', f); return () => { window.removeEventListener('hashchange', f); window.removeEventListener('popstate', f); }; }, []);
     const [q, setQ] = useState('');
     const [cq, setCq] = useState('');
     const [price, setPrice] = useState<Price>('all');
