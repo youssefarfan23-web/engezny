@@ -1071,3 +1071,7 @@ html[data-theme="night"] .x-views, .eg-app[data-theme="night"] .x-views { color:
 .x-pls small.x-sprice { width: auto; margin-inline: 4px; }
 .x-tag2 { margin: 0 0 4px; font-size: 15px; color: var(--ink2); }
 html[data-theme="night"] .x-tag2, .eg-app[data-theme="night"] .x-tag2 { color: #d9d4f5; }
+
+.x-sw { margin-top: 6px; font-size: 13px; line-height: 1.7; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.x-sw .x-sw-i a:first-child { font-weight: 700; }
+.x-sw .x-sw-src { font-size: 11px; opacity: .8; }

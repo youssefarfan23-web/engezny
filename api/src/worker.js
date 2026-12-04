@@ -265,7 +265,8 @@ function cleanPaths(v) { // learning paths: plain text only, https links only, p
         let pk = 'unk', pu = ''; if (kind === 'site' && l.pk !== undefined && l.pk !== null && l.pk !== '') { if (!['free', 'paid', 'unk'].includes(l.pk)) return null; pk = l.pk; if (pk !== 'unk') { pu = https(l.pu); if (!pu) return null; } } // a free or paid claim on a course site needs its official page link and the checked date
         let n = 0; if (l.n !== undefined && l.n !== null && l.n !== '') { n = Number(l.n); if (!Number.isInteger(n) || n < 0 || n > 999) return null; }
         const src = []; if (l.src !== undefined && l.src !== null) { if (!Array.isArray(l.src) || l.src.length > 8) return null; for (const x of l.src) { if (!x || typeof x !== 'object') return null; const sn = str(x.name, 60), su = https(x.url); if (!sn || !su) return null; src.push({ name: sn, url: su }); } }
-        lists.push({ t, url: u, lang: l.lang, d, v, vd: vd || '', kind, n, src, pk, pu });
+        const sw = []; if (l.sw !== undefined && l.sw !== null) { if (!Array.isArray(l.sw) || l.sw.length > 8) return null; const seen = new Set(); for (const z of l.sw) { if (!z || typeof z !== 'object') return null; const zi = Number(z.id), zu = https(z.u), zd = day(z.d); if (!Number.isInteger(zi) || zi < 1 || zi > 999999 || seen.has(zi) || !zu || !zd) return null; seen.add(zi); sw.push({ id: zi, u: zu, d: zd }); } } // software used in a course: each link needs the page that confirms it and a date; no duplicates
+        lists.push({ t, url: u, lang: l.lang, d, v, vd: vd || '', kind, n, src, pk, pu, sw });
       }
       learn.push({ ar: ga, en: ge, programs, lists });
     }
