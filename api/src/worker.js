@@ -1,4 +1,5 @@
 import { ccTrack, ccOverview, ccNotes, ccSetNote, ccInsightsRun, ccInsightsList, ccInsightSet, ccAccountsStats, ccUserAct } from './cc.js';
+import { can, capsOf, capFor, opCap, roleOf, staffLog, staffList, staffChange, ROLES } from './staff.js';
 const J = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...h } });
 const normUser = (u) => String(u || '').normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').trim();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -11,7 +12,7 @@ async function verify(env, tok) {
   try {
     if (!(await crypto.subtle.verify('HMAC', await hmacKey(env), unb64u(s), new TextEncoder().encode(p)))) return null;
     const o = JSON.parse(new TextDecoder().decode(unb64u(p)));
-    if (!o || o.exp < Date.now() || !env.ADMIN_USERNAME || normUser(o.u) !== normUser(env.ADMIN_USERNAME)) return null;
+    if (!o || o.exp < Date.now() || typeof o.u !== 'string') return null;
     return o;
   } catch { return null; }
 }
@@ -581,15 +582,26 @@ export default {
         const me = await fetch(env.ACCOUNTS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'me', token: b.token }), redirect: 'follow' }).then((r) => r.json()).catch(() => null);
         if (!me) return R({ ok: false, error: 'accounts_unreachable' }, 502);
         if (!me.ok || !me.user) return R({ ok: false, error: 'unauthorized' }, 401);
-        if (normUser(me.user.username) !== normUser(env.ADMIN_USERNAME)) { await env.DB.prepare('INSERT INTO audit (ts,action,target,detail) VALUES (?,?,?,?)').bind(now(), 'denied_login', normUser(me.user.username).slice(0, 40), '').run(); return R({ ok: false, error: 'not_admin' }, 403); }
-        const exp = now() + 12 * 3600 * 1000;
+        const isOwner = normUser(me.user.username) === normUser(env.ADMIN_USERNAME);
+        const sid = !isOwner && typeof me.user.id === 'string' ? me.user.id : ''; const srole = isOwner ? 'owner' : sid ? await roleOf(env, { u: me.user.username, id: sid }, normUser) : null;
+        if (!srole) { await env.DB.prepare('INSERT INTO audit (ts,action,target,detail) VALUES (?,?,?,?)').bind(now(), 'denied_login', normUser(me.user.username).slice(0, 40), '').run(); return R({ ok: false, error: 'not_admin' }, 403); }
+        const exp = now() + (isOwner ? 12 : 4) * 3600 * 1000;
         await env.DB.prepare('INSERT INTO audit (ts,action,target,detail) VALUES (?,?,?,?)').bind(now(), 'login', normUser(me.user.username).slice(0, 40), '').run();
-        return R({ ok: true, session: await sign(env, { u: me.user.username, exp }), exp, display: me.user.display });
+        return R({ ok: true, session: await sign(env, isOwner ? { u: me.user.username, exp } : { u: me.user.username, id: sid, exp }), exp, display: me.user.display, role: srole, caps: capsOf(srole) });
       }
 
       const auth = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
       const s = await verify(env, auth);
       if (!s) return R({ ok: false, error: 'unauthorized' }, 401);
+      const role = await roleOf(env, s, normUser); if (!role) return R({ ok: false, error: 'unauthorized' }, 401);
+      let need = capFor(p, req.method);
+      if (need === 'USERACT') { const bb = await req.clone().json().catch(() => ({})); need = opCap(bb && bb.op); }
+      if (!can(role, need)) { if (role !== 'owner') await staffLog(env, s, req.method, p, 403); return R({ ok: false, error: 'forbidden' }, 403); }
+      if (role !== 'owner' && req.method !== 'GET') await staffLog(env, s, req.method, p, 200);
+      if (p === '/api/admin/me' && req.method === 'GET') return R({ ok: true, role, caps: capsOf(role) });
+      if (p === '/api/admin/staff' && req.method === 'GET') return R(await staffList(env));
+      if (p === '/api/admin/staff' && req.method === 'POST') { const [o, st] = await staffChange(env, 'add', '', req, normUser); return R(o, st); }
+      { const sm = /^\/api\/admin\/staff\/([^/]+)$/.exec(p); if (sm && (req.method === 'PUT' || req.method === 'DELETE')) { const [o, st] = await staffChange(env, req.method === 'PUT' ? 'update' : 'remove', sm[1], req, normUser); return R(o, st); } }
 
       if (p === '/api/admin/cc/notes' && req.method === 'GET') return R(await ccNotes(env));
       if (p === '/api/admin/cc/user-act' && req.method === 'POST') { const [o, st] = await ccUserAct(env, req); return R(o, st); }
@@ -615,7 +627,7 @@ export default {
         let acc = { ok: false, ms: 0 }; { const a0 = Date.now(); try { const r = await fetch(env.ACCOUNTS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'me', token: 'health' }), redirect: 'follow' }); const j = await r.json(); acc = { ok: typeof j === 'object' && j !== null, ms: Date.now() - a0 }; } catch { acc = { ok: false, ms: Date.now() - a0 }; } }
         let shares = 0; try { await ensureShare(env); shares = (await env.DB.prepare('SELECT COUNT(*) n FROM shares').first()).n; } catch { /* optional */ }
         let top = { total: 0, items: [] }; try { top = await topClicks(env, 7); } catch { /* optional */ }
-        return R({ ok: true, shares, top: { total: top.total, items: top.items.slice(0, 10), need: TOP_MIN_TOTAL }, counts: c, stats, visits, stats_since: first, last, denied_7d: denied, health: { api: true, d1, d1ms, accounts: acc, ai: !!env.AI } });
+        return R({ ok: true, shares, top: { total: top.total, items: top.items.slice(0, 10), need: TOP_MIN_TOTAL }, counts: c, stats, visits, stats_since: first, last: can(role, 'audit') ? last : [], denied_7d: can(role, 'audit') ? denied : 0, health: { api: true, d1, d1ms, accounts: acc, ai: !!env.AI } });
       }
       if (p === '/api/admin/users' && req.method === 'GET') { // read-only user list from the accounts script (needs the script updated + ADMIN_KEY secret)
         if (!env.ADMIN_KEY) return R({ ok: false, error: 'users_not_configured' }, 503);

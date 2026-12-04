@@ -224,5 +224,7 @@ export async function ccUserAct(env, req) {
   const target = 'user:' + (o.id || r.id || '-'); const detail = op === 'create' ? 'account created' : op === 'set_password' ? (o.username ? 'temp password + username changed' : 'temp password set') : op;
   await env.DB.prepare('INSERT INTO audit (ts,action,target,detail) VALUES (?,?,?,?)').bind(Date.now(), 'user_act', target, detail).run();
   if (op === 'delete') await env.DB.prepare('DELETE FROM cc_note WHERE uid=?').bind(o.id).run().catch(() => {});
+  if (op === 'delete') await env.DB.prepare('DELETE FROM staff WHERE uid=?').bind(o.id).run().catch(() => {}); // a deleted account loses any staff access
+  if (op === 'ban') await env.DB.prepare('UPDATE staff SET enabled=0 WHERE uid=?').bind(o.id).run().catch(() => {}); // a banned account is cut off from the admin (owner can re-enable)
   return [{ ok: true, id: r.id || o.id, recoveryCodes: Array.isArray(r.recoveryCodes) ? r.recoveryCodes : undefined }, 200];
 }
