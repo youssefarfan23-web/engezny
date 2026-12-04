@@ -181,9 +181,10 @@ export function PathsPage({ onBack, open, openCourse }: { onBack: () => void; op
         <div className="eg-block-head"><h1>{tr('x_pth_title')} <span className="eg-count">{list.length}</span></h1></div>
         <p className="x-tag2"><b>{tr('x_pth_tag')}</b></p>
         <p className="x-sub">{tr('x_pth_sub')}</p>
-        <CoursesBlock openCourse={openCourse} />
         {list.length > 0 && <h2 className="x-cs-h2">{tr('x_cs_paths')}</h2>}
         {list.length ? <div className="x-stks">{list.map((s) => { const n = s.learn.reduce((a, g) => a + g.lists.length, 0); return <button type="button" key={s.id} className="x-stk" onClick={() => open(s.id)}><span className="x-stk-ico">{I(ICON_PATH)}</span><b>{sl(s)}</b><small>{tr('x_stk_steps', { n: s.steps.length })}{n ? ' · ' + tr('x_pth_lists', { n }) : ''}</small></button>; })}</div> : <p className="x-empty">{tr('x_pth_empty')}</p>}
+        <h2 className="x-cs-h2">{tr('x_cs_h')}</h2>
+        <CoursesBlock openCourse={openCourse} />
     </section>;
 }
 
