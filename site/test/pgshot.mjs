@@ -4,7 +4,7 @@ const seed = JSON.parse(fs.readFileSync('src/ext-seed.json', 'utf8')); const pat
 const g = paths[0].learn[0]; // photoshop group: set views on 2 lists
 const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = t => new Promise(r => setTimeout(r, t));
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok - ' : 'FAIL - ') + m); if (!c) fail++; };
-for (const [W, vw, vh] of [['m', 390, 844], ['d', 1280, 900]]) for (const dark of [false, true]) {
+for (const [W, vw, vh] of [['w320', 320, 640], ['t768', 768, 1024]]) for (const dark of [false, true]) {
  const cx = await br.createBrowserContext(); const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
  await p.setRequestInterception(true);
  p.on('request', r => { const u = r.url(); if (u.includes('workers.dev/api/public')) r.respond({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify({ ok: true, v: 1, tools: [], cats: [], profs: [], content: { paths } }) }); else if (u.includes('workers.dev') || u.includes('script.google')) r.abort(); else r.continue(); });
