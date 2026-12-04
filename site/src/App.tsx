@@ -5,6 +5,7 @@ import { Comments } from './comments';
 import { bpCfg, bpOff, viewBp } from './bpages';
 import { ToolLogo } from './logo';
 import { PromptPage, promptOn, promptShortcutText } from './prompt';
+import { emit } from './track';
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { FileCard } from '@instinct/files';
 import { useAccount, usePref } from './account';
@@ -490,6 +491,7 @@ function CatsPage({ counts, go, ordered, hasProf, own, setOwn }: { counts: Recor
     const words = norm(q.trim()).split(/\s+/).filter(Boolean);
     let list = words.length ? searchList(ordered, q, (c) => c.ar + ' ' + c.en, (c) => c.desc || '', (c) => c.id) : ordered;
     if (by === 'most') list = [...list].sort((a, b) => counts[b.id] - counts[a.id]);
+    const qn = list.length; useEffect(() => { if (!words.length) return; const id = window.setTimeout(() => emit('q', q.trim(), qn), 1500); return () => window.clearTimeout(id); }, [q, qn]);
     return <section className="eg-page fv-cats-page">
         <button type="button" className="eg-back" onClick={() => go({ page: 'home' })}>{tr('back_home')}</button>
         <div className="eg-cat-head"><span className="eg-cat-ico" aria-hidden="true"><CatIcon id="templates" /></span><div><h1>{tr('cats_title')}{isAr() && <> <small lang="en">Categories</small></>}</h1><p>{tr('cats_intro')}</p></div><span className="eg-count">{tr('n_cats', { n: cats.length })}</span></div>
@@ -659,7 +661,7 @@ export function App() {
             if (undoT.current) window.clearTimeout(undoT.current);
             undoT.current = window.setTimeout(() => setUndo(null), 8000);
             setFavs(nf); setOrder(pruneOrder(order, nf));
-        } else { setFavs([...favs, id]); setUndo(null); }
+        } else { setFavs([...favs, id]); setUndo(null); emit('ft', 'fav_add'); }
     };
     const toggleRef = useRef(toggle); toggleRef.current = toggle;
     const stable = useCallback((id: number) => toggleRef.current(id), []);

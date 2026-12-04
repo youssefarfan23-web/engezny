@@ -7,6 +7,7 @@ import './style.css';
 import { applyOverlay, fetchOverlay, readCached, writeCached, content } from './overlay';
 import { startSiteConf } from './siteconf';
 import { startLive, liveBaseline } from './live';
+import { startTrack } from './track';
 
 (async () => {
   // Admin-managed changes: use the saved copy at once, refresh from the server (waits at most 1.2 s). Any failure keeps the built-in data.
@@ -18,4 +19,5 @@ import { startLive, liveBaseline } from './live';
   const { App } = await import('./App');
   createRoot(document.getElementById('root')!).render(<FileRouter><AccountProvider><App /></AccountProvider></FileRouter>);
   try { startLive(); } catch { /* never block the site */ }
+  try { startTrack(); } catch { /* never block the site */ }
 })();

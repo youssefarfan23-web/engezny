@@ -1,3 +1,4 @@
+import { emit } from './track';
 // Prompt generator page. Privacy by design: everything lives in React state only. No storage, no cookies, no history, nothing is cached.
 import { searchList } from './search';
 import { ToolLogo } from './logo';
@@ -94,6 +95,7 @@ export function PromptPage({ onBack }: { onBack: () => void }) {
     const prev = mode === 'improve' && res ? res : '';
     const ac = new AbortController(); ctl.current = ac; const to = window.setTimeout(() => ac.abort(), 100000);
     try {
+      emit('ft', 'prompt');
       const r = await fetch(apiBase() + '/api/prompt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ attachments: atts.length ? { images: atts.flatMap((a) => a.images).slice(0, 6), docs: atts.filter((a) => a.text).map((a) => ({ name: a.name, text: a.text })) } : undefined, tool: { name: tool.t.name, desc: (tool.t.descEn || tool.t.desc || '').slice(0, 300), kind: tool.kind }, request: req.trim(), mode, previous: prev, outLang }), signal: ac.signal, cache: 'no-store', credentials: 'omit' });
       const j = await r.json().catch(() => null); takeDl(j); if (!r.ok && !(j && typeof j.left === 'number')) fetch(apiBase() + '/api/prompt-left', { cache: 'no-store' }).then((x) => x.json()).then((y) => { if (y && y.ok) takeDl(y); }).catch(() => {});
       if (r.status === 429 && j && j.error === 'daily_cap') setErr(s.dayCap); else if (r.status === 429) { const w = j && typeof j.retry_after === 'number' ? Math.max(1, Math.ceil(j.retry_after / 60)) : 0; setErr(s.limit + (w ? (L() === 'ar' ? ' (حوالي ' + w + ' دقيقة)' : ' (about ' + w + ' min)') : '')); } else if (r.status === 413) setErr(s.attTooBig); else if (r.status === 403 && j && j.error === 'attachments_off') setErr(s.attBlocked); else if (j && j.error === 'ai_quota') setErr(s.quota); else if (j && j.error === 'vision_failed') setErr(s.attNoVis); else if (!r.ok || !j || !j.ok || !j.prompt) setErr(s.err); else { setRes(String(j.prompt)); setResTool(tool.t.name); }

@@ -1,3 +1,4 @@
+import { ccTrack, ccOverview } from './cc.js';
 const J = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...h } });
 const normUser = (u) => String(u || '').normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').trim();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -555,6 +556,7 @@ export default {
         if (!row || now() - row.ts > 180 * 86400000) return R({ ok: false, error: 'not_found' }, 404);
         return R({ ok: true, ids: JSON.parse(row.ids), title: row.title });
       }
+      if (p === '/api/ev' && req.method === 'POST') return R(await ccTrack(env, req, limited));
       if (p === '/api/hit' && req.method === 'POST') {
         const ip = req.headers.get('CF-Connecting-IP') || 'x';
         if (await limited(env, 'hit:' + ip, 40, 600000)) return R({ ok: true, counted: false });
@@ -589,6 +591,7 @@ export default {
       const s = await verify(env, auth);
       if (!s) return R({ ok: false, error: 'unauthorized' }, 401);
 
+      if (p === '/api/admin/cc/overview' && req.method === 'GET') return R(await ccOverview(env, url));
       if (p === '/api/admin/all' && req.method === 'GET') return R(await publicData(env, true));
       if (p === '/api/admin/dashboard' && req.method === 'GET') {
         const q = async (sql) => (await env.DB.prepare(sql).first()) || {};

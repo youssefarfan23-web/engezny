@@ -1,3 +1,4 @@
+import { emit } from './track';
 import React from 'react';
 import { tools, type Tool } from './tools';
 import { tr, curLang } from './i18n';
@@ -224,6 +225,7 @@ export function CoursesBlock({ openCourse }: { openCourse: (key: string) => void
         if (fr) l = l.filter((c) => c.pk === 'free');
         return q.trim() ? searchList(l, q, (c) => c.t, (c) => c.plat + ' ' + c.skills.map((s) => s.ar + ' ' + s.en).join(' '), () => '') : l;
     }, [all, q, sk, kd, lg, fr]);
+    const rn = res.length; React.useEffect(() => { if (!q.trim()) return; const id = window.setTimeout(() => emit('q', q.trim(), rn), 1500); return () => window.clearTimeout(id); }, [q, rn]);
     if (!all.length) return null;
     const hasFree = all.some((c) => c.pk === 'free');
     const active = !!(q || sk || kd || lg || fr);
@@ -251,6 +253,7 @@ export function CoursesBlock({ openCourse }: { openCourse: (key: string) => void
 export function CoursePage({ k, onBack, openSkill }: { k: string; onBack: () => void; openSkill: (id: string) => void }) {
     const c = React.useMemo(() => coursesList().find((x) => x.key === k), [k]);
     React.useEffect(() => { try { window.scrollTo(0, 0); } catch { /* ignore */ } }, [k]);
+    React.useEffect(() => { if (c) emit('crs', c.t.replace(/\s+/g, '_').slice(0, 36)); }, [k]);
     return <section className="eg-page x-stackpage x-cpage">
         <button type="button" className="eg-back" onClick={onBack}>{tr('x_cs_back')}</button>
         {!c ? <p className="x-empty">{tr('x_cs_gone')}</p> : <>
