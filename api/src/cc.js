@@ -228,3 +228,54 @@ export async function ccUserAct(env, req) {
   if (op === 'ban') await env.DB.prepare('UPDATE staff SET enabled=0 WHERE uid=?').bind(o.id).run().catch(() => {}); // a banned account is cut off from the admin (owner can re-enable)
   return [{ ok: true, id: r.id || o.id, recoveryCodes: Array.isArray(r.recoveryCodes) ? r.recoveryCodes : undefined }, 200];
 }
+
+// ---- smart alerts: rules over real numbers (no guesses). Same alert never repeats on the same day. ----
+export async function ccAlertsRun(env) {
+  await ensureCC(env);
+  const one = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).first()) || {};
+  const found = []; const add = (kind, sev, title, detail) => found.push({ kind, sev, title, detail });
+  // traffic: yesterday (a full day) vs the average of the 7 days before it
+  const y = cairoDay(1), f = cairoDay(8), tt = cairoDay(2);
+  const yv = (await one('SELECT visitors v FROM ev_day WHERE day=?', y)).v || 0;
+  const prev = (await env.DB.prepare('SELECT visitors v FROM ev_day WHERE day BETWEEN ? AND ?').bind(f, tt).all()).results || [];
+  if (prev.length >= 3) {
+    const avg = prev.reduce((a, r) => a + r.v, 0) / prev.length;
+    if (avg >= 20 && yv <= avg * 0.5) add('traffic_drop', 'warn', 'الزوار نزلوا بشكل كبير إمبارح', `إمبارح ${yv} زائر، ومتوسط الأيام الـ${prev.length} اللي قبله ${Math.round(avg)}.`);
+    if (avg >= 20 && yv >= avg * 3) add('traffic_spike', 'info', 'زيادة كبيرة في الزوار إمبارح', `إمبارح ${yv} زائر، ومتوسط الأيام الـ${prev.length} اللي قبله ${Math.round(avg)}. شوف مصدر الزيارات لو تعرفه.`);
+  }
+  // searches with no result today
+  const q0 = (await env.DB.prepare('SELECT key, SUM(n) n FROM ev_cnt WHERE kind=\'q0\' AND day=? GROUP BY key ORDER BY n DESC LIMIT 1').bind(cairoDay()).first());
+  if (q0 && q0.n >= 5) add('search_none', 'info', 'بحث متكرر من غير نتايج النهاردة', `"${String(q0.key).slice(0, 40)}" اتبحث عنه ${q0.n} مرات النهاردة ومفيش نتيجة.`);
+  // security: denied admin logins and denied staff requests in the last 24h
+  const since = Date.now() - 86400000;
+  const dl = (await one('SELECT COUNT(*) n FROM audit WHERE action=\'denied_login\' AND ts > ?', since)).n || 0;
+  if (dl >= 3) add('denied_login', 'high', 'محاولات دخول مرفوضة للوحة التحكم', `${dl} محاولة دخول لحساب مش مسموح له آخر 24 ساعة. راجع سجل الأنشطة.`);
+  try { const sd = (await one('SELECT COUNT(*) n FROM staff_log WHERE status=403 AND ts > ?', since)).n || 0; if (sd >= 5) add('staff_denied', 'warn', 'محاولات فريق مرفوضة بسبب الصلاحيات', `${sd} طلب من أعضاء الفريق اترفض آخر 24 ساعة. شوف نشاط الفريق.`); } catch { /* no staff table yet */ }
+  // moderation queues
+  try { const rp = (await one('SELECT COUNT(*) n FROM reports WHERE status=\'pending\'')).n || 0; if (rp >= 5) add('reports_pending', 'info', 'بلاغات زوّار مستنية', `${rp} بلاغ لسه ما اتراجعش.`); } catch { /* optional */ }
+  try { const cm = (await one('SELECT COUNT(*) n FROM comments WHERE status=\'pending\'')).n || 0; if (cm >= 10) add('comments_pending', 'info', 'تعليقات مستنية موافقة', `${cm} تعليق لسه ما اتراجعش.`); } catch { /* optional */ }
+  // accounts system health
+  if (env.ACCOUNTS_URL) {
+    let okA = false; try { const r = await fetch(env.ACCOUNTS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ping' }), redirect: 'follow' }); const j = await r.json(); okA = !!(j && j.ok); } catch { /* down */ }
+    if (!okA) add('accounts_down', 'high', 'نظام الحسابات مش بيرد', 'سكربت الحسابات (Google Apps Script) مردش دلوقتي. تسجيل الدخول والتسجيل ممكن يتأثروا.');
+  }
+  const day = cairoDay(), t = Date.now(); let created = 0;
+  for (const a of found) {
+    const sig = a.kind + '@' + day;
+    if (await one('SELECT id FROM cc_alert WHERE sig=?', sig).then((x) => x.id)) continue;
+    await env.DB.prepare('INSERT INTO cc_alert (ts,kind,sev,title,detail,starred,seen,sig) VALUES (?,?,?,?,?,0,0,?)').bind(t, a.kind, a.sev, a.title, a.detail, sig).run(); created++;
+  }
+  return { ok: true, created, checked: 8 };
+}
+export async function ccAlertsList(env) {
+  await ensureCC(env);
+  const rows = (await env.DB.prepare('SELECT id, ts, kind, sev, title, detail, starred, seen FROM cc_alert ORDER BY id DESC LIMIT 100').all()).results || [];
+  return { ok: true, items: rows, unseen: rows.filter((r) => !r.seen).length };
+}
+export async function ccAlertSet(env, id, req) {
+  await ensureCC(env); let b = null; try { b = await req.json(); } catch { return [{ ok: false, error: 'bad_value' }, 400]; }
+  if (!b || (b.seen !== undefined && typeof b.seen !== 'boolean') || (b.starred !== undefined && typeof b.starred !== 'boolean')) return [{ ok: false, error: 'bad_value' }, 400];
+  const x = await env.DB.prepare('SELECT seen, starred FROM cc_alert WHERE id=?').bind(id).first(); if (!x) return [{ ok: false, error: 'not_found' }, 404];
+  await env.DB.prepare('UPDATE cc_alert SET seen=?, starred=? WHERE id=?').bind(b.seen === undefined ? x.seen : b.seen ? 1 : 0, b.starred === undefined ? x.starred : b.starred ? 1 : 0, id).run();
+  return [{ ok: true }, 200];
+}

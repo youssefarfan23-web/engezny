@@ -27,6 +27,7 @@ const ALL = ['owner', 'mgr1', 'edi1', 'ana1', 'sup1'];
 const M = [
   ['dashboard', 'GET', '/api/admin/dashboard', null, ALL], ['all', 'GET', '/api/admin/all', null, ALL], ['me', 'GET', '/api/admin/me', null, ALL],
   ['cc overview', 'GET', '/api/admin/cc/overview?p=7', null, ['owner', 'mgr1', 'ana1']], ['insights list', 'GET', '/api/admin/cc/insights', null, ['owner', 'mgr1', 'ana1']], ['insights run', 'POST', '/api/admin/cc/insights/run', null, ['owner', 'mgr1', 'ana1']],
+  ['alerts list', 'GET', '/api/admin/cc/alerts', null, ['owner', 'mgr1', 'ana1']], ['alerts run', 'POST', '/api/admin/cc/alerts/run', null, ['owner', 'mgr1', 'ana1']], ['alert update', 'PUT', '/api/admin/cc/alerts/1', { seen: true }, ['owner', 'mgr1', 'ana1']],
   ['users list', 'GET', '/api/admin/users', null, ['owner', 'mgr1', 'ana1', 'sup1']], ['notes read', 'GET', '/api/admin/cc/notes', null, ['owner', 'mgr1', 'ana1', 'sup1']], ['note write', 'PUT', '/api/admin/cc/note', { id, note: 'x' }, ['owner', 'mgr1', 'sup1']],
   ['ban', 'POST', '/api/admin/cc/user-act', { op: 'ban', id }, ['owner', 'mgr1', 'sup1']], ['unban', 'POST', '/api/admin/cc/user-act', { op: 'unban', id }, ['owner', 'mgr1', 'sup1']],
   ['reset password', 'POST', '/api/admin/cc/user-act', { op: 'set_password', id, key: K('zzz') }, ['owner', 'mgr1']], ['create user', 'POST', '/api/admin/cc/user-act', { op: 'create', username: 'made_' + Math.random().toString(36).slice(2, 6), key: K('c') }, ['owner', 'mgr1']],

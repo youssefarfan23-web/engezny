@@ -19,6 +19,7 @@ export function capFor(p, method) {
   if (p === '/api/admin/cc/overview') return 'analytics';
   if (p === '/api/admin/cc/insights' && m === 'GET') return 'analytics';
   if (p === '/api/admin/cc/insights/run' || /^\/api\/admin\/cc\/insights\/\d+$/.test(p)) return 'insights';
+  if (p === '/api/admin/cc/alerts' || p === '/api/admin/cc/alerts/run' || /^\/api\/admin\/cc\/alerts\/\d+$/.test(p)) return 'analytics';
   if (p === '/api/admin/cc/notes') return 'users_view';
   if (p === '/api/admin/cc/note') return 'users_act';
   if (p === '/api/admin/cc/user-act') return 'USERACT';
