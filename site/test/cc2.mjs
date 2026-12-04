@@ -1,0 +1,38 @@
+// Admin with the real CSP header (from admin/_headers) served locally, forged-session against local worker :8799. Visits every tab and reports CSP violations.
+import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import crypto from 'crypto';
+const hdrs = fs.readFileSync('/downloads/engezny-admin/_headers', 'utf8').split('\n').filter(l => /^\s+\S+:/.test(l)).map(l => l.trim().split(/:\s(.*)/s).slice(0, 2));
+const pl = Buffer.from(JSON.stringify({ u: 'youssefarfanofficial', exp: Date.now() + 3600e3 })).toString('base64url'); const TOK = pl + '.' + crypto.createHmac('sha256', 'testsecret').update(pl).digest('base64url');
+const srv = http.createServer((q, r) => { const f = q.url.startsWith('/catalog') ? 'catalog.json' : q.url.startsWith('/search.js') ? 'search.js' : q.url.startsWith('/ext-seed.js') ? 'ext-seed.js' : 'index.html'; const h = Object.fromEntries(hdrs); h['Content-Type'] = f.endsWith('json') ? 'application/json' : f.endsWith('.js') ? 'text/javascript' : 'text/html'; r.writeHead(200, h); r.end(fs.readFileSync('/downloads/engezny-admin/' + f)); }).listen(8123);
+const D = 864e5, T0 = Date.now(); const FX = [['u_aaaaaaaaaa1','ahmed','أحمد',2,0.1,1,false],['u_aaaaaaaaa22','sara','سارة',40,3,0,false],['u_aaaaaaaaa33','omar','عمر',90,50,0,false],['u_aaaaaaaaa44','mona','منى',5,5,0,true],['u_aaaaaaaaa55','khaled','خالد',20,0.5,2,false]].map(([id,username,display,c,l,a,locked])=>({id,username,display,created:T0-c*D,lastSeen:T0-l*D,activeSessions:a,locked}));
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = (t) => new Promise(r => setTimeout(r, t));
+const p = await br.newPage(); const errs = []; p.on('pageerror', e => errs.push('PE ' + e.message)); p.on('console', m => /Content Security|Refused|violat/i.test(m.text()) && errs.push('CSP ' + m.text().slice(0, 220))); p.on('dialog', d => d.accept());
+await p.setViewport({ width: 1280, height: 900 }); await p.setRequestInterception(true);
+p.on('request', (r) => { const u = r.url(); if (u.includes('/api/admin/users') && r.method() !== 'OPTIONS') r.respond({ status: 200, headers: { 'access-control-allow-origin': 'http://localhost:8123', 'access-control-allow-headers': 'Authorization, Content-Type', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, total: 5, users: FX }) }); else if (u.includes('engezny-api.youssefarfan23.workers.dev')) r.continue({ url: u.replace('https://engezny-api.youssefarfan23.workers.dev', 'http://localhost:8799') }); else if (u.includes('engezny.pages.dev')) r.respond({ status: 200, contentType: 'text/html', body: '<html>site</html>' }); else r.continue(); });
+await p.goto('http://localhost:8123/', { waitUntil: 'networkidle0' });
+await p.evaluate((t) => sessionStorage.setItem('eg.admin', JSON.stringify({ sess: t, who: 'x', exp: Date.now() + 1e6 })), TOK);
+await p.reload({ waitUntil: 'networkidle0' }); await sleep(800);
+
+const HH = { 'content-type': 'application/json', authorization: 'Bearer ' + TOK, origin: 'http://localhost:8123' };
+let fail = 0; const ok = (c, m) => { console.log((c ? 'ok - ' : 'FAIL - ') + m); if (!c) fail++; };
+await p.evaluate(() => document.querySelector('[data-t=cc]').click()); await sleep(1200);
+await p.evaluate(() => document.querySelector('[data-sub=us]').click()); await sleep(1500);
+const txt = await p.evaluate(() => document.querySelector('#pane').innerText); console.log('ERRS', errs.join('|'), txt.slice(0,300));
+ok(/5\s*\n?\s*حساب مسجّل/.test(txt), 'total accounts 5');
+const nums = await p.evaluate(() => [...document.querySelectorAll('#ccb .stat')].map(s => s.querySelector('b').textContent + '|' + s.querySelector('small').textContent.slice(0, 22)));
+console.log(JSON.stringify(nums));
+ok(await p.evaluate(() => document.querySelectorAll('#cul [data-u]').length) === 5, 'list shows 5 users');
+await p.evaluate(() => { const i = document.querySelector('#cuq'); i.value = 'sarra'; i.dispatchEvent(new Event('input')); }); await sleep(300);
+ok(await p.evaluate(() => document.querySelectorAll('#cul [data-u]').length) === 1, 'typo-tolerant search finds sara');
+await p.evaluate(() => { const i = document.querySelector('#cuq'); i.value = ''; i.dispatchEvent(new Event('input')); document.querySelector('#cus').value = 'غير نشط'; document.querySelector('#cus').dispatchEvent(new Event('change')); }); await sleep(300);
+ok(await p.evaluate(() => document.querySelectorAll('#cul [data-u]').length) === 1, 'inactive filter = 1 (omar)');
+await p.evaluate(() => { document.querySelector('#cus').value = 'all'; document.querySelector('#cus').dispatchEvent(new Event('change')); document.querySelector('#cul [data-u]').click(); }); await sleep(500);
+await p.evaluate(() => { document.querySelector('#cun2').value = 'ملاحظة خاصة'; document.querySelector('#cuns').click(); }); await sleep(800);
+ok(/اتحفظت/.test(await p.evaluate(() => document.querySelector('#cunm').textContent)), 'private note saved');
+const nr = await (await fetch('http://localhost:8799/api/admin/cc/notes', { headers: HH })).json(); ok(nr.notes.length === 1 && nr.notes[0].note === 'ملاحظة خاصة', 'note stored on the server');
+ok((await fetch('http://localhost:8799/api/admin/cc/notes', { headers: { origin: 'http://localhost:8123' } })).status === 401, 'notes need owner session');
+ok((await fetch('http://localhost:8799/api/admin/cc/note', { method: 'PUT', headers: HH, body: JSON.stringify({ id: 'bad id', note: 'x' }) })).status === 400, 'bad user id rejected');
+await p.screenshot({ path: 'shots/cc2-user.png' });
+await p.evaluate(() => document.querySelector('#cub').click()); await sleep(1200); await p.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true }); await sleep(500);
+ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no overflow on phone'); await p.screenshot({ path: 'shots/cc2-phone.png' });
+ok(errs.length === 0, 'no CSP/page errors ' + errs.join('|'));
+console.log(fail ? 'FAILED ' + fail : 'ALL OK'); await br.close(); process.exit(0);

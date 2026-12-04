@@ -112,3 +112,16 @@ export async function ccOverview(env, url) {
   };
 }
 export const ccRange = range;
+
+// ---- private admin notes about an account (never shown to the user) ----
+export async function ccNotes(env) { await ensureCC(env); await env.DB.prepare('CREATE TABLE IF NOT EXISTS cc_note (uid TEXT PRIMARY KEY, note TEXT NOT NULL, upd INTEGER NOT NULL)').run(); return { ok: true, notes: ((await env.DB.prepare('SELECT uid, note, upd FROM cc_note').all()).results || []) }; }
+export async function ccSetNote(env, req) {
+  await ensureCC(env); await env.DB.prepare('CREATE TABLE IF NOT EXISTS cc_note (uid TEXT PRIMARY KEY, note TEXT NOT NULL, upd INTEGER NOT NULL)').run();
+  let b = null; try { b = await req.json(); } catch { return [{ ok: false, error: 'bad_value' }, 400]; }
+  const uid = typeof b.id === 'string' && /^u_[A-Za-z0-9]{6,40}$/.test(b.id) ? b.id : ''; const note = typeof b.note === 'string' ? b.note.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, 1000) : null;
+  if (!uid || note === null) return [{ ok: false, error: 'bad_value' }, 400];
+  const t = Date.now();
+  if (!note.trim()) await env.DB.prepare('DELETE FROM cc_note WHERE uid=?').bind(uid).run(); else await env.DB.prepare('INSERT OR REPLACE INTO cc_note (uid,note,upd) VALUES (?,?,?)').bind(uid, note, t).run();
+  await env.DB.prepare('INSERT INTO audit (ts,action,target,detail) VALUES (?,?,?,?)').bind(t, 'user_note', 'user:' + uid, note.trim() ? 'note saved' : 'note removed').run();
+  return [{ ok: true }, 200];
+}
