@@ -3,6 +3,8 @@ import { tools, type Tool } from './tools';
 import { tr, curLang } from './i18n';
 import { content } from './overlay';
 import SEED from './ext-seed.json';
+import { ToolLogo } from './logo';
+import { searchList } from './search';
 
 export type ExtView = { page: 'newest' };
 export type Stack = { id: string; ar: string; en: string; steps: { ar: string; en: string; dar?: string; den?: string; tools: number[] }[] };
@@ -172,18 +174,103 @@ export function pathsList(): LPath[] {
     return out;
 }
 export const ICON_PATH = 'M4 19c4 0 4-14 8-14s4 14 8 14 M4 19h.01 M20 19h.01';
-export function PathsPage({ onBack, open }: { onBack: () => void; open: (id: string) => void }) {
+export function PathsPage({ onBack, open, openCourse }: { onBack: () => void; open: (id: string) => void; openCourse: (key: string) => void }) {
     const list = pathsList();
     return <section className="eg-page">
         <button type="button" className="eg-back" onClick={onBack}>{tr('back_home')}</button>
         <div className="eg-block-head"><h1>{tr('x_pth_title')} <span className="eg-count">{list.length}</span></h1></div>
         <p className="x-tag2"><b>{tr('x_pth_tag')}</b></p>
         <p className="x-sub">{tr('x_pth_sub')}</p>
+        <CoursesBlock openCourse={openCourse} />
+        {list.length > 0 && <h2 className="x-cs-h2">{tr('x_cs_paths')}</h2>}
         {list.length ? <div className="x-stks">{list.map((s) => { const n = s.learn.reduce((a, g) => a + g.lists.length, 0); return <button type="button" key={s.id} className="x-stk" onClick={() => open(s.id)}><span className="x-stk-ico">{I(ICON_PATH)}</span><b>{sl(s)}</b><small>{tr('x_stk_steps', { n: s.steps.length })}{n ? ' · ' + tr('x_pth_lists', { n }) : ''}</small></button>; })}</div> : <p className="x-empty">{tr('x_pth_empty')}</p>}
     </section>;
 }
+
+/** Courses: every learning-list entry across the skills, one card per distinct link (the same course in several skills is merged). Only real data is shown: no cover images, levels or descriptions exist in the data, so none are invented. */
+export type Course = { key: string; t: string; url: string; lang: 'ar' | 'en'; kind: PList['kind']; pk: PList['pk']; pu: string; d: string; n: number; src: PSrc[]; sw: PList['sw']; plat: string; skills: { id: string; ar: string; en: string }[] };
+const ckeyOf = (u: string) => { let h = 5381; for (let i = 0; i < u.length; i++) h = ((h * 33) ^ u.charCodeAt(i)) >>> 0; return h.toString(36); };
+const platOf = (u: string) => { try { const h = new URL(u).hostname.replace(/^www\./, '').replace(/^m\./, ''); return /(^|\.)(youtube\.com|youtu\.be)$/.test(h) ? 'YouTube' : h; } catch { return ''; } };
+export function coursesList(): Course[] {
+    const m = new Map<string, Course>();
+    for (const p of pathsList()) for (const g of p.learn) for (const l of g.lists) {
+        const k = ckeyOf(l.url); let c = m.get(k);
+        if (!c) { c = { key: k, t: l.t, url: l.url, lang: l.lang, kind: l.kind, pk: l.pk, pu: l.pu, d: l.d, n: l.n, src: l.src, sw: [], plat: platOf(l.url), skills: [] }; m.set(k, c); }
+        if (!c.skills.some((x) => x.id === p.id)) c.skills.push({ id: p.id, ar: p.ar, en: p.en });
+        if (l.n > c.n) { c.n = l.n; c.src = l.src; }
+        for (const z of l.sw) if (!c.sw.some((q) => q.id === z.id)) c.sw.push(z);
+    }
+    return [...m.values()];
+}
+const KIND_K: Record<string, string> = { channel: 'x_ln_k_ch', playlist: 'x_ln_k_pl', video: 'x_ln_k_vd', site: 'x_ln_k_st' };
+function CourseCover({ c, big }: { c: Course; big?: boolean }) {
+    return <span className={'eg-mono x-cv' + (big ? ' is-big' : '')} style={{ ['--h' as any]: (parseInt(c.key, 36) % 360) }} aria-hidden="true">{(c.plat || c.t).charAt(0).toUpperCase()}<ToolLogo url={c.url} /></span>;
+}
+function CoursePrice({ c }: { c: Course }) {
+    if (c.kind !== 'site') return null;
+    return <span className={'x-cpr x-route-' + c.pk}>{tr(c.pk === 'free' ? 'x_fl_free' : c.pk === 'paid' ? 'x_fl_paid' : 'x_fl_unk')}</span>;
+}
+export function CoursesBlock({ openCourse }: { openCourse: (key: string) => void }) {
+    const all = React.useMemo(() => coursesList(), []);
+    const ar = curLang() === 'ar';
+    const [q, setQ] = React.useState(''); const [sk, setSk] = React.useState(''); const [kd, setKd] = React.useState(''); const [lg, setLg] = React.useState(''); const [fr, setFr] = React.useState(false); const [n, setN] = React.useState(24);
+    const skills = pathsList();
+    const res = React.useMemo(() => {
+        let l = all;
+        if (sk) l = l.filter((c) => c.skills.some((s) => s.id === sk));
+        if (kd) l = l.filter((c) => c.kind === kd);
+        if (lg) l = l.filter((c) => c.lang === lg);
+        if (fr) l = l.filter((c) => c.pk === 'free');
+        return q.trim() ? searchList(l, q, (c) => c.t, (c) => c.plat + ' ' + c.skills.map((s) => s.ar + ' ' + s.en).join(' '), () => '') : l;
+    }, [all, q, sk, kd, lg, fr]);
+    if (!all.length) return null;
+    const hasFree = all.some((c) => c.pk === 'free');
+    const active = !!(q || sk || kd || lg || fr);
+    const reset = () => { setQ(''); setSk(''); setKd(''); setLg(''); setFr(false); setN(24); };
+    const chip = (on: boolean, label: string, fn: () => void, key?: string) => <button type="button" key={key || label} className={'x-chip' + (on ? ' is-on' : '')} aria-pressed={on} onClick={() => { fn(); setN(24); }}>{label}</button>;
+    const kinds = ['channel', 'playlist', 'video', 'site'].filter((k) => all.some((c) => c.kind === k));
+    return <div className="x-courses">
+        <div className="eg-search is-small"><input type="search" value={q} onChange={(ev) => { setQ(ev.target.value); setN(24); }} placeholder={tr('x_cs_ph')} aria-label={tr('x_cs_ph')} /></div>
+        <div className="x-cf" role="group" aria-label={tr('x_cs_f_sk')}>
+            <div className="x-cfr"><span className="x-cfl">{tr('x_cs_f_sk')}</span><div className="x-chips">{chip(!sk, tr('x_cs_all'), () => setSk(''), 'sk-all')}{skills.map((s) => chip(sk === s.id, sl(s), () => setSk(sk === s.id ? '' : s.id), s.id))}</div></div>
+            <div className="x-cfr"><span className="x-cfl">{tr('x_cs_f_kd')}</span><div className="x-chips">{chip(!kd, tr('x_cs_all'), () => setKd(''), 'kd-all')}{kinds.map((k) => chip(kd === k, tr(KIND_K[k]), () => setKd(kd === k ? '' : k), k))}</div></div>
+            <div className="x-cfr"><span className="x-cfl">{tr('x_cs_f_lg')}</span><div className="x-chips">{chip(!lg, tr('x_cs_all'), () => setLg(''), 'lg-all')}{chip(lg === 'ar', tr('x_ln_ar'), () => setLg(lg === 'ar' ? '' : 'ar'), 'lg-ar')}{chip(lg === 'en', tr('x_ln_en'), () => setLg(lg === 'en' ? '' : 'en'), 'lg-en')}{hasFree && chip(fr, tr('x_cs_free'), () => setFr(!fr), 'fr')}</div></div>
+        </div>
+        <p className="x-cn" aria-live="polite">{tr('x_cs_n', { n: res.length })}{active && <button type="button" className="x-clr" onClick={reset}>{tr('x_cs_reset')}</button>}</p>
+        {res.length === 0 ? <div className="x-empty"><p>{tr('x_cs_none')}</p><button type="button" className="eg-btn is-ghost" onClick={reset}>{tr('x_cs_reset')}</button></div> :
+            <div className="x-cgrid">{res.slice(0, n).map((c) => <article className="x-ccard" key={c.key}>
+                <div className="x-ch"><CourseCover c={c} /><div className="x-ct"><h3 dir="auto">{c.t}</h3><small lang="en">{c.plat}</small></div></div>
+                <div className="x-cm"><span className="x-lang x-lang-ar" style={c.lang === 'en' ? { background: 'rgba(120,100,240,.16)' } : undefined}>{c.lang === 'ar' ? tr('x_ln_ar') : tr('x_ln_en')}</span><small className="x-kind">{tr(KIND_K[c.kind])}</small><CoursePrice c={c} /></div>
+                <div className="x-cs">{c.skills.slice(0, 2).map((s) => <span key={s.id}>{sl(s)}</span>)}{c.skills.length > 2 && <span>+{c.skills.length - 2}</span>}</div>
+                <button type="button" className="eg-btn x-cgo" onClick={() => openCourse(c.key)}>{tr('x_cs_open')}</button>
+            </article>)}</div>}
+        {res.length > n && <button type="button" className="eg-btn is-ghost x-more" onClick={() => setN(n + 24)}>{tr('x_more', { n: res.length - n })}</button>}
+    </div>;
+}
+export function CoursePage({ k, onBack, openSkill }: { k: string; onBack: () => void; openSkill: (id: string) => void }) {
+    const c = React.useMemo(() => coursesList().find((x) => x.key === k), [k]);
+    React.useEffect(() => { try { window.scrollTo(0, 0); } catch { /* ignore */ } }, [k]);
+    return <section className="eg-page x-stackpage x-cpage">
+        <button type="button" className="eg-back" onClick={onBack}>{tr('x_cs_back')}</button>
+        {!c ? <p className="x-empty">{tr('x_cs_gone')}</p> : <>
+            <div className="x-cdh"><CourseCover c={c} big /><div><h1 dir="auto">{c.t}</h1><p className="x-sub" lang="en">{c.plat}</p></div></div>
+            <dl className="x-cdl">
+                <div><dt>{tr('x_cs_d_pl')}</dt><dd lang="en">{c.plat}</dd></div>
+                <div><dt>{tr('x_cs_d_ty')}</dt><dd>{tr(KIND_K[c.kind])}</dd></div>
+                <div><dt>{tr('x_cs_d_lg')}</dt><dd>{c.lang === 'ar' ? tr('x_ln_ar') : tr('x_ln_en')}</dd></div>
+                <div><dt>{tr('x_cs_f_sk')}</dt><dd className="x-cdsk">{c.skills.map((s) => <button type="button" key={s.id} className="x-chip" onClick={() => openSkill(s.id)}>{sl(s)}</button>)}</dd></div>
+                {c.kind === 'site' && <div><dt>{tr('x_cs_d_pr')}</dt><dd><CoursePrice c={c} />{c.pk !== 'unk' && c.pu && <> <a href={c.pu} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}</dd></div>}
+                {c.n > 0 && <div><dt>{tr('x_cs_d_rc')}</dt><dd>{tr('x_ln_n', { n: c.n })} {c.src.map((x, xi) => <a key={xi} className="x-srcn" href={x.url} target="_blank" rel="noopener noreferrer" title={x.name}>{xi + 1}</a>)}</dd></div>}
+                <div><dt>{tr('x_cs_d_ck')}</dt><dd>{c.d}</dd></div>
+            </dl>
+            <a className="eg-btn x-cgo x-cgo-lg" href={c.url} target="_blank" rel="noopener noreferrer">{tr('x_cs_orig')}</a>
+            {c.sw.length > 0 && <div className="x-csw"><h2>{tr('x_sw_t').replace(/:$/, '')}</h2>
+                <div className="x-cswg">{c.sw.map((z) => { const t = tools.find((x) => x.id === z.id); return t ? <div className="x-cswi" key={z.id}><span className="eg-mono x-cv" style={{ ['--h' as any]: (t.id * 47) % 360 }} aria-hidden="true">{t.name.charAt(0).toUpperCase()}<ToolLogo url={t.url} logo={(t as any).logo} /></span><div><a href={t.url} target="_blank" rel="noopener noreferrer" lang="en"><b>{t.name}</b></a><small><a href={z.u} target="_blank" rel="noopener noreferrer">{tr('x_sw_src')}</a> {z.d}</small></div></div> : null; })}</div></div>}
+        </>}
+    </section>;
+}
 const RLAB: Record<string, string> = { free: 'x_pr_free', paid: 'x_pr_paid', unk: 'x_pr_unk' };
-export function PathPage({ id, onBack, render }: { id: string; onBack: () => void; render: (list: Tool[]) => React.ReactNode }) {
+export function PathPage({ id, onBack, render, openCourse }: { id: string; onBack: () => void; render: (list: Tool[]) => React.ReactNode; openCourse?: (key: string) => void }) {
     const s = pathsList().find((x) => x.id === id);
     const ar = curLang() === 'ar';
     return <section className="eg-page x-stackpage x-pathpage">
@@ -212,7 +299,7 @@ export function PathPage({ id, onBack, render }: { id: string; onBack: () => voi
                         <small className="x-kind">{tr(l.kind === 'playlist' ? 'x_ln_k_pl' : l.kind === 'video' ? 'x_ln_k_vd' : l.kind === 'site' ? 'x_ln_k_st' : 'x_ln_k_ch')}</small>
                         {l.kind === 'site' && <small className={'x-route x-route-' + l.pk + ' x-sprice'}><b>{tr(RLAB[l.pk])}</b>{l.pk !== 'unk' && l.pu ? <> <a href={l.pu} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></> : null}</small>}
                         {l.n > 0 && <small className="x-srcs">⭐ {tr('x_ln_n', { n: l.n })}{l.src.map((x, xi) => <a key={xi} href={x.url} target="_blank" rel="noopener noreferrer" title={x.name}>{xi + 1}</a>)}</small>}
-                        {l.v > 0 && <small className="x-views">👁 {l.v.toLocaleString(ar ? 'ar-EG' : 'en-US')} {tr('x_ln_views')} ({l.vd})</small>}<small className="x-ok">{tr('x_ln_chk', { d: l.d })}</small>
+                        {l.v > 0 && <small className="x-views">👁 {l.v.toLocaleString(ar ? 'ar-EG' : 'en-US')} {tr('x_ln_views')} ({l.vd})</small>}<small className="x-ok">{tr('x_ln_chk', { d: l.d })}</small>{openCourse && <button type="button" className="x-lnk" onClick={() => openCourse(ckeyOf(l.url))}>{tr('x_cs_open')}</button>}
                         {l.sw.length > 0 && <div className="x-sw"><b>{tr('x_sw_t')}</b> {l.sw.map((z) => { const t = tools.find((x) => x.id === z.id); return t ? <span key={z.id} className="x-sw-i"><a href={t.url} target="_blank" rel="noopener noreferrer" lang="en">{t.name}</a> <a className="x-sw-src" href={z.u} target="_blank" rel="noopener noreferrer" title={tr('x_sw_src') + ' ' + z.d}>{tr('x_sw_src')}</a></span> : null; })}</div>}
                     </li>)}</ul></>}
                 </div>)}
