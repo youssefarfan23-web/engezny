@@ -1155,3 +1155,5 @@ html[data-theme="night"] .x-lc-h .x-ct small, .eg-app[data-theme="night"] .x-lc-
 .x-cv.is-big { font-size: 34px; } .x-cv.is-big .eg-logo { padding: 17%; }
 html[data-theme="night"] .x-cv, .eg-app[data-theme="night"] .x-cv { background: #f4f3ff; border-color: rgba(167,160,255,.5); box-shadow: 0 3px 12px rgba(0,0,0,.45), 0 0 0 2px rgba(124,112,255,.25); }
 @media (max-width: 360px) { .x-cv { width: 48px; height: 48px; min-width: 48px; flex-basis: 48px; border-radius: 13px; } .x-cv.is-big { width: 72px; height: 72px; min-width: 72px; flex-basis: 72px; } }
+/* tiny version bump */
+/* tiny version bump 2 */
