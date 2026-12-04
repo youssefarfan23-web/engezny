@@ -1,0 +1,34 @@
+import puppeteer from 'puppeteer-core'; import { start } from './server.mjs'; import fs from 'node:fs';
+const srv = start(); const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: 'new' }); const sleep = t => new Promise(r => setTimeout(r, t));
+let fail = 0; const ok = (c, m) => { console.log((c ? 'ok' : 'FAIL') + ' - ' + m); if (!c) fail++; };
+const real = JSON.parse(fs.readFileSync('dist/version.json', 'utf8')).build; let ver = real;
+const H = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+const cx = await br.createBrowserContext(); const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.setRequestInterception(true);
+p.on('request', r => { const u = r.url();
+  if (u.endsWith('/version.json')) r.respond({ status: 200, headers: H, body: JSON.stringify({ build: ver }) });
+  else if (u.includes('workers.dev/api/public')) r.respond({ status: 200, headers: H, body: JSON.stringify({ ok: true, v: 1, tools: [], cats: [], profs: [], content: {} }) });
+  else if (u.includes('workers.dev') || u.includes('script.google')) r.abort(); else r.continue(); });
+await p.evaluateOnNewDocument(() => { window.__egLiveMs = 1500; window.__egIdleMs = 3000; Object.defineProperty(navigator, 'languages', { get: () => ['ar'] }); try { localStorage.setItem('engezny.pf', '1'); localStorage.setItem('eg-theme', 'dark'); } catch (e) {} });
+await p.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true }); await p.goto('http://localhost:18080/#/learn', { waitUntil: 'load' }); await sleep(2500);
+await p.click('.eg-wel-go').catch(() => {}); await sleep(400); await p.evaluate(() => document.querySelectorAll('.eg-pf-pop .eg-link').forEach(e => e.click()));
+// user state: filter chip on, show more, scroll
+await p.evaluate(() => { const c = [...document.querySelectorAll('.x-courses .x-cf .x-chip')]; c[2].click(); });
+await sleep(500);
+const before = await p.evaluate(() => { document.querySelector('.x-courses').scrollIntoView(); window.scrollBy(0, 400); window.__marker = 1; return { y: Math.round(scrollY), on: [...document.querySelectorAll('.x-chip.is-on')].map(e => e.textContent), n: document.querySelector('.x-cn')?.textContent, h: location.hash }; });
+await sleep(500); console.log('before', JSON.stringify(before));
+await p.screenshot({ path: 'shots/ls-before.png' });
+ver = 'tiny-new-build-999'; await sleep(16000);
+const after = await p.evaluate(() => ({ marker: window.__marker, y: Math.round(scrollY), on: [...document.querySelectorAll('.x-chip.is-on')].map(e => e.textContent), n: document.querySelector('.x-cn')?.textContent, h: location.hash }));
+console.log('after', JSON.stringify(after)); await p.screenshot({ path: 'shots/ls-after.png' });
+ok(after.marker === undefined, 'page reloaded itself');
+ok(after.h === before.h, 'same page'); ok(JSON.stringify(after.on) === JSON.stringify(before.on), 'filter chips kept'); ok(after.n === before.n, 'result count kept');
+ok(Math.abs(after.y - before.y) < 60, 'scroll position kept');
+// typed search text kept
+await p.evaluate(() => { window.__marker = 1; const i = document.querySelector('.x-courses input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'blender'); i.dispatchEvent(new Event('input', { bubbles: true })); window.scrollBy(0, 150); });
+await sleep(400); const b2 = await p.evaluate(() => ({ y: Math.round(scrollY), n: document.querySelector('.x-cn')?.textContent }));
+await p.evaluate(() => { document.activeElement && document.activeElement.blur(); sessionStorage.removeItem('engezny.live.t'); }); ver = 'tiny-new-build-1000'; await sleep(22000);
+const a2 = await p.evaluate(() => ({ m: window.__marker, v: document.querySelector('.x-courses input')?.value, y: Math.round(scrollY), n: document.querySelector('.x-cn')?.textContent, on: [...document.querySelectorAll('.x-chip.is-on')].length }));
+console.log(JSON.stringify(b2), JSON.stringify(a2));
+ok(a2.m === undefined, 'second update reloaded'); ok(a2.v === 'blender', 'search text kept'); ok(a2.n === b2.n, 'filtered results kept'); ok(Math.abs(a2.y - b2.y) < 60, 'scroll kept again');
+ok(errs.length === 0, 'no errors ' + errs.join('|'));
+console.log(fail ? 'FAILED ' + fail : 'ALL OK'); srv.close?.(); await br.close(); process.exit(0);

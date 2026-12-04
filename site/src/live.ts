@@ -14,12 +14,10 @@ export function liveBaseline(o: any) { baseline = o ? stable(o) : ''; }
 
 /** True when reloading now would interrupt the visitor. */
 export function unsafeNow(): boolean {
-  const a = document.activeElement as HTMLElement | null;
-  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable)) return true;
-  for (const i of Array.from(document.querySelectorAll('input'))) { const x = i as HTMLInputElement; if (!['checkbox', 'radio', 'button', 'submit', 'hidden', 'range', 'file'].includes(x.type) && !x.readOnly && x.value.trim()) return true; }
-  if (document.querySelector('[aria-expanded="true"]')) return true;
-  for (const t of Array.from(document.querySelectorAll('textarea'))) if ((t as HTMLTextAreaElement).value.trim()) return true;
+  /* Typed text, filters, open sections and scroll are saved and put back after the reload, so only a dialog, a busy action or typing in the last seconds blocks it. */
   if (document.querySelector('[role="dialog"], .eg-modal, [aria-busy="true"]')) return true;
+  const a = document.activeElement as HTMLElement | null;
+  if (a && isTxt(a) && Date.now() - lastInput < 8000) return true;
   return false;
 }
 
@@ -34,27 +32,57 @@ function showNotice() {
 }
 
 const POS = 'engezny.live.pos';
+const isTxt = (e: Element) => { const x = e as HTMLInputElement; return e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'hidden', 'range', 'file', 'password', 'image', 'reset', 'color'].includes(x.type)); };
+const UIQ = '.eg-seg button, .x-chip, .x-chips button, [aria-pressed]';
+/** Snapshot of what the visitor was doing: typed/search text, selected filters and tabs, open sections, how many "show more" pages were opened. */
+function snap() {
+  const q = (s: string) => Array.from(document.querySelectorAll(s));
+  const txt = q('input, textarea').map((e, i) => (isTxt(e) && (e as HTMLInputElement).value ? [i, (e as HTMLInputElement).value.slice(0, 2000)] : null)).filter(Boolean);
+  const sels = q('select').map((e, i) => [i, (e as HTMLSelectElement).value]);
+  const chk = q('input[type=checkbox], input[type=radio]').map((e, i) => [i, (e as HTMLInputElement).checked]);
+  const prs = q(UIQ).map((e) => e.getAttribute('aria-pressed') === 'true' ? 1 : 0);
+  const exp = q('[aria-expanded]').map((e) => e.getAttribute('aria-expanded') === 'true' ? 1 : 0);
+  const det = q('details').map((e) => (e as HTMLDetailsElement).open ? 1 : 0);
+  const more = q('.x-cards, .x-courses').length ? q('.x-ccard').length : 0;
+  const ae = document.activeElement; const foc = ae && isTxt(ae) ? q('input, textarea').indexOf(ae) : -1;
+  return { txt, sels, chk, prs, exp, det, more, foc };
+}
 function savePos() {
   try {
-    const segs = Array.from(document.querySelectorAll('.eg-seg')).map((g) => Array.from(g.querySelectorAll('button')).findIndex((b) => b.getAttribute('aria-pressed') === 'true'));
-    sessionStorage.setItem(POS, JSON.stringify({ y: Math.round(window.scrollY || document.documentElement.scrollTop || 0), h: location.hash, t: Date.now(), segs }));
+    sessionStorage.setItem(POS, JSON.stringify({ y: Math.round(window.scrollY || document.documentElement.scrollTop || 0), h: location.hash, t: Date.now(), ui: snap() }));
   } catch { /* ignore */ }
+}
+const setVal = (e: Element, v: string) => { const pr = e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : e.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype; const d = Object.getOwnPropertyDescriptor(pr, 'value'); d?.set?.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+/** Put the snapshot back (best effort, only while the page shape matches). Returns true when finished. */
+function applyUi(u: any): boolean {
+  if (!u) return true;
+  const q = (s: string) => Array.from(document.querySelectorAll(s));
+  const inputs = q('input, textarea');
+  for (const [i, v] of u.txt || []) { const e = inputs[i]; if (e && isTxt(e) && (e as HTMLInputElement).value !== v) setVal(e, v); }
+  const sel = q('select'); for (const [i, v] of u.sels || []) if (sel[i] && (sel[i] as HTMLSelectElement).value !== v) setVal(sel[i], v);
+  const chk = q('input[type=checkbox], input[type=radio]'); for (const [i, v] of u.chk || []) if (chk[i] && (chk[i] as HTMLInputElement).checked !== v) (chk[i] as HTMLElement).click();
+  const pr = q(UIQ);
+  if (u.prs && pr.length === u.prs.length) pr.forEach((e, i) => { if (u.prs[i] && e.getAttribute('aria-pressed') !== 'true') (e as HTMLElement).click(); });
+  const ex = q('[aria-expanded]');
+  if (u.exp && ex.length === u.exp.length) ex.forEach((e, i) => { if (u.exp[i] && e.getAttribute('aria-expanded') !== 'true') (e as HTMLElement).click(); });
+  q('details').forEach((e, i) => { if (u.det && u.det[i]) (e as HTMLDetailsElement).open = true; });
+  if (u.more) { const n = q('.x-ccard').length; if (n && n < u.more) { const m = document.querySelector('.x-courses .x-more, .x-courses [class*=more]') as HTMLElement | null; if (m) { m.click(); return false; } } }
+  if (u.foc >= 0 && inputs[u.foc] && document.activeElement !== inputs[u.foc]) { /* do not pop the keyboard up on phones */ }
+  return true;
 }
 /** After an automatic reload: put the visitor back where they were, including when content arrives late or sits behind "show more". */
 function restorePos() {
-  let st: { y: number; h: string; t: number; segs?: number[] } | null = null;
+  let st: { y: number; h: string; t: number; ui?: any } | null = null;
   try { const r = sessionStorage.getItem(POS); sessionStorage.removeItem(POS); st = r ? JSON.parse(r) : null; } catch { /* ignore */ }
   if (!st || Date.now() - st.t > 30000 || st.h !== location.hash) return;
-  const segs = Array.isArray(st.segs) ? st.segs : [];
+  const ui = st.ui || null;
   const y = Number.isFinite(Number(st.y)) && Number(st.y) >= 20 ? Math.min(Number(st.y), 1e6) : 0; let stop = false; const t0 = Date.now(); const halt = () => { stop = true; };
   for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, halt, { once: true, passive: true });
-  let segDone = false;
+  let segDone = false; let tries = 0;
   const step = () => {
     if (stop || Date.now() - t0 > 6000) return;
     if (!segDone) {
-      const groups = Array.from(document.querySelectorAll('.eg-seg'));
-      if (segs.length && !groups.length) { setTimeout(step, 120); return; }
-      groups.forEach((g, i) => { const want = segs[i]; const bs = Array.from(g.querySelectorAll('button')); if (want >= 0 && bs[want] && bs[want].getAttribute('aria-pressed') !== 'true') (bs[want] as HTMLElement).click(); });
+      if (tries++ < 25) { const fin = applyUi(ui); if (!fin || tries < 6) { setTimeout(step, 150); return; } }
       segDone = true; if (!y) return; setTimeout(step, 200); return;
     }
     const reach = document.documentElement.scrollHeight - window.innerHeight;
