@@ -1,0 +1,23 @@
+// Insights engine: API only (no browser). Local worker on :8799 with local D1.
+import crypto from 'crypto';
+const pl = Buffer.from(JSON.stringify({ u: 'youssefarfanofficial', exp: Date.now() + 3600e3 })).toString('base64url');
+const TOK = pl + '.' + crypto.createHmac('sha256', 'testsecret').update(pl).digest('base64url');
+const B = 'http://localhost:8799'; const HH = { 'content-type': 'application/json', authorization: 'Bearer ' + TOK, origin: 'http://localhost:8123' };
+let fail = 0; const ok = (c, m) => { console.log((c ? 'ok - ' : 'FAIL - ') + m); if (!c) fail++; };
+const ev = (ip, e) => fetch(B + '/api/ev', { method: 'POST', headers: { 'content-type': 'text/plain', 'CF-Connecting-IP': ip, 'User-Agent': 'UA' + ip }, body: JSON.stringify({ e }) });
+const call = async (m, path, body) => (await fetch(B + path, { method: m, headers: HH, body: body ? JSON.stringify(body) : undefined })).json();
+for (let i = 1; i <= 5; i++) await ev('9.9.0.' + i, [{ t: 'pv', k: 'home' }]);
+let r = await call('POST', '/api/admin/cc/insights/run'); ok(r.ok && r.enough === false && r.created === 0, 'too little data (5 visitors): says so, invents nothing');
+for (let i = 6; i <= 60; i++) await ev('9.9.0.' + i, [{ t: 'pv', k: 'home' }, ...(i <= 12 ? [{ t: 'q', k: 'ruby', z: 0 }] : [])]);
+r = await call('POST', '/api/admin/cc/insights/run'); ok(r.ok && r.enough === true && r.created >= 3, 'with 60 visitors suggestions are created (' + r.created + ')');
+let L = await call('GET', '/api/admin/cc/insights'); const T = L.items.map(x => x.title); console.log('  titles: ' + T.join(' | '));
+ok(T.filter(x => /أقسام/.test(x)).length === 1, 'unvisited sections merged into one suggestion');
+ok(T.some(x => /غادر/.test(x)) && T.some(x => /ruby/.test(x)) && T.some(x => /البرومبت/.test(x)), 'bounce, zero-result search "ruby", unused prompt generator found');
+ok(L.items.every(x => x.evidence && /\d/.test(x.evidence) && x.problem && x.solution && x.impact && ['high', 'medium', 'low'].includes(x.prio) && x.ts), 'each suggestion has problem, numbers, solution, impact, priority, date');
+const n0 = L.items.length; r = await call('POST', '/api/admin/cc/insights/run'); L = await call('GET', '/api/admin/cc/insights'); ok(r.created === 0 && L.items.length === n0, 'running again makes no duplicates');
+const id = L.items[0].id; r = await call('PUT', '/api/admin/cc/insights/' + id, { status: 'accepted', note: 'تمام هنفذه' }); L = await call('GET', '/api/admin/cc/insights'); ok(r.ok && L.items.find(x => x.id === id).status === 'accepted' && L.items.find(x => x.id === id).note === 'تمام هنفذه', 'accept + note saved');
+ok((await fetch(B + '/api/admin/cc/insights/' + id, { method: 'PUT', headers: HH, body: JSON.stringify({ status: 'hack' }) })).status === 400, 'bad status rejected');
+ok((await fetch(B + '/api/admin/cc/insights', { headers: { origin: 'http://localhost:8123' } })).status === 401 && (await fetch(B + '/api/admin/cc/insights/run', { method: 'POST' })).status === 401, 'owner session needed (401)');
+const pub = await (await fetch(B + '/api/public')).json(); ok(pub.ok && !!pub.content, 'public data untouched and still served');
+const cs = await call('GET', '/api/admin/cc/overview?p=7'); ok(cs.ok && cs.totals.visitors_sum === 60, 'overview still consistent (60 visitors)');
+console.log(fail ? 'FAILED ' + fail : 'ALL OK');

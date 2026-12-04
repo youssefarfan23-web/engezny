@@ -1,4 +1,4 @@
-import { ccTrack, ccOverview, ccNotes, ccSetNote } from './cc.js';
+import { ccTrack, ccOverview, ccNotes, ccSetNote, ccInsightsRun, ccInsightsList, ccInsightSet, ccAccountsStats } from './cc.js';
 const J = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...h } });
 const normUser = (u) => String(u || '').normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').trim();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -593,6 +593,9 @@ export default {
 
       if (p === '/api/admin/cc/notes' && req.method === 'GET') return R(await ccNotes(env));
       if (p === '/api/admin/cc/note' && req.method === 'PUT') { const [o, st] = await ccSetNote(env, req); return R(o, st); }
+      if (p === '/api/admin/cc/insights' && req.method === 'GET') return R(await ccInsightsList(env, url));
+      if (p === '/api/admin/cc/insights/run' && req.method === 'POST') return R(await ccInsightsRun(env, await ccAccountsStats(env)));
+      { const im = /^\/api\/admin\/cc\/insights\/(\d+)$/.exec(p); if (im && req.method === 'PUT') { const [o, st] = await ccInsightSet(env, Number(im[1]), req); return R(o, st); } }
       if (p === '/api/admin/cc/overview' && req.method === 'GET') return R(await ccOverview(env, url));
       if (p === '/api/admin/all' && req.method === 'GET') return R(await publicData(env, true));
       if (p === '/api/admin/dashboard' && req.method === 'GET') {

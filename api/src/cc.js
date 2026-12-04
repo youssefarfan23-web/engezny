@@ -125,3 +125,79 @@ export async function ccSetNote(env, req) {
   await env.DB.prepare('INSERT INTO audit (ts,action,target,detail) VALUES (?,?,?,?)').bind(t, 'user_note', 'user:' + uid, note.trim() ? 'note saved' : 'note removed').run();
   return [{ ok: true }, 200];
 }
+
+// ---- AI Insights: suggestions only. Reads aggregated numbers, writes ONLY into cc_sugg. It never edits site data. ----
+const STATUSES = ['new', 'accepted', 'rejected', 'postponed', 'in_progress', 'done'];
+const MIN_VISITORS = 30; // below this the numbers are too small to say anything honest
+async function aggregate(env, accountsStats) {
+  const all = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).all()).results || [];
+  const w = (a, b) => [cairoDay(a), cairoDay(b)];
+  const [f1, t1] = w(6, 0), [f0, t0] = w(13, 7);
+  const sumD = async (f, t) => (await env.DB.prepare('SELECT COALESCE(SUM(visitors),0) v, COALESCE(SUM(pv),0) pv, COALESCE(SUM(bounces),0) b FROM ev_day WHERE day BETWEEN ? AND ?').bind(f, t).first()) || { v: 0, pv: 0, b: 0 };
+  const cur = await sumD(f1, t1), prev = await sumD(f0, t0);
+  const top = (kind, f, t, lim = 8) => all('SELECT key, SUM(n) n FROM ev_cnt WHERE kind=? AND day BETWEEN ? AND ? GROUP BY key ORDER BY n DESC LIMIT ?', kind, f, t, lim);
+  const since = (await env.DB.prepare('SELECT MIN(day) d FROM ev_day').first() || {}).d || null;
+  const days = since ? Math.min(14, Math.floor((Date.parse(cairoDay()) - Date.parse(since)) / 86400000) + 1) : 0;
+  return { cur, prev, days, since, q0: await top('q0', f1, t1), q: await top('q', f1, t1), pages: await top('pv', f1, t1, 30), feat: await top('ft', f1, t1), tools: await top('to', f1, t1), accounts: accountsStats || null };
+}
+const NAVAR = { cats: 'التصنيفات', profs: 'التخصصات', foryou: 'ليك', newest: 'جديد الأسبوع', prompt: 'مولد البرومبت', learn: 'تعلّم مهارات', top: 'الأكثر استخدامًا', stacks: 'ستاكات', favs: 'المفضلة' };
+const NAV = ['cats', 'profs', 'foryou', 'newest', 'prompt', 'learn', 'top', 'stacks', 'favs'];
+/** Rules over real numbers. Each suggestion carries the numbers it came from. Returns [] when there is not enough data. */
+export function makeSuggestions(a) {
+  const out = []; const add = (sig, prio, title, problem, evidence, solution, impact) => out.push({ sig, prio, title, problem, evidence, solution, impact });
+  if (!a || a.cur.v < MIN_VISITORS) return { enough: false, need: MIN_VISITORS, have: a ? a.cur.v : 0, items: [] };
+  const bounce = Math.round((a.cur.b / a.cur.v) * 100);
+  if (bounce >= 60) add('bounce', bounce >= 75 ? 'high' : 'medium', 'نسبة كبيرة بتغادر بعد صفحة واحدة', `${bounce}% من الزوار شافوا صفحة واحدة بس وخرجوا.`, `آخر 7 أيام: ${a.cur.v} زائر، ${a.cur.pv} صفحة، ${a.cur.b} مغادرة بعد صفحة واحدة.`, 'راجع أول شاشة: وضّح فايدة الموقع وحط اختصارات للأقسام الأشهر فوق، وتأكد إن البحث ظاهر.', 'زيادة عدد الصفحات لكل زيارة');
+  if (a.prev.v >= 20) {
+    const ch = Math.round(((a.cur.v - a.prev.v) / a.prev.v) * 100);
+    if (ch <= -40) add('traffic_down', 'high', 'انخفاض مفاجئ في الزوار', `الزوار نقصوا ${Math.abs(ch)}% عن الأسبوع اللي قبله.`, `${a.cur.v} زائر هذا الأسبوع مقابل ${a.prev.v} الأسبوع الماضي.`, 'راجع آخر تعديلات اتعملت، وتأكد إن الموقع شغال وإن مفيش لينك مهم اتشال.', 'استرجاع الزوار');
+    else if (ch >= 40) add('traffic_up', 'low', 'زيادة ملحوظة في الزوار', `الزوار زادوا ${ch}% عن الأسبوع اللي قبله.`, `${a.cur.v} زائر هذا الأسبوع مقابل ${a.prev.v}.`, 'شوف أكتر الصفحات والأدوات اللي اتفتحت وركّز عليها، وتأكد إن الأدوات دي روابطها شغالة.', 'الاستفادة من الزيادة');
+  }
+  for (const r of a.q0) if (r.n >= 2) add('q0:' + r.key, r.n >= 5 ? 'high' : 'medium', `ناس بتدوّر على "${r.key}" ومش لاقيين نتايج`, `كلمة البحث "${r.key}" اتكررت من غير أي نتيجة.`, `${r.n} مرة بحث بدون نتايج آخر 7 أيام.`, 'لو فيه أداة أو كورس مناسب، ضيفه أو ضيف الكلمة دي كمرادف. ولو مفيش، فكّر تضيف تصنيف أو أداة للموضوع ده.', 'أقل بحث فاشل وزيادة التفاعل');
+  const pv = Object.fromEntries(a.pages.map((r) => [r.key.split('/')[0], (a.pages.filter((x) => x.key.split('/')[0] === r.key.split('/')[0]).reduce((s, x) => s + x.n, 0))]));
+  if (pv.cat) pv.cats = (pv.cats || 0) + pv.cat;
+  const dead = a.cur.v >= 50 ? NAV.filter((k) => !pv[k]) : [];
+  if (dead.length) add('nopages', 'medium', 'أقسام معدّاش عليها زيارات', `${dead.length} قسم مفيش عليهم ولا زيارة آخر 7 أيام: ${dead.map((k) => NAVAR[k]).join('، ')}.`, `0 زيارة لكل قسم منهم، ${a.cur.v} زائر الموقع كله.`, 'خلّي الوصول لهم أوضح من الصفحة الرئيسية، أو راجع اسم القسم ومكانه.', 'تفاعل أكتر مع الأقسام');
+  const ft = Object.fromEntries(a.feat.map((r) => [r.key, r.n]));
+  if (a.cur.v >= 50 && !ft.prompt) add('feat:prompt', 'low', 'مولد البرومبت مش مستخدم', 'محدش استخدم مولد البرومبت آخر 7 أيام.', `0 استخدام، ${a.cur.v} زائر.`, 'وضّح فايدته من الصفحة الرئيسية أو من صفحة الأدوات المرتبطة بيه.', 'استخدام أعلى للميزة');
+  if (a.cur.v >= 50 && !ft.fav_add) add('feat:fav', 'low', 'المفضلة مش مستخدمة', 'محدش أضاف أداة للمفضلة آخر 7 أيام.', `0 إضافة للمفضلة، ${a.cur.v} زائر.`, 'خلّي زرار القلب أوضح، أو ذكّر الزائر بفايدة المفضلة لما يفتح أداة.', 'عودة أكتر للموقع');
+  const A = a.accounts;
+  if (A && A.retN >= 10 && A.ret != null && A.ret < 30) add('retention', 'medium', 'الاحتفاظ بالحسابات ضعيف', `${A.ret}% بس من الحسابات الأقدم من أسبوع رجعت بعد أول يوم.`, `${A.retN} حساب أقدم من أسبوع، ${A.ret}% رجعوا.`, 'فكّر في سبب يخلي المسجّل يرجع: مفضلة متزامنة أوضح، وجديد الأسبوع، وتنبيه بسيط جوه الموقع.', 'عودة أكتر للمسجّلين');
+  return { enough: true, items: out };
+}
+export async function ccInsightsRun(env, accountsStats) {
+  await ensureCC(env); const a = await aggregate(env, accountsStats); const r = makeSuggestions(a);
+  if (!r.enough) return { ok: true, enough: false, need: r.need, have: r.have, created: 0 };
+  const week = cairoDay(0).slice(0, 4) + 'w' + Math.floor(Date.parse(cairoDay()) / (7 * 86400000)); let created = 0; const t = Date.now();
+  for (const s of r.items) {
+    const sig = s.sig + '@' + week; const ex = await env.DB.prepare(`SELECT id FROM cc_sugg WHERE sig=? OR (substr(sig,1,instr(sig,'@')-1)=? AND status IN ('new','in_progress','postponed'))`).bind(sig, s.sig).first();
+    if (ex) continue;
+    await env.DB.prepare(`INSERT INTO cc_sugg (ts,title,problem,evidence,solution,impact,prio,status,note,upd,sig) VALUES (?,?,?,?,?,?,?,'new','',?,?)`).bind(t, s.title, s.problem, s.evidence, s.solution, s.impact, s.prio, t, sig).run(); created++;
+  }
+  return { ok: true, enough: true, created, found: r.items.length };
+}
+export async function ccInsightsList(env, url) {
+  await ensureCC(env); const st = url.searchParams.get('status');
+  const rows = (await (STATUSES.includes(st) ? env.DB.prepare('SELECT id,ts,title,problem,evidence,solution,impact,prio,status,note,upd FROM cc_sugg WHERE status=? ORDER BY id DESC LIMIT 200').bind(st) : env.DB.prepare('SELECT id,ts,title,problem,evidence,solution,impact,prio,status,note,upd FROM cc_sugg ORDER BY id DESC LIMIT 200')).all()).results || [];
+  const last = (await env.DB.prepare('SELECT MAX(ts) t FROM cc_sugg').first() || {}).t || 0;
+  return { ok: true, items: rows, last };
+}
+export async function ccInsightSet(env, id, req) {
+  await ensureCC(env); let b = null; try { b = await req.json(); } catch { return [{ ok: false, error: 'bad_value' }, 400]; }
+  if (!Number.isInteger(id) || (b.status !== undefined && !STATUSES.includes(b.status)) || (b.note !== undefined && typeof b.note !== 'string')) return [{ ok: false, error: 'bad_value' }, 400];
+  const row = await env.DB.prepare('SELECT id,status FROM cc_sugg WHERE id=?').bind(id).first(); if (!row) return [{ ok: false, error: 'not_found' }, 404];
+  const t = Date.now(); const status = b.status || row.status; const note = b.note !== undefined ? b.note.slice(0, 1000) : null;
+  await env.DB.prepare('UPDATE cc_sugg SET status=?, note=COALESCE(?, note), upd=? WHERE id=?').bind(status, note, t, id).run();
+  await env.DB.prepare('INSERT INTO audit (ts,action,target,detail) VALUES (?,?,?,?)').bind(t, 'insight', 'insight:' + id, status).run();
+  return [{ ok: true }, 200];
+}
+/** Aggregate-only account numbers for insights (no usernames leave this function). Null when the accounts script is unreachable. */
+export async function ccAccountsStats(env) {
+  if (!env.ADMIN_KEY || !env.ACCOUNTS_URL) return null;
+  try {
+    const u = await fetch(env.ACCOUNTS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminUsers', adminKey: env.ADMIN_KEY }), redirect: 'follow' }).then((r) => r.json());
+    if (!u || !u.ok) return null; const t = Date.now(), D = 86400000, us = u.users || [];
+    const old = us.filter((x) => t - x.created > 7 * D), kept = old.filter((x) => x.lastSeen && x.lastSeen - x.created > D);
+    return { n: us.length, retN: old.length, ret: old.length ? Math.round((kept.length / old.length) * 100) : null };
+  } catch { return null; }
+}
