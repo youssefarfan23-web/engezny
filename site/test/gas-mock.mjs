@@ -4,7 +4,7 @@ export function makeBackend(codePath) {
   const sheets = {};
   const mkSheet = (name) => { const rows = []; const sh = {
     name, rows,
-    getLastRow: () => rows.length,
+    getLastRow: () => rows.length, getLastColumn: () => Math.max(0, ...rows.map((r) => r.length)),
     appendRow: (r) => { rows.push([...r]); },
     setFrozenRows() {},
     deleteRow: (n) => { rows.splice(n - 1, 1); },

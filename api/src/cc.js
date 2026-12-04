@@ -201,3 +201,28 @@ export async function ccAccountsStats(env) {
     return { n: us.length, retN: old.length, ret: old.length ? Math.round((kept.length / old.length) * 100) : null };
   } catch { return null; }
 }
+
+/** Account actions for the owner admin. The script checks the admin key itself; the key and any new password key never reach the browser or the audit log. */
+const UACT = ['ban', 'unban', 'delete', 'rename', 'avatar_clear', 'set_password', 'create'];
+const UACT_ERR = { unauthorized: 'users_key_mismatch', unknown_action: 'accounts_script_old', not_found: 'user_not_found', confirm_mismatch: 'confirm_mismatch', username_taken: 'username_taken', bad_request: 'bad_value' };
+export async function ccUserAct(env, req) {
+  if (!env.ADMIN_KEY || !env.ACCOUNTS_URL) return [{ ok: false, error: 'users_not_configured' }, 503];
+  let b = null; try { b = await req.json(); } catch { return [{ ok: false, error: 'bad_value' }, 400]; }
+  if (!b || !UACT.includes(b.op)) return [{ ok: false, error: 'bad_value' }, 400];
+  const op = b.op, o = { action: 'adminAct', adminKey: env.ADMIN_KEY, op };
+  if (op !== 'create') { if (typeof b.id !== 'string' || !/^u_[A-Za-z0-9]{6,40}$/.test(b.id)) return [{ ok: false, error: 'bad_value' }, 400]; o.id = b.id; }
+  const str = (v, n) => typeof v === 'string' && v.length <= n;
+  if (op === 'delete') { if (!str(b.confirm, 40) || !b.confirm) return [{ ok: false, error: 'bad_value' }, 400]; o.confirm = b.confirm; }
+  if (op === 'rename') { if (!str(b.display, 40) || !b.display.trim()) return [{ ok: false, error: 'bad_value' }, 400]; o.display = b.display; }
+  if (op === 'set_password' || op === 'create') { if (!str(b.key, 200) || b.key.length < 20) return [{ ok: false, error: 'bad_value' }, 400]; o.key = b.key; }
+  if (op === 'set_password' && b.username != null) { if (!str(b.username, 20)) return [{ ok: false, error: 'bad_value' }, 400]; o.username = b.username; }
+  if (op === 'create') { if (!str(b.username, 20) || !str(b.display || '', 40)) return [{ ok: false, error: 'bad_value' }, 400]; o.username = b.username; o.display = b.display || b.username; }
+  let r = null; try { r = await fetch(env.ACCOUNTS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), redirect: 'follow' }).then((x) => x.json()); } catch { /* below */ }
+  if (!r) return [{ ok: false, error: 'accounts_unreachable' }, 502];
+  if (!r.ok) { const e = String(r.error || ''); return [{ ok: false, error: UACT_ERR[e] || (/^username_/.test(e) ? e : 'accounts_error') }, e === 'unauthorized' || e === 'unknown_action' ? 502 : 400]; }
+  await ensureCC(env);
+  const target = 'user:' + (o.id || r.id || '-'); const detail = op === 'create' ? 'account created' : op === 'set_password' ? (o.username ? 'temp password + username changed' : 'temp password set') : op;
+  await env.DB.prepare('INSERT INTO audit (ts,action,target,detail) VALUES (?,?,?,?)').bind(Date.now(), 'user_act', target, detail).run();
+  if (op === 'delete') await env.DB.prepare('DELETE FROM cc_note WHERE uid=?').bind(o.id).run().catch(() => {});
+  return [{ ok: true, id: r.id || o.id, recoveryCodes: Array.isArray(r.recoveryCodes) ? r.recoveryCodes : undefined }, 200];
+}

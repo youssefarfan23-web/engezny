@@ -9,7 +9,7 @@ export const NICK_EN = ['champ', 'pixel wizard', 'color king', 'creative legend'
 export type Wel = { on: boolean; mode: 'random' | 'fixed' | 'custom'; fixed: number; custom: string };
 export const WEL0: Wel = { on: true, mode: 'random', fixed: 0, custom: '' };
 
-const ERR: Record<string, string> = { bad_credentials: 'e_bad_cred', locked: 'e_locked', network: 'e_network', username_taken: 'e_taken', username_too_short: 'e_short', username_too_long: 'e_long', username_bad_chars: 'e_chars', username_bad_edges: 'e_edges', rate_limited: 'e_rate', bad_recovery: 'e_recovery', no_backend: 'e_nobackend', bad_avatar: 'e_avatar', too_large: 'e_large', bad_display: 'e_display', unauthorized: 'e_unauth' };
+const ERR: Record<string, string> = { bad_credentials: 'e_bad_cred', banned: 'e_banned', locked: 'e_locked', network: 'e_network', username_taken: 'e_taken', username_too_short: 'e_short', username_too_long: 'e_long', username_bad_chars: 'e_chars', username_bad_edges: 'e_edges', rate_limited: 'e_rate', bad_recovery: 'e_recovery', no_backend: 'e_nobackend', bad_avatar: 'e_avatar', too_large: 'e_large', bad_display: 'e_display', unauthorized: 'e_unauth' };
 export const errText = (r: { error?: string; retryAfterSec?: number }) => { const k = ERR[r.error || ''] || 'e_generic'; return tr(k, { m: Math.max(1, Math.ceil((r.retryAfterSec || 60) / 60)) }); };
 
 export function pwScore(p: string): number {

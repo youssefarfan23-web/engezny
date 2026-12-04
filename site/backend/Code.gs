@@ -14,7 +14,7 @@
  */
 
 var CFG = {
-  VERSION: 1,
+  VERSION: 2,
   HASH_ROUNDS: 400,
   REMEMBER_DAYS: 60,
   TEMP_HOURS: 12,
@@ -29,7 +29,7 @@ var CFG = {
   ADMIN_KEY_HASH: '907c9a2ca533323f631f952223cd3126ea6d2bbc90ff9577c9f5b32d6f842376'
 };
 
-var USER_COLS = ['id', 'username', 'unorm', 'display', 'hash', 'salt', 'avatar', 'created', 'recovery', 'data', 'rev', 'fails', 'lockUntil', 'updated'];
+var USER_COLS = ['id', 'username', 'unorm', 'display', 'hash', 'salt', 'avatar', 'created', 'recovery', 'data', 'rev', 'fails', 'lockUntil', 'updated', 'banned', 'logins', 'lastLogin'];
 var SESS_COLS = ['sidHash', 'uid', 'device', 'created', 'lastSeen', 'expires', 'remember', 'revoked'];
 
 /* ---------- entry points ---------- */
@@ -71,6 +71,7 @@ function route_(r) {
     case 'revoke': return locked_(function () { return revoke_(r); });
     case 'recover': return locked_(function () { return recover_(r); });
     case 'adminUsers': return adminUsers_(r);
+    case 'adminAct': return locked_(function () { return adminAct_(r); });
     case 'newRecoveryCodes': return locked_(function () { return newRecoveryCodes_(r); });
     default: return { ok: false, error: 'unknown_action' };
   }
@@ -147,7 +148,12 @@ function sheet_(name, cols) {
   }
   return sh;
 }
-function users_() { return sheet_('Users', USER_COLS); }
+function users_() {
+  var sh = sheet_('Users', USER_COLS);
+  // v2: add the new columns to an existing sheet (header only, existing rows stay untouched)
+  if (sh.getLastColumn() < USER_COLS.length) sh.getRange(1, 1, 1, USER_COLS.length).setValues([USER_COLS]);
+  return sh;
+}
 function sessions_() { return sheet_('Sessions', SESS_COLS); }
 
 function toObj_(cols, row) {
@@ -219,7 +225,7 @@ function auth_(token) {
     if (Number(s.remember) === 1) sh.getRange(row, 6).setValue(Math.max(Number(s.expires), t + CFG.REMEMBER_DAYS * 86400000 * 0.5));
   }
   var u = userById_(s.uid);
-  if (!u) throw new Error('unauthorized');
+  if (!u || Number(u.banned) === 1) throw new Error('unauthorized');
   return { u: u, session: s, row: row };
 }
 function revokeWhere_(uid, exceptHash) {
@@ -324,7 +330,8 @@ function login_(r) {
     registerFail_(u);
     return { ok: false, error: 'bad_credentials' };
   }
-  if (Number(u.fails) !== 0) { u.fails = 0; writeUser_(u); }
+  if (Number(u.banned) === 1) return { ok: false, error: 'banned' };
+  u.fails = 0; u.logins = Number(u.logins || 0) + 1; u.lastLogin = now_(); writeUser_(u);
   purgeOld_(u.id);
   var s = createSession_(u.id, r.device, !!r.remember);
   return { ok: true, token: s.token, sid: s.sid, user: publicUser_(u), data: parseJson_(u.data, {}), rev: Number(u.rev) };
@@ -487,8 +494,9 @@ function cleanup() {
 }
 
 /* ---------- admin: list users (read only, no hashes, no avatars, no recovery codes) ---------- */
+function adminOk_(r) { return typeof r.adminKey === 'string' && r.adminKey.length >= 32 && r.adminKey.length <= 200 && safeEq_(sha256_(r.adminKey), CFG.ADMIN_KEY_HASH); }
 function adminUsers_(r) {
-  if (typeof r.adminKey !== 'string' || r.adminKey.length < 32 || r.adminKey.length > 200 || !safeEq_(sha256_(r.adminKey), CFG.ADMIN_KEY_HASH)) return { ok: false, error: 'unauthorized' };
+  if (!adminOk_(r)) return { ok: false, error: 'unauthorized' };
   var us = users_(), ss = sessions_();
   var ul = us.getLastRow(), sl = ss.getLastRow();
   var urows = ul < 2 ? [] : us.getRange(2, 1, ul - 1, USER_COLS.length).getValues();
@@ -502,8 +510,57 @@ function adminUsers_(r) {
   var out = [];
   for (var j = 0; j < urows.length; j++) {
     var u = toObj_(USER_COLS, urows[j]);
-    out.push({ id: u.id, username: u.username, display: u.display, created: Number(u.created) || 0, lastSeen: last[u.id] || 0, activeSessions: act[u.id] || 0, locked: Number(u.lockUntil || 0) > t });
+    var dd = parseJson_(u.data, {});
+    out.push({ id: u.id, username: u.username, display: u.display, created: Number(u.created) || 0, lastSeen: last[u.id] || 0, activeSessions: act[u.id] || 0, locked: Number(u.lockUntil || 0) > t,
+      banned: Number(u.banned) === 1, logins: Number(u.logins) || 0, lastLogin: Number(u.lastLogin) || 0, favs: Array.isArray(dd.favs) ? dd.favs.length : 0, hasAvatar: !!u.avatar });
   }
   out.sort(function (a, b) { return b.created - a.created; });
   return { ok: true, total: out.length, users: out.slice(0, 500) };
+}
+
+
+/* ---------- admin: account actions (v2). Same admin key as adminUsers. Passwords never travel in plain text:
+   the admin page derives the key in the browser (same PBKDF2 as the site) and only that key is stored, salted and hashed. ---------- */
+function adminAct_(r) {
+  if (!adminOk_(r)) return { ok: false, error: 'unauthorized' };
+  var op = String(r.op || '');
+  if (op === 'create') {
+    var bad = validUsername_(r.username);
+    if (bad) return { ok: false, error: 'username_' + bad };
+    if (!validKey_(r.key)) return { ok: false, error: 'bad_request' };
+    if (userByNorm_(normalizeUsername_(r.username))) return { ok: false, error: 'username_taken' };
+    var codes = makeCodes_(), salt = rand_(24), un = String(r.username);
+    var nu = { id: 'u_' + rand_(16), username: un, unorm: normalizeUsername_(un), display: String(r.display || un).trim().slice(0, CFG.MAX_DISPLAY) || un, hash: hashKey_(r.key, salt), salt: salt,
+      avatar: '', created: now_(), recovery: codes.store, data: '{}', rev: 1, fails: 0, lockUntil: 0, updated: now_(), banned: 0, logins: 0, lastLogin: 0 };
+    users_().appendRow(toRow_(USER_COLS, nu));
+    return { ok: true, id: nu.id, recoveryCodes: codes.codes };
+  }
+  var u = typeof r.id === 'string' ? userById_(r.id) : null;
+  if (!u) return { ok: false, error: 'not_found' };
+  if (op === 'ban') { u.banned = 1; u.updated = now_(); writeUser_(u); revokeWhere_(u.id, ''); return { ok: true }; }
+  if (op === 'unban') { u.banned = 0; u.fails = 0; u.lockUntil = 0; u.updated = now_(); writeUser_(u); return { ok: true }; }
+  if (op === 'delete') {
+    if (String(r.confirm || '') !== String(u.username)) return { ok: false, error: 'confirm_mismatch' };
+    revokeWhere_(u.id, '');
+    var ss = sessions_(), last = ss.getLastRow();
+    if (last >= 2) { var vals = ss.getRange(2, 1, last - 1, 2).getValues(); for (var i = vals.length - 1; i >= 0; i--) if (String(vals[i][1]) === String(u.id)) ss.deleteRow(i + 2); }
+    users_().deleteRow(u._row);
+    return { ok: true };
+  }
+  if (op === 'rename') { var d = String(r.display || '').trim().slice(0, CFG.MAX_DISPLAY); if (!d) return { ok: false, error: 'bad_request' }; u.display = d; u.updated = now_(); writeUser_(u); return { ok: true }; }
+  if (op === 'avatar_clear') { u.avatar = ''; u.updated = now_(); writeUser_(u); return { ok: true }; }
+  if (op === 'set_password') { // new key from the admin page; optionally a new username (the key depends on the username, so both change together)
+    if (!validKey_(r.key)) return { ok: false, error: 'bad_request' };
+    if (r.username) {
+      var b2 = validUsername_(r.username);
+      if (b2) return { ok: false, error: 'username_' + b2 };
+      var other = userByNorm_(normalizeUsername_(r.username));
+      if (other && other.id !== u.id) return { ok: false, error: 'username_taken' };
+      u.username = String(r.username); u.unorm = normalizeUsername_(r.username);
+    }
+    u.salt = rand_(24); u.hash = hashKey_(r.key, u.salt); u.fails = 0; u.lockUntil = 0; u.updated = now_(); writeUser_(u);
+    revokeWhere_(u.id, '');
+    return { ok: true };
+  }
+  return { ok: false, error: 'unknown_action' };
 }

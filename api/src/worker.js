@@ -1,4 +1,4 @@
-import { ccTrack, ccOverview, ccNotes, ccSetNote, ccInsightsRun, ccInsightsList, ccInsightSet, ccAccountsStats } from './cc.js';
+import { ccTrack, ccOverview, ccNotes, ccSetNote, ccInsightsRun, ccInsightsList, ccInsightSet, ccAccountsStats, ccUserAct } from './cc.js';
 const J = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...h } });
 const normUser = (u) => String(u || '').normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').trim();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -592,6 +592,7 @@ export default {
       if (!s) return R({ ok: false, error: 'unauthorized' }, 401);
 
       if (p === '/api/admin/cc/notes' && req.method === 'GET') return R(await ccNotes(env));
+      if (p === '/api/admin/cc/user-act' && req.method === 'POST') { const [o, st] = await ccUserAct(env, req); return R(o, st); }
       if (p === '/api/admin/cc/note' && req.method === 'PUT') { const [o, st] = await ccSetNote(env, req); return R(o, st); }
       if (p === '/api/admin/cc/insights' && req.method === 'GET') return R(await ccInsightsList(env, url));
       if (p === '/api/admin/cc/insights/run' && req.method === 'POST') return R(await ccInsightsRun(env, await ccAccountsStats(env)));
@@ -621,7 +622,7 @@ export default {
         const u = await fetch(env.ACCOUNTS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminUsers', adminKey: env.ADMIN_KEY }), redirect: 'follow' }).then((r) => r.json()).catch(() => null);
         if (!u) return R({ ok: false, error: 'accounts_unreachable' }, 502);
         if (!u.ok) return R({ ok: false, error: u.error === 'unknown_action' ? 'accounts_script_old' : u.error === 'unauthorized' ? 'users_key_mismatch' : 'accounts_error' }, 502);
-        return R({ ok: true, total: u.total, users: (u.users || []).map((x) => ({ id: String(x.id).slice(0, 40), username: String(x.username).slice(0, 40), display: String(x.display || '').slice(0, 60), created: x.created, lastSeen: x.lastSeen, activeSessions: x.activeSessions, locked: !!x.locked })) });
+        return R({ ok: true, total: u.total, users: (u.users || []).map((x) => ({ id: String(x.id).slice(0, 40), username: String(x.username).slice(0, 40), display: String(x.display || '').slice(0, 60), created: x.created, lastSeen: x.lastSeen, activeSessions: x.activeSessions, locked: !!x.locked, banned: !!x.banned, logins: x.logins == null ? null : Number(x.logins) || 0, lastLogin: Number(x.lastLogin) || 0, favs: x.favs == null ? null : Number(x.favs) || 0, hasAvatar: x.hasAvatar == null ? null : !!x.hasAvatar })) });
       }
       if (p === '/api/admin/audit' && req.method === 'GET') { const r = await env.DB.prepare("SELECT id, ts, action, target, detail, (before IS NOT NULL AND before NOT IN ('', 'BIG')) AS r FROM audit ORDER BY id DESC LIMIT 200").all(); return R({ ok: true, rows: r.results }); }
       { const am = /^\/api\/admin\/audit\/(\d+)$/.exec(p); if (am && req.method === 'GET') { const x = await env.DB.prepare('SELECT id, ts, action, target, detail, before, after FROM audit WHERE id=?').bind(Number(am[1])).first(); return x ? R({ ok: true, row: x }) : R({ ok: false, error: 'not_found' }, 404); } }
