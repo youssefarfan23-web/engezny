@@ -277,8 +277,8 @@ export function PathPage({ id, onBack, render, openCourse }: { id: string; onBac
         <button type="button" className="eg-back" onClick={onBack}>{tr('x_pth_back')}</button>
         {!s ? <p className="x-empty">{tr('x_pth_empty')}</p> : <>
             <div className="eg-block-head"><h1>{sl(s)}</h1></div>
-            {s.steps.length > 0 && <ol className="x-steps">{s.steps.map((st, i) => <li key={i}>
-                <div className="x-step-h"><span className="x-n">{i + 1}</span><h2>{sl(st)}</h2></div>
+            {s.steps.length > 0 && <ol className="x-steps x-tl">{s.steps.map((st, i) => <li key={i}>
+                <div className="x-step-h"><span className="x-n">{i + 1}</span><h2>{sl(st)}</h2><small className="x-step-c">{tr('x_ps_tools', { n: st.tools.length })}</small></div>
                 {(st.dar || st.den) && <p className="x-sub">{ar ? st.dar : st.den}</p>}
                 {render(st.tools.map((n) => tools.find((t) => t.id === n)!).filter(Boolean))}
             </li>)}</ol>}
@@ -293,15 +293,15 @@ export function PathPage({ id, onBack, render, openCourse }: { id: string; onBac
                         {p.alts.length > 0 && <div className="x-palts"><b>{tr('x_ln_alts')}</b> {p.alts.map((id) => { const t = tools.find((x) => x.id === id); return t ? <a key={id} className="x-palt" href={t.url} target="_blank" rel="noopener noreferrer" lang="en">{t.name}</a> : null; })}</div>}
                         <div className="x-routes">{p.routes.map((r, ri) => <div key={ri} className={'x-route x-route-' + r.k}><b>{tr(RLAB[r.k])}</b> <span>{ar ? r.ar : r.en}</span>{r.url && <> <a href={r.url} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></>}{r.d ? <small className="x-ok"> {tr('x_fl_on', { d: r.d })}</small> : null}</div>)}</div>
                     </div>)}</div></>}
-                    {g.lists.length > 0 && <><div className="x-lh">{tr('x_ln_lists')}</div><ul className="x-pls">{[...g.lists].map((x, ix) => ({ x, ix })).sort((a, b) => (a.x.lang === b.x.lang ? (b.x.n - a.x.n) || (b.x.v - a.x.v) || (a.ix - b.ix) : a.x.lang === 'ar' ? -1 : 1)).map((o) => o.x).map((l, li) => <li key={li}>
-                        <span className={'x-lang x-lang-' + l.lang}>{l.lang === 'ar' ? tr('x_ln_ar') : tr('x_ln_en')}</span>
-                        <a href={l.url} target="_blank" rel="noopener noreferrer" dir="auto">{l.t}</a>
-                        <small className="x-kind">{tr(l.kind === 'playlist' ? 'x_ln_k_pl' : l.kind === 'video' ? 'x_ln_k_vd' : l.kind === 'site' ? 'x_ln_k_st' : 'x_ln_k_ch')}</small>
-                        {l.kind === 'site' && <small className={'x-route x-route-' + l.pk + ' x-sprice'}><b>{tr(RLAB[l.pk])}</b>{l.pk !== 'unk' && l.pu ? <> <a href={l.pu} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></> : null}</small>}
+                    {g.lists.length > 0 && <><div className="x-lh">{tr('x_ln_lists')}</div><ul className="x-pls">{[...g.lists].map((x, ix) => ({ x, ix })).sort((a, b) => (a.x.lang === b.x.lang ? (b.x.n - a.x.n) || (b.x.v - a.x.v) || (a.ix - b.ix) : a.x.lang === 'ar' ? -1 : 1)).map((o) => o.x).map((l, li) => { const cc = { key: ckeyOf(l.url), t: l.t, url: l.url, plat: platOf(l.url) } as Course; return <li key={li} className="x-lc">
+                        <div className="x-lc-h"><CourseCover c={cc} /><div className="x-ct"><a href={l.url} target="_blank" rel="noopener noreferrer" dir="auto">{l.t}</a><small lang="en">{cc.plat}</small></div></div>
+                        <div className="x-cm"><span className={'x-lang x-lang-' + l.lang}>{l.lang === 'ar' ? tr('x_ln_ar') : tr('x_ln_en')}</span><small className="x-kind">{tr(l.kind === 'playlist' ? 'x_ln_k_pl' : l.kind === 'video' ? 'x_ln_k_vd' : l.kind === 'site' ? 'x_ln_k_st' : 'x_ln_k_ch')}</small>
+                            {l.kind === 'site' && <small className={'x-route x-route-' + l.pk + ' x-sprice'}><b>{tr(RLAB[l.pk])}</b>{l.pk !== 'unk' && l.pu ? <> <a href={l.pu} target="_blank" rel="noopener noreferrer">{tr('x_fl_src')}</a></> : null}</small>}
+                            {l.v > 0 && <small className="x-views">👁 {l.v.toLocaleString(ar ? 'ar-EG' : 'en-US')} {tr('x_ln_views')} ({l.vd})</small>}</div>
                         {l.n > 0 && <small className="x-srcs">⭐ {tr('x_ln_n', { n: l.n })}{l.src.map((x, xi) => <a key={xi} href={x.url} target="_blank" rel="noopener noreferrer" title={x.name}>{xi + 1}</a>)}</small>}
-                        {l.v > 0 && <small className="x-views">👁 {l.v.toLocaleString(ar ? 'ar-EG' : 'en-US')} {tr('x_ln_views')} ({l.vd})</small>}<small className="x-ok">{tr('x_ln_chk', { d: l.d })}</small>{openCourse && <button type="button" className="x-lnk" onClick={() => openCourse(ckeyOf(l.url))}>{tr('x_cs_open')}</button>}
                         {l.sw.length > 0 && <div className="x-sw"><b>{tr('x_sw_t')}</b> {l.sw.map((z) => { const t = tools.find((x) => x.id === z.id); return t ? <span key={z.id} className="x-sw-i"><a href={t.url} target="_blank" rel="noopener noreferrer" lang="en">{t.name}</a> <a className="x-sw-src" href={z.u} target="_blank" rel="noopener noreferrer" title={tr('x_sw_src') + ' ' + z.d}>{tr('x_sw_src')}</a></span> : null; })}</div>}
-                    </li>)}</ul></>}
+                        <div className="x-lc-f"><small className="x-ok">{tr('x_ln_chk', { d: l.d })}</small>{openCourse && <button type="button" className="eg-btn x-cgo" onClick={() => openCourse(ckeyOf(l.url))}>{tr('x_cs_open')}</button>}</div>
+                    </li>; })}</ul></>}
                 </div>)}
                 <p className="x-sub">{tr('x_ln_note')}</p>
             </div>}

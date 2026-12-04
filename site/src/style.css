@@ -1114,3 +1114,23 @@ html[data-theme="night"] .x-cs span, .eg-app[data-theme="night"] .x-cs span, htm
 html[data-theme="night"] .x-cpr.x-route-free, .eg-app[data-theme="night"] .x-cpr.x-route-free { color: #7be0a3; } html[data-theme="night"] .x-cpr.x-route-paid, .eg-app[data-theme="night"] .x-cpr.x-route-paid { color: #ff9a9a; }
 html[data-theme="night"] .x-cdl a, .eg-app[data-theme="night"] .x-cdl a, html[data-theme="night"] .x-clr, .eg-app[data-theme="night"] .x-clr, html[data-theme="night"] .x-lnk, .eg-app[data-theme="night"] .x-lnk, html[data-theme="night"] .x-cswi a, .eg-app[data-theme="night"] .x-cswi a { color: #b9b0ff; }
 @media (max-width: 640px) { .x-cfr { flex-direction: column; align-items: stretch; gap: 3px; } .x-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; -webkit-overflow-scrolling: touch; } .x-chips::-webkit-scrollbar { display: none; } .x-chip { white-space: nowrap; flex: none; } .x-cgrid { grid-template-columns: 1fr; } }
+/* path page inside: timeline steps, swipe rows for tools, course-style list cards */
+.x-tl { position: relative; gap: 22px; }
+.x-tl > li { position: relative; padding-inline-start: 16px; border-inline-start: 2px solid rgba(120,100,240,.35); margin-inline-start: 13px; }
+.x-tl .x-step-h { position: relative; margin-inline-start: -30px; } .x-tl .x-step-h .x-n { box-shadow: 0 0 0 4px rgba(120,100,240,.2); }
+.x-step-c { margin-inline-start: auto; font-size: 12px; font-weight: 800; color: var(--ink2); padding: 2px 9px; border-radius: 999px; background: rgba(120,100,240,.12); }
+.x-tl > li > .x-sub { margin: 6px 0 8px; }
+.x-pathpage .x-tl .eg-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 12px; margin: 0; -webkit-overflow-scrolling: touch; align-items: stretch; }
+.x-pathpage .x-tl .eg-grid > li { flex: 0 0 min(80%, 300px); scroll-snap-align: start; margin: 0; }
+@media (min-width: 900px) { .x-pathpage .x-tl .eg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); overflow: visible; } .x-pathpage .x-tl .eg-grid > li { flex: none; } }
+.x-lg { background: transparent; border: 0; padding: 0; margin: 20px 0; } .x-lg h3 { font-size: 17px; padding-bottom: 6px; border-bottom: 1px solid var(--line, rgba(128,128,160,.3)); }
+.x-progs { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.x-prog { background: rgba(255,255,255,.9); padding: 12px 14px; }
+.x-pls { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.x-pls li.x-lc { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.9); }
+.x-lc-h { display: flex; gap: 10px; align-items: center; min-width: 0; } .x-lc-h .x-ct a { font-weight: 800; font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; display: block; } .x-lc-h .x-ct small { display: block; color: var(--ink2); font-weight: 700; }
+.x-lc-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; flex-wrap: wrap; } .x-lc-f .x-cgo { margin-top: 0; min-height: 40px; padding: 0 14px; }
+.x-lc .x-ok { font-size: 11.5px; }
+@media (max-width: 640px) { .x-pls, .x-progs { grid-template-columns: 1fr; } .x-lc-f .x-cgo { width: 100%; } }
+html[data-theme="night"] .x-pls li.x-lc, .eg-app[data-theme="night"] .x-pls li.x-lc, html[data-theme="night"] .x-prog, .eg-app[data-theme="night"] .x-prog { background: rgba(30,30,52,.8); color: #eceaff; }
+html[data-theme="night"] .x-lc-h .x-ct small, .eg-app[data-theme="night"] .x-lc-h .x-ct small, html[data-theme="night"] .x-step-c, .eg-app[data-theme="night"] .x-step-c { color: #d9d5f5; }
